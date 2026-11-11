@@ -1,0 +1,239 @@
+---
+import { getCollection } from 'astro:content';
+import { slugFor, isReleased, articlesFor, articleSlug, fullTitle, reviewBuild } from '../lib/issues';
+import { SITE } from '../site';
+
+// Red circle MENU button, bottom-right on every page. Opens a full-screen
+// panel (native popover, no script) with the current issue's articles, the
+// other issues, and the site links. The same circle reads CLOSE when open.
+const issues = (await getCollection('issues')).sort((a, b) => a.data.number - b.data.number);
+const released = issues.filter(isReleased);
+// The issue the reader is in (issue, article and coming-soon pages). Elsewhere there is
+// none, and "Current issue" shows the latest released one.
+const inIssue = Astro.url.pathname.match(/^\/(?:issues|coming-soon)\/(\d{2})\//);
+const activeNo = inIssue ? Number(inIssue[1]) : undefined;
+const active = issues.find((i) => i.data.number === activeNo);
+// An unreleased issue (its coming-soon page) has no readable stories yet, so
+// "Current issue" falls back to the latest released one.
+const currentNo = (active && isReleased(active) ? activeNo : undefined) ?? released[released.length - 1]?.data.number ?? 1;
+const current = issues.find((i) => i.data.number === currentNo);
+const stories = (await articlesFor(currentNo)).filter((a) => a.data.section !== 'Editorial');
+const base = `/issues/${slugFor(currentNo)}`;
+// Every issue has a coming-soon page; link the one for the issue the reader is in,
+// or elsewhere the next issue due out (by its `released` flag, even in preview).
+const soonNo = activeNo ?? issues.find((i) => !i.data.released)?.data.number ?? currentNo;
+---
+<button type="button" class:list={['menu-dot', { lifted: reviewBuild }]} popovertarget="site-menu" aria-label="Open menu">Menu</button>
+
+<div id="site-menu" popover="manual" class="menu-panel">
+  <nav class="menu-body" aria-label="Site menu">
+    <details class="group">
+      <summary>Current issue <span class="caret" aria-hidden="true">▾</span></summary>
+      <div class="reveal">
+        <p class="which">No. {currentNo} · {current?.data.season}</p>
+        <ul>
+          <li><a href={`${base}/`}>Home</a></li>
+          {stories.map((a) => <li><a href={`${base}/${articleSlug(a)}/`}>{fullTitle(a)}</a></li>)}
+        </ul>
+      </div>
+    </details>
+    <details class="group">
+      <summary>Past issues <span class="caret" aria-hidden="true">▾</span></summary>
+      <div class="reveal">
+      <ul>
+        {/* Full list every time; the issue the reader is in shows in place, disabled. */}
+        {issues.map((i) => (
+          <li>
+            {i.data.number === activeNo
+              ? <span class="soon here" aria-current="page">No. {i.data.number} <span>{i.data.season} · you're here</span></span>
+              : isReleased(i)
+                ? <a href={`/issues/${slugFor(i.data.number)}/`}>No. {i.data.number} <span>{i.data.season}</span></a>
+                : <span class="soon">No. {i.data.number} <span>{i.data.season} · coming soon</span></span>}
+          </li>
+        ))}
+      </ul>
+      </div>
+    </details>
+    <!-- Legal links (Privacy, Terms, Cookies) live in the footer, not here. -->
+    <ul class="always">
+      <li><a href="/">Archive</a></li>
+      <li><a href="/about/">About</a></li>
+      <li><a href="/advertise/">Advertise</a></li>
+    </ul>
+    <p class="preview-link"><a href={`/coming-soon/${slugFor(soonNo)}/`}>Coming soon: Issue No. {soonNo} →</a></p>
+    {/* Replay either homepage intro (ComicIntro, StackIntro). */}
+    <p class="preview-link">Intro: <a href="/?intro=comic">Comic</a> · <a href="/?intro=stack">Stack</a></p>
+  </nav>
+  <div class="menu-foot"><p class="menu-motto">{SITE.motto}</p></div>
+  <button type="button" class:list={['menu-dot is-close', { lifted: reviewBuild }]} data-menu-close aria-label="Close menu">Close</button>
+</div>
+
+<style>
+  /* Red disc, black ring, offset shadow like the ad borders. */
+  .menu-dot {
+    position: fixed; z-index: 40;
+    right: calc(19px + env(safe-area-inset-right, 0px)); bottom: calc(19px + env(safe-area-inset-bottom, 0px));
+    width: 84px; height: 84px; border-radius: 50%;
+    background: var(--issue-accent, #d3302a); color: var(--issue-on-accent, var(--paper));
+    border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+    font-family: var(--display); text-transform: uppercase; letter-spacing: .04em; font-size: 18px; line-height: 1;
+    cursor: pointer; transition: transform .15s, box-shadow .15s;
+  }
+  .menu-dot:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+  .menu-dot:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+  .menu-dot.is-close { z-index: 2; font-size: 16px; }
+  /* Review build only: Netlify adds a "Powered by Netlify" badge bottom-right; sit above it. */
+  .menu-dot.lifted { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  /* Phones: the closed button is 30% smaller; the Close button in the open menu keeps full size. */
+  @media (max-width: 640px) { .menu-dot:not(.is-close) { width: 59px; height: 59px; font-size: 13px; } }
+
+  /* Red sheet that slides up over the bottom 80% of the window, like Tractor Beam's. */
+  .menu-panel {
+    position: fixed; inset: auto 0 0 0; width: 100%; height: 80vh; height: 80dvh; max-width: none; max-height: none;
+    margin: 0; border: 0; border-top: 3px solid var(--ink); padding: 0;
+    background: var(--issue-accent, #d3302a); color: var(--ink); overflow: auto;
+    transform: translateY(100%);
+    transition: transform .45s cubic-bezier(.2, .8, .2, 1), overlay .45s allow-discrete, display .45s allow-discrete;
+  }
+  .menu-panel:popover-open { transform: none; }
+  /* Closing: slide back down first; the script hides the popover once this ends. */
+  .menu-panel.is-closing { transform: translateY(100%); }
+  @starting-style { .menu-panel:popover-open { transform: translateY(100%); } }
+  .menu-panel::backdrop { background: rgba(20, 20, 20, 0); transition: background .45s, overlay .45s allow-discrete, display .45s allow-discrete; }
+  .menu-panel:popover-open::backdrop { background: rgba(20, 20, 20, .35); }
+  .menu-panel.is-closing::backdrop { background: rgba(20, 20, 20, 0); }
+  @starting-style { .menu-panel:popover-open::backdrop { background: rgba(20, 20, 20, 0); } }
+  .menu-body {
+    max-width: 640px; margin: 0 auto; min-height: 100%;
+    padding: 6vh max(16px, env(safe-area-inset-right, 0px)) 140px max(16px, env(safe-area-inset-left, 0px));
+    display: grid; align-content: center; gap: 28px; text-align: center;
+  }
+  .group summary {
+    list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 12px;
+    font-family: var(--display); text-transform: uppercase; font-size: clamp(36px, 6vw, 60px); line-height: 1;
+  }
+  .group summary::-webkit-details-marker { display: none; }
+  /* Hover/focus: soft off-white glow around the heading. */
+  .group summary { transition: text-shadow .25s; }
+  .group summary:hover, .group summary:focus-visible {
+    text-shadow: 0 0 10px rgba(247, 246, 241, .95), 0 0 24px rgba(247, 246, 241, .7), 0 0 44px rgba(247, 246, 241, .45);
+  }
+  .group summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+  .caret { font-size: .45em; color: var(--ink); transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
+  .reveal { overflow: hidden; }
+  .group[open] .caret { transform: rotate(180deg); }
+  .which { margin: 12px 0 0; font-family: var(--type); font-size: 15px; }
+  /* Single column: long article titles each get their own line. */
+  .group ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+  .group a, .soon { font-size: clamp(18px, 2.2vw, 22px); color: var(--ink); text-decoration-color: var(--ink); text-underline-offset: 4px; }
+  .group a span, .soon span { font-family: var(--type); font-size: .75em; margin-left: 6px; }
+  .group a:hover, .group a:focus-visible { color: var(--paper); text-decoration-color: var(--paper); }
+  .soon { color: var(--ink); opacity: .7; }
+  .always { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 36px; }
+  .always a { font-family: var(--display); text-transform: uppercase; font-size: clamp(22px, 3vw, 30px); color: var(--ink); text-decoration: none; }
+  .always a:hover, .always a:focus-visible { color: var(--paper); text-decoration: underline; }
+  .preview-link { margin: 0; font-family: var(--type); font-size: 15px; }
+  .preview-link + .preview-link { margin-top: -18px; }
+  .preview-link a { font-family: var(--type); font-size: 15px; color: var(--ink); text-underline-offset: 4px; }
+  .preview-link a:hover, .preview-link a:focus-visible { color: var(--paper); }
+  /* Pinned strip for the tagline, so long lists scroll behind it instead of overlapping. */
+  .menu-foot {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 1; height: calc(122px + env(safe-area-inset-bottom, 0px));
+    background: var(--issue-accent, #d3302a); display: flex; align-items: flex-end;
+    padding: 0 max(19px, env(safe-area-inset-right, 0px)) calc(40px + env(safe-area-inset-bottom, 0px)) max(19px, env(safe-area-inset-left, 0px));
+  }
+  .menu-motto { margin: 0; max-width: calc(100% - 140px); font-family: var(--display); text-transform: uppercase; font-size: 20px; }
+  @media (prefers-reduced-motion: reduce) { .menu-dot, .caret, .menu-panel, .menu-panel::backdrop, .group summary { transition: none; } }
+  @media print { .menu-dot { display: none; } }
+</style>
+
+<script>
+  // Slide the menu down before hiding it, so closing animates in every browser.
+  // Also closes on Escape and on a click in the dimmed area above the panel.
+  const panel = document.getElementById('site-menu') as HTMLElement & { hidePopover(): void };
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function close() {
+    if (!panel.matches(':popover-open') || panel.classList.contains('is-closing')) return;
+    if (reduce.matches) { panel.hidePopover(); return; }
+    panel.classList.add('is-closing');
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      panel.hidePopover();
+      panel.classList.remove('is-closing');
+    };
+    panel.addEventListener('transitionend', (e) => { if (e.target === panel && e.propertyName === 'transform') finish(); });
+    setTimeout(finish, 600);
+  }
+
+  panel.querySelector('[data-menu-close]')?.addEventListener('click', close);
+  // A click above the panel (on the dimmed page) closes the menu and goes no further,
+  // so it doesn't also follow a link underneath. Some browsers report it on the panel, others on the page.
+  document.addEventListener('click', (e) => {
+    if (!panel.matches(':popover-open')) return;
+    const outside = !panel.contains(e.target as Node) || e.clientY < panel.getBoundingClientRect().top;
+    if (!outside) return;
+    e.preventDefault();
+    e.stopPropagation();
+    close();
+  }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+
+  // Current issue / Past issues: unfold the list, then reveal the titles one by one.
+  // Closing runs in reverse: titles fade out bottom-up, then the list folds away.
+  // Each step also has a time limit, so a stalled animation (e.g. a background tab) can't jam the menu.
+  const ease = 'cubic-bezier(.2, .8, .2, 1)';
+  const settle = (a: Animation, ms: number) => Promise.race([a.finished.catch(() => {}), new Promise((r) => setTimeout(r, ms))]);
+  // Only one section open at a time: opening one folds the other away.
+  const groups = [...panel.querySelectorAll<HTMLDetailsElement>('details.group')];
+  const busy = new Set<HTMLDetailsElement>();
+
+  async function openGroup(group: HTMLDetailsElement) {
+    const box = group.querySelector<HTMLElement>('.reveal')!;
+    const items = [...box.querySelectorAll<HTMLElement>('.which, li')];
+    group.open = true;
+    if (reduce.matches) return;
+    const h = box.scrollHeight;
+    const fold = box.animate([{ height: '0px' }, { height: `${h}px` }], { duration: 520, easing: ease });
+    const shows = items.map((el, i) =>
+      el.animate(
+        [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 380, delay: 120 + i * 45, easing: ease, fill: 'backwards' },
+      ));
+    await settle(fold, 700);
+    fold.cancel();
+    shows.forEach((a) => settle(a, 1200).then(() => a.cancel()));
+  }
+
+  async function closeGroup(group: HTMLDetailsElement) {
+    const box = group.querySelector<HTMLElement>('.reveal')!;
+    if (!reduce.matches) {
+      const items = [...box.querySelectorAll<HTMLElement>('.which, li')];
+      const h = box.scrollHeight;
+      const outs = [...items].reverse().map((el, i) =>
+        el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, delay: i * 18, fill: 'forwards' }));
+      await Promise.all(outs.map((a) => settle(a, 600)));
+      await settle(box.animate([{ height: `${h}px` }, { height: '0px' }], { duration: 320, easing: ease, fill: 'forwards' }), 500);
+    }
+    group.open = false;
+    box.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+  }
+
+  groups.forEach((group) => {
+    group.querySelector('summary')!.addEventListener('click', async (e) => {
+      e.preventDefault();
+      if (groups.some((g) => busy.has(g))) return;
+      const others = groups.filter((g) => g !== group && g.open);
+      [group, ...others].forEach((g) => busy.add(g));
+      if (group.open) {
+        await closeGroup(group);
+      } else {
+        await Promise.all(others.map(closeGroup));
+        await openGroup(group);
+      }
+      busy.clear();
+    });
+  });
+</script>

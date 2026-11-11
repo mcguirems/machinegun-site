@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intro Options</title>
+<meta name="robots" content="noindex">
+<style>
+  /* Mockup only: three intro sequences played over the real homepage. Nothing here
+     changes the site. Keep out of the live build. */
+  :root { --ink: #141414; --red: #d3302a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f2ec; color: var(--ink); font: 16px/1.5 -apple-system, "Helvetica Neue", sans-serif; }
+  header, .tabs, .about, .devices { max-width: 1500px; margin: 0 auto; padding-inline: 16px; }
+  header { padding-top: 20px; }
+  h1 { margin: 0 0 4px; font: 400 34px/1 Impact, "Anton", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  header p { margin: 0 0 12px; max-width: 82ch; color: #3d3b37; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+  .tabs .lbl { font-weight: 700; margin-right: 4px; min-width: 120px; }
+  .tabs button { font: inherit; font-weight: 600; padding: 7px 12px; border: 2px solid var(--ink); background: #fff; cursor: pointer; border-radius: 0; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .tabs button.replay { background: var(--red); border-color: var(--red); color: #fff; }
+  .about { padding-top: 12px; }
+  .about p { margin: 0 0 4px; max-width: 90ch; }
+  .about a { color: var(--red); font-weight: 600; }
+  .devices { display: flex; flex-wrap: wrap; gap: 24px 20px; align-items: flex-start; padding-top: 16px; padding-bottom: 60px; }
+  figure { margin: 0; }
+  .frame { position: relative; overflow: hidden; border: 6px solid var(--ink); border-radius: 18px; background: #fff; }
+  .frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+  figcaption { margin-top: 6px; font-size: 13px; }
+  figcaption b { display: block; font-size: 14px; }
+  body.full { overflow: hidden; }
+  body.full > *:not(#fullframe) { display: none; }
+  #fullframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Intro options</h1>
+  <p>Three intros that play once over the homepage, then hand over to it. Each has a <b>Skip</b> button and would be skipped for visitors who turn motion off. <b>Replay ↻</b> runs it again; best seen full-screen on your iPad or phone.</p>
+</header>
+<nav class="tabs op" aria-label="Intro"><span class="lbl">Intro:</span></nav>
+<nav class="tabs snd" aria-label="Sound"><span class="lbl">Sound (stack):</span></nav>
+<section class="about" aria-live="polite"><p class="d1"></p><p><a class="openlink" href="#">Open this full-screen on this device →</a></p></section>
+<section class="devices"></section>
+
+<script>
+const OPS = {
+  press: { name: 'A · Off the press', desc: 'A. The Issue 1 cover is printed in front of you: a roller sweeps across a blank sheet four times, laying down yellow, magenta, cyan and black, slightly out of register until the last pass snaps it sharp. Then the sheet lifts away into the homepage. About 4 seconds.' },
+  stack: { name: 'B · The stack', desc: 'B (round 5: stack 10% slower; sound is a quick tick). A blank page for 1 second; the masthead fades in over 1 second; a 1-second pause; the issues slam down on top and cover it, Issue 8 first and Issue 1 last; a 1-second hold; then the stack shrinks and fades into the homepage. About 6 seconds. Sound plays from the desktop frame only.' },
+  comic: { name: 'D · Comic panels', desc: 'D (round 13). Mike’s backup: the Issue 1 inside cover comic, on Mike’s redrawn art. It opens on the MACHINEGUN Magazine title with a slowly pulsing red [ Show me ]; tapping it turns the sound on and starts. The four panels slam into place one every half second along the slanted gutters, each with a low, ominous iron boom. As panel 4 starts, the sound words rattle on, panel 1’s first, over continuous automatic fire, which fades away after the last. Each word’s glow flashes brighter as it lands, then settles. One second later the comic fades and the logo grows to page width, holds 2 seconds, then fades into the homepage. Sound plays in the desktop frame and full-screen.' },
+  mail: { name: 'C · In the mail', desc: 'C. A kraft mailer drops in, addressed and stamped. The tear strip rips off, Issue 1 slides out, slaps down on the counter, then grows and fades into the homepage. About 4.5 seconds.' },
+};
+const DEVICES = [
+  { name: 'iPhone portrait', w: 390, h: 664 },
+  { name: 'iPad portrait', w: 820, h: 1100 },
+  { name: 'Desktop', w: 1440, h: 860 },
+];
+
+// Runs inside the homepage.
+const INTRO = String.raw`(async function (op, sound) {
+  const d = document, w = window;
+  const IMG = '/mockups/intro/img/';
+  const css = d.createElement('style');
+  css.textContent = [
+    '.intro{position:fixed;inset:0;z-index:9999;background:#e8e2d2;overflow:hidden;display:grid;place-items:center}',
+    '.intro *{box-sizing:border-box}',
+    '.intro .skip{position:absolute;right:16px;bottom:16px;z-index:5;font:15px/1 "Special Elite",monospace;background:none;border:2px solid #141414;padding:8px 12px;cursor:pointer;color:#141414}',
+    '.intro .cap{position:absolute;left:0;right:0;bottom:3vh;text-align:center;font:15px/1.3 "Special Elite",monospace;color:#141414}',
+    /* A: press */
+    '.sheet{position:relative;height:min(70vh,980px);margin-bottom:5vh;aspect-ratio:800/1219;background:#fbfaf6;box-shadow:0 14px 36px rgba(0,0,0,.25)}',
+    '.sheet img{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply;clip-path:inset(0 100% 0 0)}',
+    '.roller{position:absolute;top:-4%;bottom:-4%;width:22px;left:0;border-radius:11px;background:linear-gradient(90deg,#333,#9a9a9a 40%,#444);box-shadow:4px 0 10px rgba(0,0,0,.35);opacity:0;z-index:3}',
+    /* B: stack */
+    '.stage{display:grid;place-items:center}',
+    '.stage>*{grid-area:1/1}',
+    '.mast{width:min(43vw,calc(min(66vh,900px) * 900 / 1385 * .88));container-type:inline-size;text-align:center}',
+    '.pile{position:relative;height:min(66vh,900px);aspect-ratio:900/1385}',
+    '.pile img{position:absolute;inset:0;width:100%;height:100%;box-shadow:0 10px 24px rgba(0,0,0,.3);border:2px solid #141414}',
+    /* D: comic */
+    '.comic{position:relative;aspect-ratio:1086/1448;width:min(92vw,calc(92vh * 1086 / 1448));container-type:inline-size}',
+    /* Each panel is the whole clean page, cut to its outline along the slanted gutters. */
+    '.comic .cp{position:absolute;inset:0;opacity:0}',
+    '.comic .cp>img:first-child{display:block;width:100%;height:100%}',
+    /* Sound words: live comic lettering, flat red with a heavy black outline and an
+       outer glow; the BLAMs also get the print's cream edge. Centred on their spot. */
+    '.comic .wd{position:absolute;opacity:0;translate:-50% -50%;white-space:nowrap;font-family:var(--sfx);line-height:1;letter-spacing:.02em;color:#ec3a1c;-webkit-text-stroke:.11em #160d06;paint-order:stroke fill;filter:var(--glow)}',
+    /* Round 12: the glow at half its round 11 strength; each word flashes 20% brighter as it lands. */
+    '.comic{--glow:drop-shadow(0 0 .06em rgba(255,246,200,.5)) drop-shadow(0 0 .22em rgba(255,214,90,.48)) drop-shadow(0 0 .5em rgba(255,150,30,.3));--flash:drop-shadow(0 0 .072em rgba(255,246,200,.6)) drop-shadow(0 0 .264em rgba(255,214,90,.58)) drop-shadow(0 0 .6em rgba(255,150,30,.36))}',
+    /* Start screen: the title, and a pulsing red "Show me" that starts the sound. */
+    '.gate{position:absolute;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;gap:6vh}',
+    '.gate .gw{width:min(80vw,900px);container-type:inline-size;text-align:center}',
+    '.gate .go{font:clamp(20px,3.4vw,34px)/1 "Special Elite",monospace;color:#d3302a;background:none;border:0;padding:12px 18px;cursor:pointer;animation:mgpulse 2.4s ease-in-out infinite}',
+    '.gate .go:focus-visible{outline:3px solid #d3302a;outline-offset:4px}',
+    '@keyframes mgpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.96)}}',
+    '.comic .wd.blam{color:#d42a1a;text-shadow:.07em 0 #f8ecc9,-.07em 0 #f8ecc9,0 .07em #f8ecc9,0 -.07em #f8ecc9,.05em .05em #f8ecc9,-.05em .05em #f8ecc9,.05em -.05em #f8ecc9,-.05em -.05em #f8ecc9}',
+    '.logo{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}',
+    '.logo .lw{width:90vw;container-type:inline-size;text-align:center;opacity:0}',
+    /* C: mail */
+    '.mailer{position:relative;width:min(70vw,440px,62vh);aspect-ratio:1/1.45}',
+    '.mailer .back,.mailer .front{position:absolute;inset:0;background:#c9a46b;background-image:repeating-linear-gradient(15deg,rgba(0,0,0,.025) 0 2px,transparent 2px 5px);border-radius:4px}',
+    '.mailer .back{filter:brightness(.88)}',
+    '.mailer .front{top:12%;box-shadow:0 12px 30px rgba(0,0,0,.3);z-index:3}',
+    '.mailer .strip{position:absolute;left:0;right:0;top:12%;height:7%;z-index:4;background:#c9a46b;border-bottom:2px dashed rgba(60,40,10,.6);display:grid;place-items:center;font:11px/1 "Special Elite",monospace;letter-spacing:.2em;color:#5a3d12}',
+    '.mailer .label{position:absolute;left:10%;top:44%;width:62%;padding:14px 16px;background:#fbfaf6;box-shadow:1px 1px 0 rgba(0,0,0,.15);font:clamp(12px,2.6vw,16px)/1.35 "Special Elite",monospace;color:#141414;transform:rotate(-1.5deg)}',
+    '.mailer .stamp{position:absolute;right:8%;top:26%;width:17%;aspect-ratio:4/5;background:#e9d9b0;border:3px dotted #fbfaf6;outline:1px solid rgba(0,0,0,.2);display:grid;place-items:center;font:700 clamp(10px,2vw,13px)/1 "Anton",sans-serif;color:#b3261e}',
+    '.mailer .post{position:absolute;right:20%;top:24%;width:24%;aspect-ratio:1;border:2px solid rgba(40,40,60,.55);border-radius:50%;display:grid;place-items:center;text-align:center;font:clamp(8px,1.6vw,10px)/1.2 "Special Elite",monospace;color:rgba(40,40,60,.7);transform:rotate(-12deg)}',
+    '.mailer .mag{position:absolute;left:12%;right:12%;top:16%;z-index:2}',
+    '.mailer .mag img{display:block;width:100%;height:auto;border:2px solid #141414}',
+  ].join('');
+  d.head.appendChild(css);
+  const root = d.createElement('div'); root.className = 'intro';
+  root.innerHTML = '<button class="skip" type="button">Skip intro ▸</button>';
+  d.body.appendChild(root);
+  let skipped = false;
+  const done = async () => {
+    root.querySelector('.skip').remove();
+    await root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, fill: 'forwards' }).finished;
+    root.remove(); css.remove();
+  };
+  root.querySelector('.skip').addEventListener('click', () => { skipped = true; root.getAnimations({ subtree: true }).forEach((a) => a.finish()); done(); });
+  const run = (el, kf, o) => skipped ? Promise.resolve() : el.animate(kf, { fill: 'forwards', ...o }).finished;
+  const wait = (ms) => new Promise((r) => setTimeout(r, skipped ? 0 : ms));
+  // Wait for the images, but never more than 1.5 s, so an intro can't get stuck.
+  const loaded = (imgs) => Promise.race([
+    Promise.all(imgs.map((i) => i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; }))),
+    new Promise((r) => setTimeout(r, 1500)),
+  ]);
+
+  if (op === 'press') {
+    const sheet = d.createElement('div'); sheet.className = 'sheet';
+    const order = ['y', 'm', 'c', 'k'];
+    const off = { y: [7, -5], m: [-6, 4], c: [5, 6], k: [0, 0] };
+    sheet.innerHTML = order.map((p) => '<img src="' + IMG + 'plate-' + p + '.png" alt="">').join('') + '<div class="roller"></div>';
+    const cap = d.createElement('p'); cap.className = 'cap'; cap.textContent = 'Printing Issue No. 1…';
+    root.append(sheet, cap);
+    const plates = [...sheet.querySelectorAll('img')]; await loaded(plates);
+    plates.forEach((p, i) => p.style.transform = 'translate(' + off[order[i]][0] + 'px,' + off[order[i]][1] + 'px)');
+    const roller = sheet.querySelector('.roller');
+    await run(sheet, [{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], { duration: 400, easing: 'ease-out' });
+    for (const p of plates) {
+      const sweep = { duration: 560, easing: 'cubic-bezier(.4,0,.3,1)' };
+      run(roller, [{ left: '-3%', opacity: 1 }, { left: '100%', opacity: 1 }], sweep);
+      await run(p, [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], sweep);
+    }
+    roller.style.opacity = 0;
+    cap.textContent = 'In register.';
+    await Promise.all(plates.map((p) => run(p, [{ transform: p.style.transform }, { transform: 'translate(0,0)' }], { duration: 260, easing: 'cubic-bezier(.3,1.6,.5,1)' })));
+    await wait(450);
+    await run(sheet, [{ transform: 'none' }, { transform: 'translateY(-6vh) scale(1.08) rotate(-2deg)', opacity: 0 }], { duration: 700, easing: 'ease-in' });
+  }
+
+  if (op === 'stack') {
+    // Round 3 (Mike): blank page 1 s; the masthead, half width so the stack covers it,
+    // fades in over 1 s; the stack slams down fast on top of it, Issue 8 first; hold on Issue 1 for 2 s;
+    // then the stack shrinks and fades into the homepage.
+    const stage = d.createElement('div'); stage.className = 'stage';
+    const mast = d.createElement('div'); mast.className = 'mast';
+    mast.innerHTML = '<div class="mark"><span class="word">Machinegun</span><span class="script">Magazine</span></div>';
+    const pile = d.createElement('div'); pile.className = 'pile';
+    const nums = [8, 7, 6, 5, 4, 3, 2, 1];
+    pile.innerHTML = nums.map((n) => '<img src="/covers/0' + n + '.jpg" alt="" style="opacity:0">').join('');
+    stage.append(mast, pile);
+    root.append(stage);
+    mast.style.opacity = 0;
+    const imgs = [...pile.querySelectorAll('img')]; await loaded(imgs);
+    await wait(1000);
+    await run(mast, [{ opacity: 0 }, { opacity: 1 }], { duration: 1000, easing: 'ease-in-out' });
+    await wait(1000);
+    for (const [i, img] of imgs.entries()) {
+      const rot = (i % 2 ? 1 : -1) * (2 + (i * 3) % 6);
+      const dx = ((i * 37) % 30) - 15;
+      img.style.opacity = 1;
+      run(img, [
+        { transform: 'translate(' + dx * 3 + 'px,-115vh) rotate(' + rot * 3 + 'deg)' },
+        { transform: 'translate(' + dx + 'px,0) rotate(' + rot + 'deg) scale(1.05)', offset: .85 },
+        { transform: 'translate(' + dx + 'px,0) rotate(' + rot + 'deg)' },
+      ], { duration: 420, easing: 'cubic-bezier(.5,0,.6,1)' });
+      // The tick, timed to the moment the cover hits the pile.
+      if (sound && !skipped) setTimeout(() => w.parent.mgSlam?.(i, i === imgs.length - 1), 355);
+      await wait(i === imgs.length - 1 ? 420 : 187);
+    }
+    await run(pile, [{ transform: 'none' }, { transform: 'scale(.96)' }, { transform: 'none' }], { duration: 220 });
+    await wait(1000);
+    run(mast, [{ opacity: 1 }, { opacity: 0 }], { duration: 600 });
+    await run(pile, [{ transform: 'none', opacity: 1 }, { transform: 'scale(.55)', opacity: 0 }], { duration: 1100, easing: 'cubic-bezier(.5,0,.7,1)' });
+  }
+
+  if (op === 'comic') {
+    // Round 12: a start screen first. Browsers only play sound after a tap, so "Show me"
+    // is that tap; the comic loads behind it meanwhile.
+    const gate = d.createElement('div'); gate.className = 'gate';
+    gate.innerHTML = '<div class="gw"><div class="mark"><span class="word">Machinegun</span><span class="script">Magazine</span></div></div><button class="go" type="button">[ Show me ]</button>';
+    root.append(gate);
+    const sfx = sound ? w.parent.mgComic : null;
+    const tapped = new Promise((r) => gate.querySelector('.go').addEventListener('click', () => { sfx?.start(); r(); }, { once: true }));
+    root.querySelector('.skip').addEventListener('click', () => sfx?.gunOff());
+    const B = IMG + 'blam/';
+    const data = await (await fetch(B + 'layout.json?v=' + Date.now())).json();
+    const comic = d.createElement('div'); comic.className = 'comic';
+    // Mike's redrawn art, words removed; a fresh copy on every load so edits show up.
+    const page = B + 'art.jpg?v=' + Date.now();
+    // The sound words, five per panel, in the print's arrangement: where along the
+    // panel (u, 0 = left edge, 1 = right), where across it (v, -.5 = top gutter,
+    // .5 = bottom), and how big (s, a share of the panel's thickness at that point).
+    // Each is then shrunk, if need be, until it sits wholly inside its panel.
+    const WORDS = [
+      [['BLAM', .14, -.27, .3], ['BLAM', .18, .02, .3], ['BLAM', .22, .3, .3], ['BLAM', .6, .12, .5], ['BLAM', .84, .1, .58]],
+      [['BLAM', .14, -.3, .19], ['BLAM', .18, -.02, .19], ['BLAM', .22, .26, .19], ['BLAM', .58, .24, .2], ['BLAM', .84, .2, .2]],
+      [['THAKA', .17, -.3, .17], ['THAKA', .47, -.3, .17], ['THAKA', .26, -.02, .19], ['THAKA', .76, .12, .17], ['THAKA', .84, .35, .17]],
+      [['THAKA', .4, -.18, .42], ['THAKA', .62, -.2, .4], ['THAKA', .85, -.22, .36], ['THAKA', .6, .27, .3], ['THAKA', .84, .25, .3]],
+    ];
+    const AW = data.w, AH = data.h;
+    const band = (p) => {
+      const [[, t0], [, t1], [, b1], [, b0]] = p.clip.map(([x, y]) => [x, y * AH / 100]);
+      return { top: (x) => t0 + (t1 - t0) * x / AW, bot: (x) => b0 + (b1 - b0) * x / AW };
+    };
+    comic.innerHTML = data.panels.map((p, i) => {
+      const { top, bot } = band(p);
+      return '<div class="cp"><img src="' + page + '" alt="" style="clip-path:polygon(' + p.clip.map(([x, y]) => x + '% ' + y + '%').join(',') + ')">' +
+        WORDS[i].map(([t, u, v, sz]) => {
+          const x = u * AW, th = bot(x) - top(x), y = top(x) + (.5 + v) * th;
+          return '<span class="wd' + (t === 'BLAM' ? ' blam' : '') + '" style="left:' + (x / AW * 100) + '%;top:' + (y / AH * 100) + '%;font-size:' + (sz * th / AW * 100) + 'cqi;rotate:' + data.tilt + 'deg">' + t + '</span>';
+        }).join('') + '</div>';
+    }).join('');
+    const logo = d.createElement('div'); logo.className = 'logo';
+    logo.innerHTML = '<div class="lw"><div class="mark"><span class="word">Machinegun</span><span class="script">Magazine</span></div></div>';
+    root.append(comic, logo);
+    await loaded([...comic.querySelectorAll('img')]);
+    await Promise.race([d.fonts.ready, new Promise((r) => setTimeout(r, 1500))]);
+    const panels = [...comic.querySelectorAll('.cp')];
+    // Shrink any word that pokes out of its panel (outline and glow included).
+    const scale = AW / comic.offsetWidth, rad = data.tilt * Math.PI / 180;
+    panels.forEach((cp, i) => {
+      const { top, bot } = band(data.panels[i]);
+      cp.querySelectorAll('.wd').forEach((w) => {
+        const cx = parseFloat(w.style.left) / 100 * AW, cy = parseFloat(w.style.top) / 100 * AH;
+        for (let n = 0; n < 40; n++) {
+          const hw = w.offsetWidth * scale / 2, hh = w.offsetHeight * scale / 2, m = .12 * hh;
+          const inside = [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].every(([dx, dy]) => {
+            const x = cx + dx * Math.cos(rad) - dy * Math.sin(rad), y = cy + dx * Math.sin(rad) + dy * Math.cos(rad);
+            return x > m && x < AW - m && y > top(x) + m && y < bot(x) - m;
+          });
+          if (inside) break;
+          w.style.fontSize = parseFloat(w.style.fontSize) * .95 + 'cqi';
+        }
+      });
+    });
+    // Slide in along the line of the slanted gutters, from alternate sides, speeding up
+    // until the panel slams into place (with a metallic clang), then a small rebound.
+    const SLIDE = 350, GAP = 150, HIT = .72;   // one panel every half second
+    const slideIn = (el, i) => {
+      el.style.opacity = 1;
+      const dir = i % 2 ? 1 : -1;
+      const at = (vw) => 'translate(' + dir * vw + 'vw,' + dir * vw * data.slope + 'vw)';
+      if (sfx && !skipped) setTimeout(() => sfx.slam(i), SLIDE * HIT);
+      return run(el, [
+        { transform: at(120), easing: 'cubic-bezier(.45,0,.9,.6)' },
+        { transform: 'none', offset: HIT, easing: 'ease-out' },
+        { transform: at(-1.2), offset: .84, easing: 'ease-in-out' },
+        { transform: 'none' },
+      ], { duration: SLIDE });
+    };
+    const pop = (w, k) => {
+      w.style.opacity = 1;
+      const r = (k % 2 ? 6 : -6);
+      // As it lands, the glow flashes 20% brighter, then fades back.
+      const cs = getComputedStyle(comic);
+      const glow = [cs.getPropertyValue('--flash'), cs.getPropertyValue('--glow')].map((filter) => ({ filter: filter.trim() }));
+      setTimeout(() => skipped || w.animate(glow, { duration: 600, easing: 'ease-out' }), 160);
+      return run(w, [
+        { transform: 'scale(1.9) rotate(' + r + 'deg)', opacity: 0 },
+        { transform: 'scale(.94) rotate(0deg)', opacity: 1, offset: .7 },
+        { transform: 'none', opacity: 1 },
+      ], { duration: 230, easing: 'ease-out' });
+    };
+    await tapped;
+    await run(gate, [{ opacity: 1 }, { opacity: 0 }], { duration: 450 });
+    gate.remove();
+    await wait(250);
+    // Panels 1 to 4, one after the other. As panel 4 starts, the words start rattling on,
+    // panel 1's first, about 15 a second. The gunfire runs from the first word to the
+    // last, then fades away.
+    const words = panels.flatMap((p) => [...p.querySelectorAll('.wd')]);
+    const POP = 230, every = 68;
+    panels.forEach((p, i) => setTimeout(() => skipped || slideIn(p, i), i * (SLIDE + GAP)));
+    await wait(3 * (SLIDE + GAP));
+    sfx?.gunOn();
+    for (const [k, w] of words.entries()) {
+      pop(w, k);
+      if (k < words.length - 1) await wait(every);
+    }
+    await wait(POP * .7);
+    sfx?.gunOff();
+    // The last word has landed: one second later, the logo.
+    await wait(1000);
+    await run(comic, [{ opacity: 1 }, { opacity: 0 }], { duration: 700 });
+    const lw = logo.querySelector('.lw');
+    await run(lw, [{ transform: 'scale(.1)', opacity: 0 }, { transform: 'scale(.4)', opacity: 1, offset: .25 }, { transform: 'scale(1)', opacity: 1 }], { duration: 1300, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    await wait(2000);
+  }
+
+  if (op === 'mail') {
+    const m = d.createElement('div'); m.className = 'mailer';
+    m.innerHTML =
+      '<div class="back"></div>' +
+      '<div class="mag"><img src="/covers/01.jpg" alt=""></div>' +
+      '<div class="front"><div class="label">MACHINEGUN MAGAZINE<br>No. 1 · Summer 2001<br>c/o Eikon Device Inc.<br>Kingston, Ontario, Canada</div><div class="post">KINGSTON ON<br>· 2001 ·</div><div class="stamp">☠ 2001</div></div>' +
+      '<div class="strip">PULL TO OPEN ▸▸▸</div>';
+    root.append(m);
+    await loaded([...m.querySelectorAll('img')]);
+    const strip = m.querySelector('.strip'), mag = m.querySelector('.mag'), front = m.querySelector('.front'), back = m.querySelector('.back');
+    await run(m, [{ transform: 'translateY(-110vh) rotate(-14deg)' }, { transform: 'translateY(0) rotate(3deg)', offset: .8 }, { transform: 'rotate(-1deg)' }], { duration: 650, easing: 'cubic-bezier(.4,0,.6,1)' });
+    await run(m, [{ transform: 'rotate(-1deg)' }, { transform: 'rotate(1.5deg)' }, { transform: 'rotate(-1deg)' }], { duration: 260 });
+    await wait(200);
+    await run(strip, [
+      { transform: 'none', clipPath: 'inset(0 0 0 0)' },
+      { transform: 'translate(30%,-40%) rotate(-10deg)', clipPath: 'inset(0 0 0 0)', opacity: 1, offset: .6 },
+      { transform: 'translate(140%,-160%) rotate(-25deg)', opacity: 0 },
+    ], { duration: 520, easing: 'ease-in' });
+    await run(mag, [{ transform: 'none' }, { transform: 'translateY(-78%)' }], { duration: 520, easing: 'cubic-bezier(.3,0,.2,1)' });
+    // Mailer falls away; the magazine slaps down on the counter.
+    run(front, [{ transform: 'none' }, { transform: 'translateY(120vh) rotate(18deg)' }], { duration: 600, easing: 'ease-in' });
+    run(back, [{ transform: 'none' }, { transform: 'translateY(120vh) rotate(18deg)' }], { duration: 600, easing: 'ease-in' });
+    await run(mag, [{ transform: 'translateY(-78%)' }, { transform: 'translateY(-30%) scale(1.25) rotate(-4deg)', offset: .6 }, { transform: 'translateY(-34%) scale(1) rotate(-2deg)' }], { duration: 520, easing: 'cubic-bezier(.5,0,.7,1)' });
+    await run(m, [{ transform: 'rotate(-1deg)' }, { transform: 'rotate(-1deg) translateY(4px)' }, { transform: 'rotate(-1deg)' }], { duration: 140 });
+    await wait(450);
+    await run(mag, [{ transform: 'translateY(-34%) rotate(-2deg)', opacity: 1 }, { transform: 'translateY(-34%) scale(2.4) rotate(0deg)', opacity: 0 }], { duration: 750, easing: 'ease-in' });
+  }
+
+  if (!skipped) done();
+})`;
+
+function play(f, withSound) {
+  const doc = f.contentDocument; if (!doc) return;
+  // The comic always has sound (its own start screen supplies the tap); the others follow the Sound buttons.
+  const s = doc.createElement('script'); s.textContent = INTRO + '(' + JSON.stringify(op) + ',' + JSON.stringify(withSound ? (op === 'comic' ? 'on' : snd) : '') + ')'; doc.body.appendChild(s);
+}
+
+// Landing sounds, made in the browser (no audio files). Browsers only allow sound after a
+// tap or click, so the audio is started by the buttons on this page.
+let actx;
+const audio = () => { actx ??= new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx; };
+function noise(ctx, secs) {
+  const b = ctx.createBuffer(1, Math.round(ctx.sampleRate * secs), ctx.sampleRate);
+  const ch = b.getChannelData(0);
+  for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / ch.length, 2.5);
+  return b;
+}
+// A sharp hand-slap (modelled on the "Fight, Impact, Punch, Slap Face" effect Mike
+// pointed to): a bright crack of noise with a fast attack, a little skin body
+// underneath and a very short room tail. Issue 1's slap is a touch heavier.
+function slap(ctx, t, i, last) {
+  const out = ctx.createGain(); out.gain.value = last ? 0.9 : 0.7; out.connect(ctx.destination);
+  const n = ctx.createBufferSource(); n.buffer = noise(ctx, 0.11);
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1800 + (i % 3) * 150; bp.Q.value = 0.8;
+  const ng = ctx.createGain(); ng.gain.setValueAtTime(0.0001, t); ng.gain.exponentialRampToValueAtTime(1.6, t + 0.002); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+  n.connect(bp).connect(ng).connect(out); n.start(t);
+  const body = ctx.createBufferSource(); body.buffer = noise(ctx, 0.06);
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420;
+  const bg = ctx.createGain(); bg.gain.setValueAtTime(last ? 1.4 : 1, t); bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+  body.connect(lp).connect(bg).connect(out); body.start(t);
+  const e = ctx.createDelay(); e.delayTime.value = 0.035; const eg = ctx.createGain(); eg.gain.value = 0.18;
+  ng.connect(e).connect(eg).connect(out);
+}
+
+// A quick, dry "tick" as each cover lands: a very short click with a faint
+// high ping, like paper edges meeting. Issue 1's tick is a touch louder.
+window.mgSlam = (i, last) => {
+  if (!snd || !actx) return;
+  const ctx = actx, t = ctx.currentTime;
+  if (snd === 'slap') return slap(ctx, t, i, last);
+  const out = ctx.createGain(); out.gain.value = last ? 0.55 : 0.4; out.connect(ctx.destination);
+  const c = ctx.createBufferSource(); c.buffer = noise(ctx, 0.012);
+  const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2200;
+  c.connect(hp).connect(out); c.start(t);
+  const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = 2600 + (i % 3) * 120;
+  const og = ctx.createGain(); og.gain.setValueAtTime(0.25, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
+  o.connect(og).connect(out); o.start(t); o.stop(t + 0.04);
+};
+
+// Comic intro sounds (round 12), also made in the browser.
+window.mgComic = {
+  start() {
+    const ctx = audio();
+    // Mike's recordings from Freesound, trimmed into sfx/: the MP5 gunfire (a seamless
+    // 19-shot loop) and the heavy metal door slam for the panels (cut to start on the hit).
+    // If either fails to load, the made-up sound plays instead.
+    const load = (file, key) => this[key] || fetch('/mockups/intro/sfx/' + file)
+      .then((r) => r.ok ? r.arrayBuffer() : Promise.reject())
+      .then((b) => ctx.decodeAudioData(b)).then((buf) => { this[key] = buf; }).catch(() => {});
+    load('gunfire.wav', 'gunBuf');
+    load('slam.wav', 'clangBuf');
+  },
+  // Round 13: a heavy iron panel dropping into place, low and ominous: a deep falling
+  // boom, a muffled thump, and a dark inharmonic ring that hangs for a second. Each
+  // panel sits a little lower in pitch than the last.
+  slam(i) {
+    if (!actx) return;
+    const ctx = actx, t = ctx.currentTime;
+    if (this.clangBuf) {
+      // The recording, each panel played a touch slower (so lower) than the last.
+      const src = ctx.createBufferSource(); src.buffer = this.clangBuf; src.playbackRate.value = 1 - (i % 4) * 0.04;
+      const g = ctx.createGain(); g.gain.value = 0.8;
+      src.connect(g).connect(ctx.destination); src.start(t);
+      return;
+    }
+    const out = ctx.createGain(); out.gain.value = 0.55;
+    const dark = ctx.createBiquadFilter(); dark.type = 'lowpass'; dark.frequency.value = 1400;
+    dark.connect(out).connect(ctx.destination);
+    const boom = ctx.createOscillator(); boom.type = 'sine';
+    boom.frequency.setValueAtTime(70, t); boom.frequency.exponentialRampToValueAtTime(28, t + 0.6);
+    const bg = ctx.createGain(); bg.gain.setValueAtTime(1.2, t); bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.8);
+    boom.connect(bg).connect(out); boom.start(t); boom.stop(t + 0.85);
+    const thump = ctx.createBufferSource(); thump.buffer = noise(ctx, 0.12);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 600;
+    const tg = ctx.createGain(); tg.gain.value = 1.3;
+    thump.connect(lp).connect(tg).connect(dark); thump.start(t);
+    const f0 = 118 * (1 - (i % 4) * 0.05);
+    [1, 2.32, 3.86, 5.21].forEach((m, k) => {
+      const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f0 * m;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22 / (k + 1), t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2 - k * 0.2);
+      o.connect(g).connect(dark); o.start(t); o.stop(t + 1.25);
+    });
+  },
+  // Automatic fire: rapid shots (about 13 a second, slightly uneven), each a crack of
+  // noise over a short low punch, scheduled just ahead so the rhythm stays steady.
+  // gunOff fades it out over a second and a half while it keeps firing.
+  gun: null,
+  gunOn() {
+    if (!actx || this.gun) return;
+    const ctx = actx, bus = ctx.createGain(); bus.gain.value = 0.55; bus.connect(ctx.destination);
+    if (this.gunBuf) {
+      // The recording, looped for as long as the words take.
+      const src = ctx.createBufferSource(); src.buffer = this.gunBuf; src.loop = true;
+      bus.gain.value = 0.9; src.connect(bus); src.start();
+      this.gun = { bus, timer: null, src };
+      return;
+    }
+    let next = ctx.currentTime + 0.02;
+    const shot = (t) => {
+      const n = ctx.createBufferSource(); n.buffer = noise(ctx, 0.07);
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900 + Math.random() * 500; bp.Q.value = 0.7;
+      const g = ctx.createGain(); g.gain.setValueAtTime(1.3, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+      n.connect(bp).connect(g).connect(bus); n.start(t);
+      const o = ctx.createOscillator(); o.type = 'triangle';
+      o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.05);
+      const og = ctx.createGain(); og.gain.setValueAtTime(0.9, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+      o.connect(og).connect(bus); o.start(t); o.stop(t + 0.08);
+    };
+    const timer = setInterval(() => {
+      while (next < ctx.currentTime + 0.12) { shot(next); next += 0.075 + Math.random() * 0.012; }
+    }, 25);
+    this.gun = { bus, timer };
+  },
+  gunOff() {
+    const g = this.gun; if (!g) return;
+    this.gun = null;
+    const t = actx.currentTime;
+    g.bus.gain.setValueAtTime(g.bus.gain.value, t);
+    g.bus.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
+    setTimeout(() => { clearInterval(g.timer); g.src?.stop(); g.bus.disconnect(); }, 1700);
+  },
+};
+
+const params = new URLSearchParams(location.search);
+let op = OPS[params.get('op')] ? params.get('op') : 'stack';
+const SOUNDS = { '': 'Off', tick: 'Tick', slap: 'Slap' };
+let snd = SOUNDS[params.get('snd')] ? (params.get('snd') ?? '') : '';
+
+if (params.get('full')) {
+  document.body.classList.add('full');
+  const start = () => {
+    const f = document.createElement('iframe'); f.id = 'fullframe'; f.src = '/'; f.title = 'Mockup';
+    f.addEventListener('load', () => play(f, true), { once: true });
+    document.body.appendChild(f);
+  };
+  if (snd) {
+    // Sound needs a tap first (browser rule), so full-screen with sound starts on a tap.
+    const b = document.createElement('button'); b.id = 'fullframe'; b.textContent = 'Tap to start (sound on)';
+    b.style.cssText = 'font:400 28px/1 Impact,Anton,sans-serif;text-transform:uppercase;background:#e8e2d2;color:#141414;border:0;cursor:pointer';
+    b.addEventListener('click', () => { audio(); b.remove(); start(); }, { once: true });
+    document.body.appendChild(b);
+  } else start();
+} else {
+  const nav = document.querySelector('.op');
+  for (const [k, o] of Object.entries(OPS)) { const b = document.createElement('button'); b.textContent = o.name; b.dataset.key = k; b.addEventListener('click', () => { op = k; show(); }); nav.appendChild(b); }
+  const replay = document.createElement('button'); replay.className = 'replay'; replay.textContent = 'Replay ↻'; replay.addEventListener('click', () => { if (snd) audio(); show(); }); nav.appendChild(replay);
+  const sn = document.querySelector('.snd');
+  for (const [k, name] of Object.entries(SOUNDS)) { const b = document.createElement('button'); b.textContent = name; b.dataset.snd = k; b.addEventListener('click', () => { snd = k; if (k) audio(); show(); }); sn.appendChild(b); }
+  const wrap = document.querySelector('.devices');
+  const frames = DEVICES.map((d) => {
+    const fig = document.createElement('figure'); const box = document.createElement('div'); box.className = 'frame';
+    const f = document.createElement('iframe'); f.title = d.name; f.width = d.w; f.height = d.h; box.appendChild(f);
+    const cap = document.createElement('figcaption'); cap.innerHTML = `<b>${d.name} · ${d.w}×${d.h}</b>`;
+    fig.append(box, cap); wrap.appendChild(fig);
+    f.addEventListener('load', () => play(f, d.w > 1000));
+    return { d, f, box };
+  });
+  const layout = () => {
+    const avail = Math.min(window.innerWidth - 32, 1500); const scale = Math.min(1, Math.max(0.25, (avail - 40) / 2750));
+    for (const { d, f, box } of frames) { const s = d.w < 600 ? Math.max(scale * 1.6, 0.55) : scale; f.style.width = d.w + 'px'; f.style.height = d.h + 'px'; f.style.transform = `scale(${s})`; box.style.width = d.w * s + 12 + 'px'; box.style.height = d.h * s + 12 + 'px'; }
+  };
+  function show() {
+    history.replaceState(null, '', `?op=${op}${snd ? '&snd=' + snd : ''}`);
+    sn.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.snd === snd)));
+    nav.querySelectorAll('button[data-key]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.key === op)));
+    document.querySelector('.d1').textContent = OPS[op].desc;
+    document.querySelector('.openlink').href = `?op=${op}${snd ? '&snd=' + snd : ''}&full=1`;
+    for (const { f } of frames) f.src = '/?r=' + Date.now();
+  }
+  window.addEventListener('resize', layout); layout(); show();
+}
+</script>
+</body>
+</html>

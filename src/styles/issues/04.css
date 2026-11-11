@@ -1,0 +1,11 @@
+/* Issue 4 skin. November 2003: machine wood-burned into a log slice. Sampled by eye from the print cover. */
+[data-issue="4"] {
+  --issue-ground: #2e6a3a;
+  --issue-ink: #14200f;
+  --issue-accent: #c99a62;
+  --issue-alt: #8fb87a;
+  --issue-on-accent: #14200f;
+  --issue-on-ground: #f7f6f1;
+  --issue-pull: #2e6a3a;
+  --issue-soft: #e8d6b8;
+}

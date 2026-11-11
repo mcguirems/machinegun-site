@@ -1,0 +1,10 @@
+/* Issue 3 skin. November 2002: birthday cake with a machine on top. Sampled by eye from the print cover. */
+[data-issue="3"] {
+  --issue-ground: #f4e27a;
+  --issue-ink: #2a2416;
+  --issue-accent: #f08a2c;
+  --issue-alt: #6aa14a;
+  --issue-on-accent: #2a2416;
+  --issue-pull: #b5560c;
+  --issue-soft: #fbefc0;
+}

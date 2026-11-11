@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coming Soon Masthead</title>
+<meta name="robots" content="noindex">
+<style>
+  /* Mockup only: the real coming-soon pages in device frames, with each option's CSS
+     layered on top. Nothing here changes the site. Keep out of the live build. */
+  :root { --ink: #141414; --red: #d3302a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f2ec; color: var(--ink); font: 16px/1.5 -apple-system, "Helvetica Neue", sans-serif; }
+  header, .tabs, .about, .devices { max-width: 1500px; margin: 0 auto; padding-inline: 16px; }
+  header { padding-top: 20px; }
+  h1 { margin: 0 0 4px; font: 400 34px/1 Impact, "Anton", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  header p { margin: 0 0 12px; max-width: 82ch; color: #3d3b37; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+  .tabs .lbl { font-weight: 700; margin-right: 4px; min-width: 90px; }
+  .tabs button { font: inherit; font-weight: 600; padding: 7px 12px; border: 2px solid var(--ink); background: #fff; cursor: pointer; border-radius: 0; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .about { padding-top: 12px; }
+  .about p { margin: 0 0 4px; max-width: 90ch; }
+  .about a { color: var(--red); font-weight: 600; }
+  .devices { display: flex; flex-wrap: wrap; gap: 24px 20px; align-items: flex-start; padding-top: 16px; padding-bottom: 60px; }
+  figure { margin: 0; }
+  .frame { position: relative; overflow: hidden; border: 6px solid var(--ink); border-radius: 18px; background: #fff; }
+  .frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+  figcaption { margin-top: 6px; font-size: 13px; }
+  figcaption b { display: block; font-size: 14px; }
+  body.full { overflow: hidden; }
+  body.full > *:not(#fullframe) { display: none; }
+  #fullframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Coming soon masthead</h1>
+  <p><b>Round 1</b> (Mike, 27 Oct): the masthead text keeps the issue's own colours, as on the issue page (not white), and the "Read a story now" button moves out from under the dark wash, lower down. The big "Coming…" lettering stays on top of everything.</p>
+</header>
+<nav class="tabs op" aria-label="Option"><span class="lbl">Option:</span></nav>
+<nav class="tabs iss" aria-label="Issue"><span class="lbl">Issue:</span></nav>
+<section class="about" aria-live="polite"><p class="d1"></p><p><a class="openlink" href="#">Open this full-screen on this device →</a></p></section>
+<section class="devices"></section>
+
+<script>
+// Shared by A and B: text in the issue's own masthead colours (as on the issue page),
+// and the lettering above the button.
+const BASE = `
+  .hero { color: var(--issue-on-ground, var(--issue-ink)) !important; }
+  .hero .tagline { color: inherit !important; }
+  .coming-over { z-index: 2 !important; }
+  .read-teaser { position: relative; z-index: 1; }
+`;
+const OPS = {
+  now: { name: 'Now', desc: 'As it is: white text; the button sits under the dark wash.', css: '' },
+  a: {
+    name: 'A · Button at the bottom, centred',
+    desc: 'A. Text in the issue colours. The button comes out from under the wash and sits centred along the bottom of the masthead, below the lettering, at full strength. The lettering still passes over it where they meet.',
+    css: BASE + `
+      .hero { padding-bottom: 128px !important; }
+      .read-teaser { position: absolute !important; left: 50%; bottom: 34px; translate: -50% 0; width: max-content; max-width: min(860px, calc(100% - 48px)); text-align: center; }
+      .read-teaser:hover, .read-teaser:focus-visible { transform: none !important; translate: calc(-50% - 2px) -2px; }
+      /* Phones: the text column is already below the cover, so the button simply
+         follows the text there (as in B); pinned, a long story title would cover the tagline. */
+      @media (max-width: 760px) {
+        .hero { padding-bottom: 36px !important; }
+        .read-teaser { position: relative !important; left: auto; bottom: auto; translate: none; width: auto; text-align: left; margin-top: 18px; font-size: 17px !important; }
+        .read-teaser:hover, .read-teaser:focus-visible { translate: -2px -2px; }
+      }`,
+  },
+  b: {
+    name: 'B · Button lower in the text column',
+    desc: 'B. Text in the issue colours. The button comes out from under the wash and stays in the text column, but drops to line up with the bottom of the cover, below the lettering.',
+    css: BASE + `
+      .hero-inner { align-items: stretch !important; }
+      .intro { display: flex; flex-direction: column; align-items: flex-start; }
+      .read-teaser { margin-top: auto; }
+      @media (min-width: 761px) { .intro { padding-top: 40px; } }
+      @media (max-width: 760px) { .read-teaser { margin-top: 18px; font-size: 17px !important; } }`,
+  },
+};
+const DEVICES = [
+  { name: 'iPhone portrait', w: 390, h: 844 },
+  { name: 'iPad portrait', w: 820, h: 1180 },
+  { name: 'Desktop', w: 1440, h: 900 },
+];
+
+const params = new URLSearchParams(location.search);
+let op = OPS[params.get('op')] ? params.get('op') : 'a';
+let iss = /^[1-8]$/.test(params.get('iss') || '') ? params.get('iss') : '1';
+const url = () => `/coming-soon/0${iss}/`;
+function dress(f) {
+  const doc = f.contentDocument; if (!doc) return;
+  const s = doc.createElement('style'); s.textContent = OPS[op].css; doc.head.appendChild(s);
+}
+
+if (params.get('full')) {
+  document.body.classList.add('full');
+  const f = document.createElement('iframe'); f.id = 'fullframe'; f.src = url(); f.title = 'Mockup';
+  f.addEventListener('load', () => dress(f));
+  document.body.appendChild(f);
+} else {
+  const nav = document.querySelector('.op');
+  for (const [k, o] of Object.entries(OPS)) { const b = document.createElement('button'); b.textContent = o.name; b.dataset.key = k; b.addEventListener('click', () => { op = k; show(); }); nav.appendChild(b); }
+  const inav = document.querySelector('.iss');
+  for (let n = 1; n <= 8; n++) { const b = document.createElement('button'); b.textContent = 'No. ' + n; b.dataset.iss = n; b.addEventListener('click', () => { iss = String(n); show(); }); inav.appendChild(b); }
+  const wrap = document.querySelector('.devices');
+  const frames = DEVICES.map((d) => {
+    const fig = document.createElement('figure'); const box = document.createElement('div'); box.className = 'frame';
+    const f = document.createElement('iframe'); f.title = d.name; f.width = d.w; f.height = d.h; box.appendChild(f);
+    const cap = document.createElement('figcaption'); cap.innerHTML = `<b>${d.name} · ${d.w}×${d.h}</b>`;
+    fig.append(box, cap); wrap.appendChild(fig);
+    f.addEventListener('load', () => dress(f));
+    return { d, f, box };
+  });
+  const layout = () => {
+    const avail = Math.min(window.innerWidth - 32, 1500); const scale = Math.min(1, Math.max(0.25, (avail - 40) / 2750));
+    for (const { d, f, box } of frames) { const s = d.w < 600 ? Math.max(scale * 1.6, 0.55) : scale; f.style.width = d.w + 'px'; f.style.height = d.h + 'px'; f.style.transform = `scale(${s})`; box.style.width = d.w * s + 12 + 'px'; box.style.height = d.h * s + 12 + 'px'; }
+  };
+  function show() {
+    history.replaceState(null, '', `?op=${op}&iss=${iss}`);
+    nav.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.key === op)));
+    inav.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.iss === iss)));
+    document.querySelector('.d1').textContent = OPS[op].desc;
+    document.querySelector('.openlink').href = `?op=${op}&iss=${iss}&full=1`;
+    for (const { f } of frames) f.src = url() + '?r=' + Date.now();
+  }
+  window.addEventListener('resize', layout); layout(); show();
+}
+</script>
+</body>
+</html>

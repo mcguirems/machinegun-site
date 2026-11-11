@@ -1,0 +1,142 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import InThisIssue from '../../components/InThisIssue.astro';
+import { slugFor, articlesFor, articleSlug, fullTitle } from '../../lib/issues';
+
+// Stand-alone promo page for an issue that isn't out yet: "Coming" lettering over the cover,
+// what's inside, one readable teaser, and an email signup (mockup for now).
+export async function getStaticPaths() {
+  const issues = await getCollection('issues');
+  // Every issue gets one (Mike, 27 Oct), linked from the MENU while you're in that issue.
+  return issues
+    .map((issue) => ({ params: { issue: slugFor(issue.data.number) }, props: { issue } }));
+}
+
+const { issue } = Astro.props;
+const n = issue.data.number;
+// The same stories, numbered the same, as the issue page's "In this issue" list.
+const stories = (await articlesFor(n)).filter((a) => a.data.section !== 'Editorial');
+const teaser = stories.find((a) => a.data.teaser);
+const out = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(issue.data.releaseDate);
+const cover = issue.data.cover ?? `/covers/${slugFor(n)}.jpg`;
+---
+<Base title={`Issue ${n} · Coming ${out} · Machinegun Magazine`} issue={n} description={`Machinegun Magazine No. ${n}, ${issue.data.season}, returns ${out}.`}>
+  <header class="bar">
+    <a class="back-home" href="/" aria-label="Back to the archive">
+      <!-- Lucide "circle-chevrons-left" (ISC licence) -->
+      <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 16-4-4 4-4"/><path d="m17 16-4-4 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+    </a>
+    <a class="home" href="/">Machinegun <span>Magazine</span></a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <div class="cover-wrap">
+          <img class="cover" src={cover} alt={`Machinegun Magazine issue ${n} cover, ${issue.data.season}`} width="900" height="1385" />
+        </div>
+        <div class="intro">
+          <p class="kicker">Back in circulation</p>
+          <h1>Issue No. {n}<span>{issue.data.season}</span></h1>
+          <p class="lede">Out {out}. {stories.length} stories from the {issue.data.season.split(' ').pop()} issue, set for reading on screens, plus the original ads.</p>
+          {issue.data.tagline && <p class="tagline">“{issue.data.tagline}”</p>}
+          {teaser && (
+            <a class="read-teaser" href={`/issues/${slugFor(n)}/${articleSlug(teaser)}/`}>Read a story now: {teaser.data.teaserLabel ?? fullTitle(teaser)} →</a>
+          )}
+        </div>
+      </div>
+      <p class="coming-over" aria-hidden="true"><span>Coming</span><span class="when">{out}</span></p>
+    </section>
+
+    <InThisIssue issue={n} stories={stories} comingOut={out} />
+
+    <section class="signup-band" aria-labelledby="signup-h">
+      <div class="wrap signup">
+        <div>
+          <h2 id="signup-h">Get it when it drops</h2>
+          <p>One email when Issue {n} is out. No spam, nothing else.</p>
+        </div>
+        <form class="signup-form" novalidate>
+          <label class="sr-only" for="signup-email">Email address</label>
+          <input id="signup-email" name="email" type="email" placeholder="you@yourshop.com" autocomplete="email" required />
+          <button type="submit">Notify me</button>
+          <p class="form-msg" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  // Mockup only: no service is connected yet, so say so instead of pretending to subscribe.
+  const form = document.querySelector<HTMLFormElement>('.signup-form');
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = form.querySelector<HTMLInputElement>('input')!;
+    const msg = form.querySelector<HTMLElement>('.form-msg')!;
+    msg.textContent = input.checkValidity()
+      ? 'Signup isn’t connected yet. This is a preview of how it will work.'
+      : 'Enter an email address like you@yourshop.com.';
+  });
+</script>
+
+<style>
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .bar { display: flex; align-items: center; gap: 12px; padding: 14px max(19px, env(safe-area-inset-right, 0px)) 14px max(16px, env(safe-area-inset-left, 0px)); background: var(--issue-ink); }
+  .back-home { display: grid; place-items: center; color: var(--paper); border-radius: 50%; }
+  .back-home:hover, .back-home:focus-visible { color: var(--issue-accent); }
+  .home { font-family: var(--display); font-size: 24px; color: var(--paper); text-decoration: none; text-transform: uppercase; }
+  .home span { font-family: var(--script); text-transform: none; color: var(--issue-accent); font-size: .8em; }
+
+  /* Text in the issue's own masthead colours, as on the issue page. */
+  .hero { position: relative; overflow: hidden; background: var(--issue-ground); color: var(--issue-on-ground, var(--issue-ink)); padding-block: 64px 72px; border-bottom: 4px solid var(--issue-ink); }
+  /* Darken the whole masthead, then run big comic lettering across it. The teaser
+     button sits above the wash, the lettering above everything. Pointer events pass
+     through the wash and lettering so the button still works. */
+  .hero::after { content: ""; position: absolute; inset: 0; background: rgba(12, 6, 8, .55); pointer-events: none; }
+  .coming-over {
+    position: absolute; inset: 0; z-index: 2; margin: 0; pointer-events: none;
+    display: grid; align-content: center; justify-items: center;
+    font-family: var(--sfx); text-transform: uppercase; line-height: .85; letter-spacing: .01em;
+    color: #f2d43a; -webkit-text-stroke: 2px #1a1214; text-shadow: 6px 6px 0 #1a1214;
+    transform: rotate(-4deg);
+  }
+  .coming-over span { font-size: clamp(56px, 12vw, 170px); transform: translateX(-6%); }
+  .coming-over .when { font-size: clamp(44px, 11vw, 160px); transform: translateX(6%); white-space: nowrap; }
+  @media (max-width: 560px) { .coming-over span, .coming-over .when { transform: none; } }
+  .hero-inner { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 56px; align-items: stretch; }
+  /* The teaser button drops to line up with the bottom of the cover. */
+  .intro { display: flex; flex-direction: column; align-items: flex-start; padding-top: 40px; }
+  .cover-wrap { position: relative; }
+  .cover { width: 100%; height: auto; display: block; transform: rotate(-3deg); border: 3px solid var(--issue-ink); box-shadow: 10px 12px 0 var(--issue-ink); filter: saturate(.85); }
+  .kicker { margin: 0 0 8px; font-family: var(--type); font-size: 15px; text-transform: uppercase; letter-spacing: .1em; }
+  .intro h1 { margin: 0 0 16px; font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(56px, 9vw, 124px); line-height: .9; }
+  .intro h1 span { display: block; font-family: var(--type); text-transform: none; font-size: 20px; letter-spacing: 0; margin-top: 10px; }
+  .lede { margin: 0 0 14px; font-size: 19px; max-width: 40ch; }
+  .tagline { margin: 0 0 24px; font-family: var(--slab); font-size: clamp(18px, 2vw, 22px); line-height: 1.3; max-width: 34ch; }
+  .read-teaser { position: relative; z-index: 1; margin-top: auto; display: inline-block; font-family: var(--display); text-transform: uppercase; letter-spacing: .03em; font-size: 20px; color: var(--issue-ink); background: var(--issue-accent); border: 3px solid var(--issue-ink); box-shadow: 5px 5px 0 var(--issue-ink); padding: 10px 16px; text-decoration: none; }
+  .read-teaser:hover, .read-teaser:focus-visible { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--issue-ink); }
+
+  .signup h2 { margin: 0 0 18px; font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: 22px; }
+
+  .signup-band { background: var(--issue-ink); color: var(--paper); }
+  .signup { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px 48px; align-items: center; padding-block: 48px 120px; }
+  .signup p { margin: 0; }
+  .signup-form { display: flex; flex-wrap: wrap; gap: 10px; }
+  .signup-form input { flex: 1 1 220px; min-width: 0; font: inherit; font-size: 17px; padding: 12px 14px; border: 3px solid var(--paper); background: var(--paper); color: var(--ink); }
+  .signup-form button { font-family: var(--display); text-transform: uppercase; letter-spacing: .04em; font-size: 18px; padding: 12px 18px; background: var(--issue-accent); color: var(--issue-ink); border: 3px solid var(--paper); cursor: pointer; }
+  .signup-form input:focus-visible, .signup-form button:focus-visible { outline: 3px solid var(--issue-accent); outline-offset: 2px; }
+  .form-msg { flex-basis: 100%; min-height: 1.4em; font-family: var(--type); font-size: 14px; color: var(--issue-soft); }
+
+  @media (max-width: 760px) {
+    .hero-inner, .signup { grid-template-columns: minmax(0, 1fr); }
+    /* Small cover so the title and lettering show before scrolling. */
+    .hero { padding-block: 28px 36px; }
+    .hero-inner { gap: 22px; }
+    .cover-wrap { max-width: 150px; }
+    .cover { box-shadow: 6px 7px 0 var(--issue-ink); }
+    .intro { padding-top: 0; }
+    .read-teaser { margin-top: 18px; font-size: 17px; }
+  }
+</style>

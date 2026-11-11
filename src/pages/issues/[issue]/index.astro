@@ -1,0 +1,205 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import SponsorBreak from '../../../components/SponsorBreak.astro';
+import Skull from '../../../components/Skull.astro';
+import CoverCarousel from '../../../components/CoverCarousel.astro';
+import InThisIssue from '../../../components/InThisIssue.astro';
+import '../../../styles/ads.css';
+import { slugFor, isReleased, articlesFor } from '../../../lib/issues';
+
+export async function getStaticPaths() {
+  const issues = await getCollection('issues');
+  return issues.filter(isReleased).map((issue) => ({ params: { issue: slugFor(issue.data.number) }, props: { issue } }));
+}
+
+const { issue } = Astro.props;
+const n = issue.data.number;
+const articles = await articlesFor(n);
+const editorial = articles.find((a) => a.data.section === 'Editorial');
+const stories = articles.filter((a) => a !== editorial);
+const Editorial = editorial ? (await render(editorial)).Content : null;
+const cover = issue.data.cover ?? `/covers/${slugFor(n)}.jpg`;
+
+// The original advertiser named in the page's sponsor slot until a sponsor books it
+// (from docs/ads.md: the first ad in each issue, third party where there is one).
+const historicAd: Record<number, string> = {
+  1: 'Terminal City 2002',
+  2: 'Micky Sharpz U.S.A.',
+  3: 'Micky Sharpz U.S.A.',
+  4: 'Workhorse Irons',
+  5: 'Eikon Device',
+  6: 'Eikon Device',
+  7: 'Eikon Device',
+  8: 'Eikon Device',
+};
+const year = issue.data.season.split(' ').pop();
+---
+<Base title={`Issue ${n}, ${issue.data.season} · Machinegun Magazine`} issue={n} description={issue.data.tagline}>
+  <header class="issue-head">
+    <div class="sky">
+      <div class="nav-left">
+        <a class="back-home" href="/" aria-label="Back to the archive">
+          <!-- Lucide "circle-chevrons-left" (ISC licence) -->
+          <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 16-4-4 4-4"/><path d="m17 16-4-4 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+        </a>
+        <a class="home" href="/">Machinegun <span>Magazine</span></a>
+      </div>
+      <p class="no" aria-hidden="true">№ {slugFor(n)}</p>
+    </div>
+    <SponsorBreak placement="top" historic={historicAd[n]} year={year} />
+    <div class="ground">
+      <div class="wrap ground-inner">
+        <img class="cover" src={cover} alt={`Issue ${n} cover`} width="900" height="1385" />
+        <div class="title-block">
+          <p class="season">{issue.data.season}</p>
+          <h1>{issue.data.title}</h1>
+          {issue.data.tagline && <p class="tagline">{issue.data.tagline}</p>}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    {editorial && Editorial && (
+      <section class="wrap letter-wrap" aria-labelledby="ed-h">
+        <details class="letter" open>
+          <summary><span id="ed-h">Issue No. {n}: Editorial</span><span class="x" aria-hidden="true"><Skull class="x-skull" /><span class="x-plus">+</span></span></summary>
+          <div class="letter-body">
+            <div class="ed-text prose"><Editorial /></div>
+            <button type="button" class="ed-more" hidden>Read the rest <span class="hand" aria-hidden="true"></span></button>
+          </div>
+        </details>
+        {/* The editorial opens as a teaser (about 12 lines), so "In this issue" is a short
+            scroll away; "Read the rest" shows it all. Closing and reopening it, or coming
+            back to the page, always brings back the teaser. Inline so the teaser is in place
+            before the page paints; without JavaScript the whole editorial shows. */}
+        <script is:inline>
+          (() => {
+            const box = document.currentScript.previousElementSibling;
+            const text = box.querySelector('.ed-text'), more = box.querySelector('.ed-more');
+            const teaser = () => {
+              text.classList.add('clamped');
+              // Short editorials fit in the teaser: nothing more to read, no button.
+              const cut = text.scrollHeight > text.clientHeight + 4;
+              text.classList.toggle('clamped', cut);
+              more.hidden = !cut;
+            };
+            teaser();
+            more.addEventListener('click', () => {
+              const from = text.clientHeight;
+              text.classList.remove('clamped');
+              more.hidden = true;
+              if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+                text.animate([{ height: from + 'px', overflow: 'hidden' }, { height: text.scrollHeight + 'px', overflow: 'hidden' }], { duration: 450, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+            });
+            // Measured as it reopens (a closed box has no height to measure).
+            box.addEventListener('toggle', () => { if (box.open) teaser(); });
+          })();
+        </script>
+      </section>
+    )}
+
+    {stories.length > 0 && <InThisIssue issue={n} stories={stories} />}
+
+    <CoverCarousel covers={[
+      { label: 'Cover', src: cover, alt: `Cover of Machinegun Magazine No. ${n}` },
+      issue.data.insideFront && { label: 'Inside front cover', ...issue.data.insideFront },
+      issue.data.insideBack && { label: 'Inside back cover', ...issue.data.insideBack },
+      issue.data.backCover && { label: 'Back cover', ...issue.data.backCover },
+    ].filter(Boolean)} />
+
+    {issue.data.credits.length > 0 && (
+      <section class="wrap credits" aria-labelledby="credits-h">
+        <h2 id="credits-h">Masthead, {year}</h2>
+        <dl>
+          {issue.data.credits.map((c) => (<><dt>{c.role}</dt><dd>{c.names}</dd></>))}
+        </dl>
+      </section>
+    )}
+
+    <SponsorBreak placement="bottom" historic={historicAd[n]} year={year} />
+  </main>
+
+</Base>
+
+<style>
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .issue-head { background: var(--issue-ink); color: var(--paper); }
+  /* Right inset matches the back chevron's circle, which sits 19px from the left edge. */
+  .sky { display: flex; justify-content: space-between; align-items: center; padding: 14px max(19px, env(safe-area-inset-right, 0px)) 14px max(16px, env(safe-area-inset-left, 0px)); }
+  .nav-left { display: flex; align-items: center; gap: 12px; }
+  .back-home { display: grid; place-items: center; color: var(--paper); border-radius: 50%; }
+  .back-home:hover, .back-home:focus-visible { color: var(--issue-accent); }
+  .back-home:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+  .home { font-family: var(--display); font-size: 24px; color: var(--paper); text-decoration: none; text-transform: uppercase; }
+  .home span { font-family: var(--script); text-transform: none; color: var(--issue-accent); font-size: .8em; }
+  .no { margin: 0; font-family: var(--type); font-size: 14px; border: 2px solid var(--paper); border-radius: 50%; width: 52px; height: 52px; display: grid; place-items: center; }
+  .ground {
+    background: var(--issue-ground); color: var(--issue-on-ground, var(--issue-ink));
+    /* The torn flash-paper edge is on the sponsor banner above, so this top is straight. */
+    padding-block: 40px 52px;
+  }
+  /* A compact masthead with room around it, so the editorial starts on the first screen. */
+  .ground-inner { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 56px; align-items: end; max-width: 940px; }
+  .cover { width: 100%; height: auto; transform: rotate(-4deg); box-shadow: 8px 10px 0 var(--issue-ink); border: 3px solid var(--issue-ink); }
+  .season { margin: 0; font-family: var(--type); font-size: 18px; }
+  .title-block h1 { margin: 4px 0 12px; font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(56px, 8vw, 108px); line-height: .9; text-wrap: balance; }
+  .tagline { margin: 0; max-width: 34ch; font-family: var(--body); font-weight: 400; font-size: clamp(16px, 1.6vw, 20px); line-height: 1.35; }
+
+  .letter-wrap { margin-top: -24px; position: relative; z-index: 1; }
+  /* Same width in both iPad orientations, never closer than 40px to the edges. */
+  .letter { background: #fbf7ee; color: var(--ink); border: 3px solid var(--ink); border-radius: 18px; max-width: min(720px, calc(100vw - 80px)); margin-inline: auto; box-shadow: 6px 6px 0 var(--issue-ink); }
+  .letter summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 24px; font-family: var(--display); text-transform: uppercase; font-size: 22px; color: var(--issue-accent); -webkit-text-stroke: .5px var(--ink); }
+  .letter summary::-webkit-details-marker { display: none; }
+  .x { width: 34px; height: 34px; border-radius: 50%; background: var(--issue-accent); color: var(--paper); display: grid; place-items: center; font-family: var(--body); -webkit-text-stroke: 0; }
+  /* Open: a skull closes it. Closed: a plus opens it again. */
+  .x :global(.x-skull) { font-size: 24px; }
+  .x-plus { display: none; font-size: 24px; line-height: 1; }
+  .letter:not([open]) .x :global(.x-skull) { display: none; }
+  .letter:not([open]) .x-plus { display: block; }
+  /* Opens to the full height of its text: no scrolling inside the box. */
+  .letter-body { padding: 0 24px 24px; }
+  /* Teaser: the first 12 lines or so, fading out at the bottom. */
+  .ed-text.clamped {
+    max-height: 12lh; overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 3lh), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 3lh), transparent);
+  }
+  .ed-more {
+    display: block; margin: 8px 0 0 auto; padding: 4px 0; background: none; border: 0; cursor: pointer;
+    font-family: var(--type); font-size: 16px; text-transform: uppercase; letter-spacing: .04em; color: var(--issue-accent);
+    text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color .2s;
+  }
+  .ed-more[hidden] { display: none; }
+  .ed-more .hand { font-size: 1.5em; vertical-align: -.35em; margin-left: 4px; }
+  .ed-more:hover, .ed-more:focus-visible { text-decoration-color: currentColor; }
+  .ed-more:focus-visible { outline: 3px solid var(--issue-accent); outline-offset: 3px; }
+
+
+  .credits { padding-block: 48px 72px; }
+  .credits h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: 22px; margin: 0 0 12px; }
+  /* Single-spaced, condensed credits. */
+  .credits dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; margin: 0; font-size: 16px; line-height: 1; }
+  .credits dt { font-family: var(--type); text-transform: uppercase; font-size: 13px; padding-top: 2px; }
+  .credits dd { margin: 0; }
+
+  /* iPads: a smaller cover in both orientations; portrait also trims the title. */
+  @media (min-width: 701px) and (max-width: 1100px) and (orientation: portrait) {
+    .ground-inner { grid-template-columns: minmax(0, 190px) minmax(0, 1fr); gap: 36px; }
+    .title-block h1 { font-size: clamp(48px, 7.5vw, 76px); }
+  }
+  @media (min-width: 701px) and (max-width: 1400px) and (orientation: landscape) {
+    .ground-inner { grid-template-columns: minmax(0, 190px) minmax(0, 1fr); gap: 40px; }
+  }
+  /* Phones: the cover sits small beside the title instead of above it. */
+  @media (max-width: 700px) {
+    .ground { padding-block: 24px 40px; }
+    .ground-inner { grid-template-columns: 112px minmax(0, 1fr); gap: 18px; }
+    .cover { max-width: 112px; box-shadow: 5px 6px 0 var(--issue-ink); }
+    .season { font-size: 14px; }
+    .title-block h1 { font-size: 40px; margin-bottom: 8px; }
+    .tagline { font-size: 14px; }
+  }
+  @media (max-width: 640px) { .letter { max-width: none; } }
+</style>

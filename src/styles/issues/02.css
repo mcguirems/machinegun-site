@@ -1,0 +1,12 @@
+/* Issue 2 skin. February 2002: glitter barber-chair painting. Sampled by eye from the print cover. */
+[data-issue="2"] {
+  --issue-ground: #8e3b56;
+  --issue-ink: #1a1214;
+  --issue-accent: #d9a441;
+  --issue-alt: #6b4c9a;
+  --issue-on-alt: #ffffff; /* text on the sponsor banner colour (dark ink fails contrast here) */
+  --issue-on-accent: #1a1214;
+  --issue-on-ground: #f7f6f1;
+  --issue-pull: #8e3b56;
+  --issue-soft: #e7b9c8;
+}

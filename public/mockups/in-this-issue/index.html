@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In This Issue</title>
+<meta name="robots" content="noindex">
+<style>
+  /* Mockup only: the issue page gets the compact "In this issue" list from the
+     coming-soon page, under the Editorial, in place of the big story list and the
+     Contents button and card. The coming-soon page gets the same rows. Data is read
+     from the real issue page. Nothing here changes the site. Keep out of the live build. */
+  :root { --ink: #141414; --red: #d3302a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f2ec; color: var(--ink); font: 16px/1.5 -apple-system, "Helvetica Neue", sans-serif; }
+  header, .tabs, .about, .devices { max-width: 1500px; margin: 0 auto; padding-inline: 16px; }
+  header { padding-top: 20px; }
+  h1 { margin: 0 0 4px; font: 400 34px/1 Impact, "Anton", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  header p { margin: 0 0 12px; max-width: 82ch; color: #3d3b37; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+  .tabs .lbl { font-weight: 700; margin-right: 4px; min-width: 120px; }
+  .tabs button { font: inherit; font-weight: 600; padding: 7px 12px; border: 2px solid var(--ink); background: #fff; cursor: pointer; border-radius: 0; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .tabs button.replay { background: var(--red); border-color: var(--red); color: #fff; }
+  .about { padding-top: 12px; }
+  .about p { margin: 0 0 4px; max-width: 90ch; }
+  .about a { color: var(--red); font-weight: 600; }
+  .devices { display: flex; flex-wrap: wrap; gap: 24px 20px; align-items: flex-start; padding-top: 16px; padding-bottom: 60px; }
+  figure { margin: 0; }
+  .frame { position: relative; overflow: hidden; border: 6px solid var(--ink); border-radius: 18px; background: #fff; }
+  .frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+  figcaption { margin-top: 6px; font-size: 13px; }
+  figcaption b { display: block; font-size: 14px; }
+  body.full { overflow: hidden; }
+  body.full > *:not(#fullframe) { display: none; }
+  #fullframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>In this issue</h1>
+  <p><b>Round 3:</b> every issue page and coming-soon page you reach inside the mockup shows the new list, including through the MENU. <b>Round 2:</b> the list is 680px wide on iPad and desktop, and on phones the CTA sits at the right edge for the thumb. The compact list from the "coming soon" page, now on the issue page right under the Editorial. The big story list, the Contents button and the Contents card are gone. Each row: story number, bold feature name, italic topic, and a CTA stamp. The CTA phrases are placed at random on every load (no repeats next to each other); <b>Shuffle</b> deals them again. The "coming soon" view shows the same rows with date stamps and "Read now" on the teaser.</p>
+</header>
+<nav class="tabs vw" aria-label="Show"><span class="lbl">Show:</span></nav>
+<section class="about" aria-live="polite"><p class="d1"></p><p><a class="openlink" href="#">Open this full-screen on this device →</a></p></section>
+<section class="devices"></section>
+
+<script>
+const PHRASES = [
+  'Read now', 'Show me', 'I want it', 'Give it to me', "Let's go", 'Take me there', 'Tell me more', 'Let me see', 'Open it up', 'Dig in',
+  'Lock & load', 'Fire away', 'Pull the trigger', 'Load it up', 'Hit me', 'Bring it', 'Rapid fire', 'Full auto', 'Shoot', 'Reload',
+  'Buzz me in', 'Plug me in', 'Crank it up', 'Turn it on', 'Ink me', 'Lay it on me', 'Fresh flash', 'Walk-in welcome', 'Next!', 'Sit down',
+];
+const VIEWS = {
+  i2: { name: 'Issue 2 page', page: '/issues/02/', issue: '02', mode: 'issue', desc: 'Issue 2: the list sits right under the Editorial; every story gets a random CTA stamp.' },
+  i6: { name: 'Issue 6 page', page: '/issues/06/', issue: '06', mode: 'issue', desc: 'Issue 6: the same list on another issue colour.' },
+  cs: { name: 'Coming soon (Issue 3)', page: '/coming-soon/03/', issue: '03', mode: 'soon', desc: 'Coming soon, Issue 3: the same rows, with the date stamp on unreleased stories and "Read now" on the teaser.' },
+  cs6: { name: 'Coming soon (Issue 6)', page: '/coming-soon/06/', issue: '06', mode: 'soon', desc: 'Coming soon, Issue 6: the same rows as the Issue 6 page, with date stamps and "Read now" on the teaser.' },
+};
+const DEVICES = [
+  { name: 'iPhone portrait', w: 390, h: 664 },
+  { name: 'iPad portrait', w: 820, h: 1100 },
+  { name: 'Desktop', w: 1440, h: 860 },
+];
+
+const CSS = `
+  /* 680px of list (the editorial and reading-column width), easier to scan. */
+  .iti { max-width: calc(680px + 2 * clamp(16px, 5vw, 56px)); margin: 56px auto 0; padding: 0 clamp(16px, 5vw, 56px); }
+  .iti h2 { margin: 0 0 10px; padding-bottom: 12px; border-bottom: 3px solid var(--ink); font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(24px, 3vw, 32px); line-height: 1; }
+  .iti ol { list-style: none; margin: 0; padding: 0; }
+  .iti a, .iti .lk { display: grid; grid-template-columns: 3.2em minmax(0, 1fr) auto; gap: 4px 18px; align-items: start; padding: 16px 2px; border-bottom: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); color: var(--ink); text-decoration: none; }
+  .iti .n { font-family: var(--display); font-size: 22px; line-height: 1.1; color: var(--issue-accent); -webkit-text-stroke: .4px var(--ink); }
+  .iti .t { font-family: var(--slab); font-size: clamp(19px, 2.2vw, 24px); line-height: 1.15; display: block; }
+  .iti .s { display: block; margin-top: 3px; font-family: var(--body); font-style: italic; font-size: clamp(15px, 1.7vw, 18px); line-height: 1.3; }
+  .iti .cta { align-self: center; font-family: var(--display); text-transform: uppercase; letter-spacing: .04em; font-size: 14px; line-height: 1; white-space: nowrap; color: var(--paper); background: var(--ink); padding: 6px 10px; transform: rotate(-3deg); box-shadow: 3px 3px 0 var(--issue-accent); transition: transform .15s; }
+  .iti a:hover .t, .iti a:focus-visible .t { color: var(--issue-accent); text-decoration: underline; text-decoration-thickness: 2px; }
+  .iti a:hover .cta { transform: rotate(0deg) scale(1.06); }
+  .iti .lk { color: #8a8780; }
+  .iti .lk .n { color: #b9b5aa; -webkit-text-stroke: 0; }
+  .iti .stamp { align-self: center; font-family: var(--display); text-transform: uppercase; font-size: 12px; letter-spacing: .06em; color: #c8201b; border: 2px solid #c8201b; border-radius: 4px; padding: 2px 6px; transform: rotate(-4deg); white-space: nowrap; }
+  @media (max-width: 640px) {
+    .iti a, .iti .lk { grid-template-columns: 2.2em minmax(0, 1fr); }
+    /* Under the title, at the right edge, where the thumb is. */
+    .iti .cta, .iti .stamp { grid-column: 2; justify-self: end; margin-top: 8px; }
+  }
+`;
+
+// Deal the phrases at random, never the same twice in a row.
+function deal(n) {
+  const out = [];
+  let pool = [];
+  while (out.length < n) {
+    if (!pool.length) pool = PHRASES.slice().sort(() => Math.random() - .5);
+    const p = pool.pop();
+    if (p !== out[out.length - 1]) out.push(p);
+  }
+  return out;
+}
+
+// Read the stories from the real issue page: number, title, topic, link.
+async function storiesFor(issue) {
+  const html = await (await fetch('/issues/' + issue + '/')).text();
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  return [...doc.querySelectorAll('.contents .entry a')].map((a) => ({
+    n: a.querySelector('.numeral')?.textContent ?? '',
+    t: a.querySelector('.title')?.textContent ?? '',
+    s: a.querySelector('.subtitle')?.textContent ?? '',
+    href: a.getAttribute('href'),
+  }));
+}
+
+// Works out from the page's own address, so navigating inside the frame (the MENU's
+// coming-soon link, the back arrow, story links) keeps showing the new list.
+async function apply(f) {
+  const doc = f.contentDocument; if (!doc) return;
+  const m = f.contentWindow.location.pathname.match(/^\/(issues|coming-soon)\/(\d{2})\/$/);
+  if (!m) return;
+  const v = { issue: m[2], mode: m[1] === 'issues' ? 'issue' : 'soon' };
+  const s = doc.createElement('style'); s.textContent = CSS; doc.head.appendChild(s);
+  const stories = await storiesFor(v.issue);
+  const esc = (x) => x.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const title = (st) => `<span><span class="t">${esc(st.t)}</span>${st.s ? `<span class="s">${esc(st.s)}</span>` : ''}</span>`;
+  const sec = doc.createElement('section');
+  sec.className = 'iti';
+  if (v.mode === 'issue') {
+    const ctas = deal(stories.length);
+    sec.innerHTML = '<h2>In this issue</h2><ol>' + stories.map((st, i) =>
+      `<li><a href="${st.href}"><span class="n">${st.n}</span>${title(st)}<span class="cta">${ctas[i]}</span></a></li>`).join('') + '</ol>';
+    // Out with the big list, the Contents button and its card.
+    doc.querySelector('.contents')?.closest('section')?.setAttribute('hidden', '');
+    const btn = doc.querySelector('.contents-btn'); if (btn) btn.style.display = 'none';
+    doc.querySelector('[data-contents]')?.remove();
+    const after = doc.querySelector('.letter-wrap') || doc.querySelector('.letter');
+    after.after(sec);
+  } else {
+    const old = doc.querySelector('.inside');
+    const items = [...old.querySelectorAll('li')];
+    const when = old.querySelector('.mini-stamp')?.textContent ?? 'Coming soon';
+    sec.innerHTML = '<h2>In this issue</h2><ol>' + stories.map((st, i) => {
+      const teaser = items[i]?.classList.contains('open');
+      return teaser
+        ? `<li><a href="${st.href}"><span class="n">${st.n}</span>${title(st)}<span class="cta">Read now</span></a></li>`
+        : `<li><span class="lk"><span class="n">${st.n}</span>${title(st)}<span class="stamp">${esc(when)}</span></span></li>`;
+    }).join('') + '</ol>';
+    old.replaceWith(sec);
+  }
+}
+function place(f, d) {
+  const doc = f.contentDocument, w = f.contentWindow; if (!doc) return;
+  const el = doc.querySelector('.iti');
+  if (el) w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY - (w.location.pathname.startsWith('/issues/') ? d.h * .45 : 40));
+}
+
+const params = new URLSearchParams(location.search);
+let view = VIEWS[params.get('view')] ? params.get('view') : 'i2';
+
+if (params.get('full')) {
+  document.body.classList.add('full');
+  const f = document.createElement('iframe'); f.id = 'fullframe'; f.src = VIEWS[view].page; f.title = 'Mockup';
+  f.addEventListener('load', async () => { await apply(f); setTimeout(() => place(f, { h: innerHeight }), 500); });
+  document.body.appendChild(f);
+} else {
+  const nav = document.querySelector('.vw');
+  for (const [k, o] of Object.entries(VIEWS)) { const b = document.createElement('button'); b.textContent = o.name; b.dataset.key = k; b.addEventListener('click', () => { view = k; show(); }); nav.appendChild(b); }
+  const shuffle = document.createElement('button'); shuffle.className = 'replay'; shuffle.textContent = 'Shuffle ↻'; shuffle.addEventListener('click', () => show()); nav.appendChild(shuffle);
+  const wrap = document.querySelector('.devices');
+  const frames = DEVICES.map((d) => {
+    const fig = document.createElement('figure'); const box = document.createElement('div'); box.className = 'frame';
+    const f = document.createElement('iframe'); f.title = d.name; f.width = d.w; f.height = d.h; box.appendChild(f);
+    const cap = document.createElement('figcaption'); cap.innerHTML = `<b>${d.name} · ${d.w}×${d.h}</b>`;
+    fig.append(box, cap); wrap.appendChild(fig);
+    f.addEventListener('load', async () => { await apply(f); setTimeout(() => place(f, d), 500); });
+    return { d, f, box };
+  });
+  const layout = () => {
+    const avail = Math.min(window.innerWidth - 32, 1500); const scale = Math.min(1, Math.max(0.25, (avail - 40) / 2750));
+    for (const { d, f, box } of frames) { const s = d.w < 600 ? Math.max(scale * 1.6, 0.55) : scale; f.style.width = d.w + 'px'; f.style.height = d.h + 'px'; f.style.transform = `scale(${s})`; box.style.width = d.w * s + 12 + 'px'; box.style.height = d.h * s + 12 + 'px'; }
+  };
+  function show() {
+    history.replaceState(null, '', `?view=${view}`);
+    nav.querySelectorAll('button[data-key]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.key === view)));
+    document.querySelector('.d1').textContent = VIEWS[view].desc;
+    document.querySelector('.openlink').href = `?view=${view}&full=1`;
+    for (const { f } of frames) f.src = VIEWS[view].page + '?r=' + Date.now();
+  }
+  window.addEventListener('resize', layout); layout(); show();
+}
+</script>
+</body>
+</html>

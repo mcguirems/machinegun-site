@@ -1,0 +1,11 @@
+---
+import Page from '../layouts/Page.astro';
+import { SITE } from '../site';
+---
+<Page title="Cookies" description="How this site uses cookies." updated="October 2026">
+
+  <p class="todo">Placeholder. This page will be written once advertising, analytics and the email signup are chosen, since those decide which cookies (if any) the site sets.</p>
+  <p>Today this site sets no advertising or tracking cookies. See the <a href="/privacy/">Privacy Policy</a> for what we collect.</p>
+  <h2>Questions</h2>
+  <p>Write to <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.</p>
+</Page>

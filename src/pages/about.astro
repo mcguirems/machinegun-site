@@ -1,0 +1,17 @@
+---
+import Page from '../layouts/Page.astro';
+import { SITE, isTodo } from '../site';
+const t = (v: string) => (isTodo(v) ? 'todo' : undefined);
+---
+<Page title="About" description="About the Machinegun Magazine archive." updated="October 2026">
+
+  <p>Machinegun Magazine was a magazine about tattooing, and especially about tattoo machines. It was published by {SITE.originalPublisher} of Kingston, Ontario, in eight issues from Summer 2001 to September 2007, and edited by Bill Baker.</p>
+  <p>Its first editorial set the tone: "This is not going to be a magazine about tattoos. It will be a magazine about tattooing." The issues covered machine building, springs, coils, measurements, shop hygiene, interviews with machine builders, and readers' machines, with a sense of humour throughout.</p>
+  <h2>This archive</h2>
+  <p>This site brings the eight issues back into circulation, one at a time, set for reading on screens. The text is taken from the original pages and corrected by hand; the covers, artwork and original advertisements are reproduced from the printed magazines.</p>
+  <p>{SITE.permissionGranted ? `Machinegun Magazine is republished here with the permission of ${SITE.originalPublisher}.` : 'This archive is a work in progress and is being shared for review by the copyright holders.'}</p>
+  <p>Articles are presented as they were published. Some technical and health information is out of date and is marked where it matters.</p>
+  <h2 id="contact">Contact</h2>
+  <p>This archive is run by <span class={t(SITE.sitePublisher)}>{SITE.sitePublisher}</span>. For questions, corrections, contributor credits, or to share material from the original issues, write to <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.</p>
+  <p>If you contributed to Machinegun Magazine and would like your credit corrected, or your work removed, see the <a href="/copyright/">copyright page</a>.</p>
+</Page>

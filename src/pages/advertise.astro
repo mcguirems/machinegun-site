@@ -1,0 +1,18 @@
+---
+import Page from '../layouts/Page.astro';
+import { SITE, isTodo } from '../site';
+const t = (v: string) => (isTodo(v) ? 'todo' : undefined);
+---
+<Page title="Advertise" description="Sponsor a page of Machinegun Magazine." updated="October 2026">
+
+  <p>Every issue of Machinegun Magazine carried ads from the tattoo trade: machine builders, supply companies, conventions, artists and shops. This archive keeps that tradition.</p>
+  <h2>Sponsor a page</h2>
+  <p>Each issue has ad spreads in the same places they sat in print. Where an original ad can't be shown, the spot is open for a current sponsor, credited alongside the 2001 advertiser it replaces.</p>
+  <ul>
+    <li><strong>Page sponsor:</strong> one full-page spot in one issue.</li>
+    <li><strong>Issue sponsor:</strong> the inside front cover and back cover of one issue.</li>
+    <li><strong>Archive patron:</strong> named support across all eight issues.</li>
+  </ul>
+  <p>Sponsors are limited to tattoo, machine, supply, aftercare, convention and art businesses. Sponsorship never changes the original articles.</p>
+  <p>To ask about rates and availability, write to <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.</p>
+</Page>

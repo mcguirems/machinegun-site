@@ -1,0 +1,19 @@
+---
+import Page from '../layouts/Page.astro';
+import { SITE, isTodo } from '../site';
+const t = (v: string) => (isTodo(v) ? 'todo' : undefined);
+---
+<Page title="Privacy Policy" description="What this site collects." updated="October 2026">
+
+  <p>This site is for reading. It does not have accounts, comments, or a shop, and it does not use advertising cookies or tracking pixels.</p>
+  <h2>What we collect</h2>
+  <ul>
+    <li><strong>Basic visit statistics</strong> (pages viewed, browser type, country) through a privacy-friendly analytics tool that doesn't use cookies or identify you. <span class="todo">Confirm the analytics tool before launch.</span></li>
+    <li><strong>Server logs</strong> kept by our host for security, for a short period.</li>
+    <li><strong>Email</strong>, only if you write to us, used only to reply.</li>
+  </ul>
+  <h2>Sponsors and links</h2>
+  <p>Sponsor ads link to other websites. Those sites have their own privacy policies. We don't share anything about you with sponsors.</p>
+  <h2>Questions</h2>
+  <p>Write to <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a> to ask what we hold or to have it deleted.</p>
+</Page>

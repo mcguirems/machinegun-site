@@ -1,0 +1,8 @@
+/* Issue 1 skin. Premier Issue, Summer 2001: yellow cover, black line art. Sampled by eye from the print cover. */
+[data-issue="1"] {
+  --issue-ground: #f2c230;
+  --issue-ink: #141414;
+  --issue-accent: #d3302a;
+  --issue-alt: #aab1e3;
+  --issue-soft: #f4b7b0;
+}

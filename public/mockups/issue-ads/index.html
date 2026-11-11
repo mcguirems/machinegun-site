@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Issue Layout and Ads</title>
+<meta name="robots" content="noindex">
+<style>
+  /* Review tool: loads real Issue 2 pages into device frames and scrolls each frame to
+     the part under review. Options get layered on as CSS, as in ../home-mobile/.
+     Nothing here changes the site. Keep out of the live build. */
+  :root { --paper: #e8e2d2; --ink: #141414; --red: #d3302a; --ok: #1f7a3a; --bad: #b3261e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f2ec; color: var(--ink); font: 16px/1.5 -apple-system, "Helvetica Neue", sans-serif; }
+  header, .tabs, .about, .devices { max-width: 1500px; margin: 0 auto; padding-inline: 16px; }
+  header { padding-top: 20px; }
+  h1 { margin: 0 0 4px; font: 400 34px/1 Impact, "Anton", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  header p { margin: 0 0 12px; max-width: 75ch; color: #3d3b37; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+  .tabs .lbl { font-weight: 700; margin-right: 4px; min-width: 70px; }
+  .tabs button { font: inherit; font-weight: 600; padding: 7px 12px; border: 2px solid var(--ink); background: #fff; cursor: pointer; border-radius: 0; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .about { padding-top: 14px; }
+  .about h2 { margin: 0 0 4px; font-size: 22px; }
+  .about p { margin: 0 0 6px; max-width: 80ch; }
+  .about a { color: var(--red); font-weight: 600; }
+  .devices { display: flex; flex-wrap: wrap; gap: 24px 20px; align-items: flex-start; padding-top: 16px; padding-bottom: 60px; }
+  figure { margin: 0; }
+  .frame { position: relative; overflow: hidden; border: 6px solid var(--ink); border-radius: 18px; background: #fff; }
+  .frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+  figcaption { margin-top: 6px; font-size: 13px; max-width: 380px; }
+  figcaption b { display: block; font-size: 14px; }
+  .ok { color: var(--ok); font-weight: 700; }
+  .bad { color: var(--bad); font-weight: 700; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Issue pages and ad formats</h1>
+  <p>Real Issue 2 pages at real device sizes. Each frame scrolls to the part under review; you can scroll inside a frame to see more. Captions flag layout problems. Use <b>Open the real page</b> to see it full-screen on your iPad or phone.</p>
+</header>
+<nav class="tabs views" aria-label="What to look at"><span class="lbl">Look at:</span></nav>
+<section class="about" aria-live="polite"><h2></h2><p class="desc"></p><p><a class="openlink" href="#" target="_blank">Open the real page →</a></p></section>
+<section class="devices"></section>
+
+<script>
+// What to review: a page, the element to scroll to, and where to put it in the frame.
+const VIEWS = {
+  issueTop:  { name: 'Issue page', page: '/issues/02/', target: null, title: 'Issue page: header and editorial',
+    desc: 'The top of the Issue 2 contents page: back arrow, logo and issue badge, the torn-edge cover band, and the editorial card.' },
+  contents:  { name: 'Contents + sponsor break', page: '/issues/02/', target: '.break', at: .3, title: 'Issue page: contents list and sponsor break',
+    desc: 'The numbered story list. Every three stories, a full-width sponsor panel ("Sponsor this page / Your shop here" naming the 2002 advertiser). This is the ad space on the issue page itself.' },
+  articleTop:{ name: 'Article page', page: '/issues/02/owen-jensen/', target: null, title: 'Article page: header and opening',
+    desc: 'Coloured header with section and number, title and question, then the byline and the reading column with the pull quote in the margin.' },
+  wrap:      { name: 'Text wrap', page: '/issues/02/pre-technological/', target: '.ad-wrap', at: .15, title: 'Ad format: text wrap',
+    desc: 'A narrow ad floated beside the text (Eikon Meter, Pre-Technological). On phones it drops between paragraphs, centred.' },
+  print:     { name: 'Tipped-in page', page: '/issues/02/owen-jensen/', target: '.ad-print', at: .08, title: 'Ad format: tipped-in page',
+    desc: 'A full-page ad as a tilted card with a heavy border and shadow, centred in the reading column (Micky Sharpz, Owen Jensen).' },
+  reveal:    { name: 'Scroll reveal', page: '/issues/02/tarnished-golden-age/', target: '.ad-reveal', at: .05, title: 'Ad format: scroll reveal',
+    desc: 'A dark band between sections; the ad opens from a slit as you scroll (Snug, Tarnished Golden Age). Scroll inside a frame to watch it open.' },
+  strip:     { name: 'Half-page strips', page: '/issues/02/letters/', target: '.ad-strip', at: .08, title: 'Ad format: half-page strips',
+    desc: 'Wide half-page ads across the column with rules above and below, stacked as in print (Tag 45 and Pulse, end of Letters).' },
+  spread:    { name: 'Side-by-side', page: '/issues/02/green-monster/', target: '.ad-spread', at: .06, title: 'Ad format: side-by-side spread',
+    desc: 'Two ads side by side, reaching into the right margin on wide screens (New Tribe and Superior V-TEK, Green Monster). On phones they stack.' },
+  slot:      { name: 'Sponsor slot', page: '/issues/02/clay-decker/', target: '.ad-slot', at: .2, title: 'Ad format: placeholder sponsor slot',
+    desc: 'A clearly marked "Your shop here" box linking to the Advertise page (Clay Decker). There is also a narrow floated version in Counter Culture.' },
+  slotWrap:  { name: 'Sponsor slot (side)', page: '/issues/02/counter-culture/', target: '.ad-slot', at: .2, title: 'Ad format: sponsor slot beside the text',
+    desc: 'The narrow floated version of the sponsor slot (Counter Culture).' },
+  back:      { name: 'Back cover', page: '/issues/02/coloring-contest/', target: '.ad-back', at: .06, title: 'Ad format: back cover',
+    desc: 'The original back cover closing the issue, after a double rule (Machinegun merchandise, Coloring Contest).' },
+};
+
+const DEVICES = [
+  { name: 'iPhone portrait', w: 390, h: 664 },
+  { name: 'iPad portrait', w: 820, h: 1100 },
+  { name: 'iPad landscape', w: 1180, h: 740 },
+  { name: 'Desktop', w: 1440, h: 860 },
+];
+
+// Layout checks, in the frame's own document.
+function check(doc, view, w) {
+  const notes = [];
+  if (doc.documentElement.scrollWidth > w + 1) notes.push('<span class="bad">sideways scroll</span>');
+  const el = view.target && doc.querySelector(view.target);
+  if (el) {
+    const r = el.getBoundingClientRect();
+    notes.push(`${Math.round(r.width)}px wide`);
+    const fl = getComputedStyle(el).float;
+    if (fl !== 'none') {
+      // Narrowest line of text beside a floated ad.
+      const prose = doc.querySelector('.prose').getBoundingClientRect();
+      const left = Math.round(prose.width - r.width - 26);
+      notes.push(left < 220 ? `<span class="bad">text beside it only ${left}px</span>` : `<span class="ok">text beside it ${left}px</span>`);
+    }
+  }
+  return notes.join(' · ') || '<span class="ok">no problems found</span>';
+}
+
+function place(f, d, view) {
+  const doc = f.contentDocument; if (!doc) return;
+  doc.querySelectorAll('img[loading="lazy"]').forEach((i) => (i.loading = 'eager'));
+  const el = view.target && doc.querySelector(view.target);
+  if (el) f.contentWindow.scrollTo(0, el.getBoundingClientRect().top + f.contentWindow.scrollY - d.h * (view.at || .1));
+}
+
+const params = new URLSearchParams(location.search);
+let current = VIEWS[params.get('view')] ? params.get('view') : 'issueTop';
+const tabs = document.querySelector('.views');
+for (const [key, v] of Object.entries(VIEWS)) {
+  const b = document.createElement('button');
+  b.textContent = v.name; b.dataset.key = key;
+  b.addEventListener('click', () => show(key));
+  tabs.appendChild(b);
+}
+const wrap = document.querySelector('.devices');
+const frames = DEVICES.map((d) => {
+  const fig = document.createElement('figure');
+  const box = document.createElement('div'); box.className = 'frame';
+  const f = document.createElement('iframe');
+  f.title = `${d.name}`; f.width = d.w; f.height = d.h;
+  box.appendChild(f);
+  const cap = document.createElement('figcaption');
+  fig.append(box, cap); wrap.appendChild(fig);
+  f.addEventListener('load', () => {
+    const v = VIEWS[current];
+    place(f, d, v);
+    setTimeout(() => { place(f, d, v); cap.querySelector('.m').innerHTML = check(f.contentDocument, v, d.w); }, 700);
+  });
+  return { d, f, box, cap };
+});
+function layout() {
+  const avail = Math.min(window.innerWidth - 32, 1500);
+  const scale = Math.min(1, Math.max(0.2, (avail - 60) / 3900));
+  for (const { d, f, box } of frames) {
+    const s = d.w < 600 ? Math.max(scale * 1.6, 0.5) : scale;
+    f.style.width = d.w + 'px'; f.style.height = d.h + 'px'; f.style.transform = `scale(${s})`;
+    box.style.width = d.w * s + 12 + 'px'; box.style.height = d.h * s + 12 + 'px';
+  }
+}
+function show(key) {
+  current = key;
+  history.replaceState(null, '', `?view=${key}`);
+  for (const b of tabs.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.key === key));
+  const v = VIEWS[key];
+  document.querySelector('.about h2').textContent = v.title;
+  document.querySelector('.about .desc').textContent = v.desc;
+  document.querySelector('.openlink').href = v.page;
+  for (const { d, f, cap } of frames) {
+    cap.innerHTML = `<b>${d.name} · ${d.w}×${d.h}</b><span class="m"></span>`;
+    f.src = v.page;
+  }
+}
+window.addEventListener('resize', layout);
+layout();
+show(current);
+</script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+---
+// The earlier homepage intro, now shown only on request (?intro=stack); first-time
+// visitors get ComicIntro instead. A blank page, the masthead fades in, the eight
+// covers slam down on top of it (Issue 8 first, Issue 1 last), a short hold, then the
+// stack shrinks and fades into the homepage. About 6 seconds, silent.
+// "Straight in →" ends it at once. Never shown without JavaScript (it starts hidden).
+import { slugFor } from '../lib/issues';
+
+const covers = [8, 7, 6, 5, 4, 3, 2, 1].map((n) => `/covers/${slugFor(n)}.jpg`);
+---
+<div class="intro" data-intro hidden>
+  <div class="stage" aria-hidden="true">
+    <div class="mast"><div class="mark"><span class="word">Machinegun</span><span class="script">Magazine</span></div></div>
+    <div class="pile">{covers.map((src) => <img src={src} alt="" />)}</div>
+  </div>
+  <button type="button" class="skip" data-skip>Straight in →</button>
+</div>
+{/* Decide before the page paints, so the homepage never flashes up first. */}
+<script is:inline>
+  (() => {
+    const el = document.currentScript.previousElementSibling;
+    if (new URLSearchParams(location.search).get('intro') === 'stack') {
+      el.hidden = false;
+      document.documentElement.classList.add('intro-on');
+    }
+  })();
+</script>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-intro]');
+  if (root && !root.hidden) {
+    try { localStorage.setItem('mg-intro-seen', '1'); } catch {}
+    const mast = root.querySelector<HTMLElement>('.mast')!;
+    const pile = root.querySelector<HTMLElement>('.pile')!;
+    const imgs = [...pile.querySelectorAll('img')];
+    let skipped = false;
+
+    const finish = async () => {
+      await root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, fill: 'forwards' }).finished;
+      root.remove();
+      document.documentElement.classList.remove('intro-on');
+    };
+    root.querySelector('[data-skip]')!.addEventListener('click', () => {
+      skipped = true;
+      root.getAnimations({ subtree: true }).forEach((a) => a.finish());
+      finish();
+    });
+
+    const run = (el: Element, kf: Keyframe[], o: KeyframeAnimationOptions) =>
+      skipped ? Promise.resolve() : el.animate(kf, { fill: 'forwards', ...o }).finished.then(() => {});
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, skipped ? 0 : ms));
+    // Wait for the covers, but never more than 1.5 s, so the intro can't get stuck.
+    const loaded = Promise.race([
+      Promise.all(imgs.map((i) => (i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; })))),
+      new Promise((r) => setTimeout(r, 1500)),
+    ]);
+
+    (async () => {
+      await loaded;
+      await wait(1000);
+      await run(mast, [{ opacity: 0 }, { opacity: 1 }], { duration: 1000, easing: 'ease-in-out' });
+      await wait(1000);
+      for (const [i, img] of imgs.entries()) {
+        if (skipped) break;
+        const rot = (i % 2 ? 1 : -1) * (2 + ((i * 3) % 6));
+        const dx = ((i * 37) % 30) - 15;
+        img.style.opacity = '1';
+        run(img, [
+          { transform: `translate(${dx * 3}px,-115vh) rotate(${rot * 3}deg)` },
+          { transform: `translate(${dx}px,0) rotate(${rot}deg) scale(1.05)`, offset: 0.85 },
+          { transform: `translate(${dx}px,0) rotate(${rot}deg)` },
+        ], { duration: 420, easing: 'cubic-bezier(.5,0,.6,1)' });
+        await wait(i === imgs.length - 1 ? 420 : 187);
+      }
+      await run(pile, [{ transform: 'none' }, { transform: 'scale(.96)' }, { transform: 'none' }], { duration: 220 });
+      await wait(1000);
+      run(mast, [{ opacity: 1 }, { opacity: 0 }], { duration: 600 });
+      await run(pile, [{ transform: 'none', opacity: 1 }, { transform: 'scale(.55)', opacity: 0 }], { duration: 1100, easing: 'cubic-bezier(.5,0,.7,1)' });
+      if (!skipped) finish();
+    })();
+  }
+</script>
+
+<style>
+  .intro { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; overflow: hidden; background: var(--paper); }
+  .intro[hidden] { display: none; }
+  :global(html.intro-on) { overflow: hidden; }
+  /* Stack height: no more than 66% of the screen height, and narrow enough that the
+     tilted covers stay well inside the screen on a phone. */
+  .stage { display: grid; place-items: center; --pile-h: min(66vh, 900px, calc((100vw - 120px) * 1385 / 900)); }
+  .stage > * { grid-area: 1 / 1; }
+  /* The title is sized to sit behind the stack, so the covers hide it once they land. */
+  .mast { width: min(43vw, calc(var(--pile-h) * 900 / 1385 * .88)); container-type: inline-size; text-align: center; opacity: 0; }
+  .pile { position: relative; height: var(--pile-h); aspect-ratio: 900 / 1385; }
+  .pile img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 2px solid var(--ink); box-shadow: 0 10px 24px rgba(0, 0, 0, .3); }
+  /* Centred, and well up from the bottom: clear of the iPhone's browser toolbar and
+     home bar, and of Netlify's badge on the review build. */
+  .skip {
+    position: absolute; left: 50%; translate: -50% 0; bottom: calc(max(96px, 12vh) + env(safe-area-inset-bottom, 0px));
+    z-index: 2; padding: 8px 12px; cursor: pointer; white-space: nowrap;
+    font-family: var(--type); font-size: 15px; line-height: 1; color: var(--ink); background: none; border: 2px solid var(--ink);
+  }
+  .skip:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+</style>

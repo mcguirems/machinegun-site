@@ -1,0 +1,55 @@
+---
+import { SITE, isTodo } from '../site';
+
+const year = new Date().getFullYear();
+// The review-status statement moves to a pop-over on the home page (to do).
+---
+<footer class="site-footer">
+  <div class="cols">
+    <div class="left">
+      <a class="contact" href={`mailto:${SITE.contactEmail}`}>Contact us</a>
+      <p class="motto">{SITE.motto}</p>
+    </div>
+    <div class="right">
+      <p>
+        Machinegun Magazine was published by <a href={SITE.originalPublisherUrl} rel="noopener">{SITE.originalPublisher}</a> of Kingston, Ontario, from {SITE.years}: eight issues about tattooing, and especially about tattoo machines. The articles reflect the voices of their original contributors at the time they were written.
+      </p>
+      <p>Machinegun Magazine © {SITE.years} {SITE.originalPublisher} All rights reserved. Site © {year} <span class:list={{ todo: isTodo(SITE.sitePublisher) }}>{SITE.sitePublisher}</span>.</p>
+      <ul class="legal">
+        <li><a href="/about/">About</a></li>
+        <li><a href="/advertise/">Advertise</a></li>
+        <li><a href="/copyright/">Copyright</a></li>
+        <li><a href="/privacy/">Privacy Policy</a></li>
+        <li><a href="/terms/">Terms of Use</a></li>
+        <li><a href="/cookies/">Cookies</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  /* margin-top: auto keeps it on the bottom edge when a page is shorter than the screen. */
+  .site-footer { margin-top: auto; background: var(--paper); color: var(--ink); border-top: 3px solid var(--ink); }
+  /* Same width as the page column (.wrap), so it lines up with the issue list. */
+  .cols { max-width: 1120px; margin: 0 auto; padding: 56px max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 40px 64px; }
+  .left { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
+  /* Same type as the issue page's "Masthead" heading. */
+  .contact { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: 22px; line-height: 1.2; color: var(--ink); text-decoration: underline; text-decoration-color: var(--issue-accent, #d3302a); text-underline-offset: 4px; text-decoration-thickness: 2px; }
+  .motto { margin: 0; font-family: var(--display); text-transform: uppercase; letter-spacing: .03em; font-size: 20px; max-width: 26ch; }
+  .right { font-size: 17px; line-height: 1.5; }
+  .right p { margin: 0 0 1em; }
+  .right a { color: var(--ink); text-decoration-color: var(--issue-accent, #d3302a); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+  .legal { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; }
+  .todo { background: #fff3a8; outline: 2px dashed #141414; padding: 0 4px; }
+  @media (max-width: 760px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+  /* Tablets and up: room under the links so they scroll clear of the 84px MENU circle. */
+  @media (min-width: 641px) { .cols { padding-bottom: calc(84px + 19px + 32px + env(safe-area-inset-bottom, 0px)); } }
+  /* iPad portrait: tighter so the home page fits on one screen. */
+  @media (min-width: 700px) and (max-width: 1100px) and (orientation: portrait) {
+    .cols { padding-top: 32px; padding-inline: 48px; gap: 24px 48px; }
+    .left { gap: 20px; }
+    .right { font-size: 15px; }
+    .contact { font-size: 19px; }
+    .motto { font-size: 17px; }
+  }
+</style>

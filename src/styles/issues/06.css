@@ -1,0 +1,11 @@
+/* Issue 6 skin. September 2005: numbered parts diagram, yellow on blue. Sampled by eye from the print cover. */
+[data-issue="6"] {
+  --issue-ground: #3a49b0;
+  --issue-ink: #0f1433;
+  --issue-accent: #f2c230;
+  --issue-alt: #9fb0f0;
+  --issue-on-accent: #0f1433;
+  --issue-on-ground: #f7f6f1;
+  --issue-pull: #3a49b0;
+  --issue-soft: #dfe4ff;
+}

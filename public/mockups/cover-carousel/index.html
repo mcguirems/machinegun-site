@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cover Carousel</title>
+<meta name="robots" content="noindex">
+<style>
+  /* Mockup only: loads real issue pages and replaces the inside-front-cover band at
+     the end of the contents list with a four-cover carousel (cover, inside cover,
+     inside back cover, back cover). Nothing here changes the site. Keep out of the live build. */
+  :root { --ink: #141414; --red: #d3302a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f2ec; color: var(--ink); font: 16px/1.5 -apple-system, "Helvetica Neue", sans-serif; }
+  header, .tabs, .about, .devices { max-width: 1500px; margin: 0 auto; padding-inline: 16px; }
+  header { padding-top: 20px; }
+  h1 { margin: 0 0 4px; font: 400 34px/1 Impact, "Anton", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  header p { margin: 0 0 12px; max-width: 82ch; color: #3d3b37; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+  .tabs .lbl { font-weight: 700; margin-right: 4px; min-width: 120px; }
+  .tabs button { font: inherit; font-weight: 600; padding: 7px 12px; border: 2px solid var(--ink); background: #fff; cursor: pointer; border-radius: 0; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .about { padding-top: 12px; }
+  .about p { margin: 0 0 4px; max-width: 90ch; }
+  .about a { color: var(--red); font-weight: 600; }
+  .devices { display: flex; flex-wrap: wrap; gap: 24px 20px; align-items: flex-start; padding-top: 16px; padding-bottom: 60px; }
+  figure { margin: 0; }
+  .frame { position: relative; overflow: hidden; border: 6px solid var(--ink); border-radius: 18px; background: #fff; }
+  .frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+  figcaption { margin-top: 6px; font-size: 13px; }
+  figcaption b { display: block; font-size: 14px; }
+  body.full { overflow: hidden; }
+  body.full > *:not(#fullframe) { display: none; }
+  #fullframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cover carousel</h1>
+  <p>All four covers at the bottom of the issue page, on the band in the issue colour: <b>1</b> cover, <b>2</b> inside front cover, <b>3</b> inside back cover, <b>4</b> back cover. It opens on 2, since the cover is already at the top. Swipe, or tap the bullet buttons; a hand waves once when the carousel first comes into view. Try it full-screen on your iPad or phone.</p>
+</header>
+<nav class="tabs ind" aria-label="Indicator"><span class="lbl">Indicator:</span></nav>
+<nav class="tabs vw" aria-label="Show"><span class="lbl">Show:</span></nav>
+<section class="about" aria-live="polite"><p class="d1"></p><p><a class="openlink" href="#">Open this full-screen on this device →</a></p></section>
+<section class="devices"></section>
+
+<script>
+const IND = {
+  bullets: { name: 'A · Four bullets', desc: 'A. Four small bullets under the cover; the one you are on is filled in the issue colour. The name of the page sits under them.' },
+  count: { name: 'B · Page count', desc: 'B. A typewriter count, "2 of 4 · Inside front cover", between the bullet buttons.' },
+};
+const BACK = { '01': 'coopstuff-back-cover', '02': 'merch', '03': 'eikon-back-cover', '04': 'eikon-back-cover', '05': 'eikon-back-cover', '06': 'eikon-back-cover', '07': 'eikon-catalog-back-cover', '08': 'eikon-back-cover' };
+const VIEWS = {
+  '03': { name: 'Issue 3' }, '01': { name: 'Issue 1' }, '06': { name: 'Issue 6' }, '08': { name: 'Issue 8' },
+};
+const DEVICES = [
+  { name: 'iPhone portrait', w: 390, h: 664 },
+  { name: 'iPad portrait', w: 820, h: 1100 },
+  { name: 'Desktop', w: 1440, h: 860 },
+];
+
+// Runs inside the issue page.
+const CAROUSEL = String.raw`(function (cfg) {
+  const d = document, w = window, n = cfg.issue;
+  const reduce = w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const band = d.querySelector('.inside-front');
+  const insideFront = band?.querySelector('img')?.getAttribute('src') || '/issues/' + n + '/covers/inside-front.jpg';
+  const slides = [
+    ['Cover', '/covers/' + n + '.jpg'],
+    ['Inside front cover', insideFront],
+    ['Inside back cover', '/issues/' + n + '/covers/inside-back.jpg'],
+    ['Back cover', '/issues/' + n + '/ads/' + cfg.back + '.jpg'],
+  ];
+  const bullet = '<svg viewBox="0 0 12 28" aria-hidden="true"><path fill="currentColor" d="M1 0h10v2.5H1zM1.5 3.5h9v12h-9zM2 16.5h8V19c0 4-2 7-4 9-2-2-4-5-4-9z"/></svg>';
+  const hand = '<svg viewBox="0 0 24 24" fill="#fff" stroke="#141414" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>';
+
+  const st = d.createElement('style');
+  st.textContent = [
+    '.inside-front{margin-top:64px;padding:clamp(24px,5vw,56px) 0 clamp(20px,4vw,40px)!important;background:var(--issue-ground);border-block:4px solid var(--ink)}',
+    '.inside-front > *:not(.cc){display:none!important}',
+    '.cc{position:relative;max-width:1100px;margin:0 auto}',
+    '.cc-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}',
+    '.cc-track::-webkit-scrollbar{display:none}',
+    '.cc-slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;place-items:center;margin:0;padding:6px 16px 26px}',
+    '.cc-slide img{display:block;max-width:min(100%,720px);max-height:min(76vh,980px);width:auto;height:auto;box-shadow:0 18px 40px rgba(0,0,0,.35);background:#fff}',
+    '.cc-btn{position:absolute;top:calc(50% - 40px);width:56px;height:56px;border-radius:50%;border:3px solid var(--ink);background:var(--issue-accent);color:var(--issue-on-accent,var(--paper));box-shadow:4px 4px 0 var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;transition:transform .15s,box-shadow .15s,opacity .2s;z-index:2}',
+    '.cc-btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}',
+    '.cc-btn svg{width:12px;height:28px}',
+    '.cc-prev{left:16px}.cc-prev svg{transform:rotate(90deg)}',
+    '.cc-next{right:16px}.cc-next svg{transform:rotate(-90deg)}',
+    '.cc-btn[disabled]{opacity:.25;pointer-events:none}',
+    '.cc-ind{display:flex;flex-direction:column;align-items:center;gap:6px;font-family:var(--type);font-size:15px;color:var(--issue-on-ground,var(--ink))}',
+    '.cc-dots{display:flex;gap:14px}',
+    '.cc-dot{border:0;background:none;padding:4px;cursor:pointer;color:var(--ink);opacity:.35;line-height:0}',
+    '.cc-dot svg{width:10px;height:24px}',
+    '.cc-dot[aria-current="true"]{opacity:1;color:var(--issue-accent);filter:drop-shadow(1px 1px 0 var(--ink)) drop-shadow(-1px -1px 0 var(--ink))}',
+    '.cc[data-ind="count"] .cc-dots{display:none}',
+    '.cc-hint{position:absolute;left:50%;top:42%;width:72px;height:72px;margin-left:-36px;pointer-events:none;opacity:0;z-index:3;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}',
+    '.cc-hint.on{animation:cc-wave 2.6s ease-in-out both}',
+    '@keyframes cc-wave{0%{opacity:0;transform:translateX(0) rotate(0)}12%{opacity:1}25%{transform:translateX(-34px) rotate(-14deg)}45%{transform:translateX(34px) rotate(14deg)}65%{transform:translateX(-34px) rotate(-14deg)}85%{opacity:1;transform:translateX(0) rotate(0)}100%{opacity:0}}',
+    '@media (max-width:700px){.cc-btn{top:18px;width:48px;height:48px}.cc-prev{left:24px}.cc-next{right:24px}.cc-slide{padding-inline:12px}}',
+    '@media (min-width:1101px){.cc-prev{left:24px}.cc-next{right:24px}}',
+  ].join('');
+  d.head.appendChild(st);
+
+  let host = band;
+  if (!host) { host = d.createElement('div'); host.className = 'inside-front'; d.querySelector('.contents').after(host); }
+  const cc = d.createElement('div');
+  cc.className = 'cc'; cc.dataset.ind = cfg.ind;
+  cc.setAttribute('role', 'region'); cc.setAttribute('aria-roledescription', 'carousel'); cc.setAttribute('aria-label', 'The four covers of this issue');
+  cc.innerHTML =
+    '<div class="cc-track" tabindex="0">' + slides.map((s, i) => '<figure class="cc-slide" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' of 4: ' + s[0] + '"><img src="' + s[1] + '" alt="' + s[0] + '" loading="lazy"></figure>').join('') + '</div>' +
+    '<button type="button" class="cc-btn cc-prev" aria-label="Previous cover">' + bullet + '</button>' +
+    '<button type="button" class="cc-btn cc-next" aria-label="Next cover">' + bullet + '</button>' +
+    '<div class="cc-ind"><div class="cc-dots">' + slides.map((s, i) => '<button type="button" class="cc-dot" aria-label="' + s[0] + '">' + bullet + '</button>').join('') + '</div><p class="cc-cap" aria-live="polite" style="margin:0"></p></div>' +
+    '<div class="cc-hint">' + hand + '</div>';
+  host.appendChild(cc);
+
+  const track = cc.querySelector('.cc-track');
+  const dots = [...cc.querySelectorAll('.cc-dot')];
+  const cap = cc.querySelector('.cc-cap');
+  const prev = cc.querySelector('.cc-prev'), next = cc.querySelector('.cc-next');
+  const go = (i, smooth = true) => track.scrollTo({ left: i * track.clientWidth, behavior: smooth && !reduce ? 'smooth' : 'auto' });
+  let cur = -1;
+  const update = () => {
+    const i = Math.round(track.scrollLeft / track.clientWidth);
+    if (i === cur) return; cur = i;
+    dots.forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
+    cap.textContent = (cfg.ind === 'count' ? (i + 1) + ' of 4 · ' : '') + slides[i][0];
+    prev.disabled = i === 0; next.disabled = i === slides.length - 1;
+  };
+  track.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+  prev.addEventListener('click', () => go(cur - 1));
+  next.addEventListener('click', () => go(cur + 1));
+  dots.forEach((b, k) => b.addEventListener('click', () => go(k)));
+  // Open on the inside front cover: the cover itself is already at the top of the page.
+  const start = () => { go(1, false); update(); };
+  start(); w.addEventListener('load', start); w.addEventListener('resize', () => go(cur, false));
+
+  // A hand waves once when the carousel first comes into view, unless the reader already swiped.
+  const hint = cc.querySelector('.cc-hint');
+  let touched = false;
+  ['pointerdown', 'wheel', 'keydown'].forEach((e) => track.addEventListener(e, () => (touched = true), { once: true }));
+  const io = new IntersectionObserver((es) => {
+    if (es[0].intersectionRatio < 0.5) return;
+    io.disconnect();
+    if (!touched && !reduce) hint.classList.add('on');
+  }, { threshold: [0.5] });
+  io.observe(track);
+})`;
+
+function apply(f) {
+  const doc = f.contentDocument; if (!doc) return;
+  const s = doc.createElement('script');
+  s.textContent = CAROUSEL + '(' + JSON.stringify({ issue: view, back: BACK[view], ind }) + ')';
+  doc.body.appendChild(s);
+}
+function place(f, d) {
+  const doc = f.contentDocument, w = f.contentWindow; if (!doc) return;
+  const el = doc.querySelector('.cc');
+  if (el) w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY - Math.max(20, (d.h - el.offsetHeight) / 2));
+}
+
+const params = new URLSearchParams(location.search);
+let ind = IND[params.get('ind')] ? params.get('ind') : 'bullets';
+let view = VIEWS[params.get('view')] ? params.get('view') : '03';
+
+if (params.get('full')) {
+  document.body.classList.add('full');
+  const f = document.createElement('iframe'); f.id = 'fullframe'; f.src = '/issues/' + view + '/'; f.title = 'Mockup';
+  f.addEventListener('load', () => { apply(f); [800, 1800].forEach((t) => setTimeout(() => place(f, { h: innerHeight }), t)); });
+  document.body.appendChild(f);
+} else {
+  const add = (sel, obj, get, set) => {
+    const nav = document.querySelector(sel);
+    for (const [k, o] of Object.entries(obj)) { const b = document.createElement('button'); b.textContent = o.name; b.dataset.key = k; b.addEventListener('click', () => { set(k); show(); }); nav.appendChild(b); }
+    return () => nav.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.key === get())));
+  };
+  const marks = [add('.ind', IND, () => ind, (k) => (ind = k)), add('.vw', VIEWS, () => view, (k) => (view = k))];
+  const wrap = document.querySelector('.devices');
+  const frames = DEVICES.map((d) => {
+    const fig = document.createElement('figure'); const box = document.createElement('div'); box.className = 'frame';
+    const f = document.createElement('iframe'); f.title = d.name; f.width = d.w; f.height = d.h; box.appendChild(f);
+    const cap = document.createElement('figcaption'); cap.innerHTML = `<b>${d.name} · ${d.w}×${d.h}</b>`;
+    fig.append(box, cap); wrap.appendChild(fig);
+    f.addEventListener('load', () => { apply(f); [800, 1800].forEach((t) => setTimeout(() => place(f, d), t)); });
+    return { d, f, box };
+  });
+  const layout = () => {
+    const avail = Math.min(window.innerWidth - 32, 1500); const scale = Math.min(1, Math.max(0.25, (avail - 40) / 2750));
+    for (const { d, f, box } of frames) { const s = d.w < 600 ? Math.max(scale * 1.6, 0.55) : scale; f.style.width = d.w + 'px'; f.style.height = d.h + 'px'; f.style.transform = `scale(${s})`; box.style.width = d.w * s + 12 + 'px'; box.style.height = d.h * s + 12 + 'px'; }
+  };
+  function show() {
+    history.replaceState(null, '', `?ind=${ind}&view=${view}`);
+    marks.forEach((m) => m());
+    document.querySelector('.d1').textContent = IND[ind].desc;
+    document.querySelector('.openlink').href = `?ind=${ind}&view=${view}&full=1`;
+    for (const { f } of frames) f.src = '/issues/' + view + '/?r=' + Date.now();
+  }
+  window.addEventListener('resize', layout); layout(); show();
+}
+</script>
+</body>
+</html>

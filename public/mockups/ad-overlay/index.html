@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ad Overlay</title>
+<meta name="robots" content="noindex">
+<style>
+  /* Mockup only: loads real Issue 2 articles and layers a full-page ad overlay on top.
+     An ad opts in with data-overlay (seconds to hold, e.g. data-overlay="5"); ads
+     without it stay in place. Nothing here changes the site. Keep out of the live build. */
+  :root { --ink: #141414; --red: #d3302a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f2ec; color: var(--ink); font: 16px/1.5 -apple-system, "Helvetica Neue", sans-serif; }
+  header, .tabs, .about, .devices { max-width: 1500px; margin: 0 auto; padding-inline: 16px; }
+  header { padding-top: 20px; }
+  h1 { margin: 0 0 4px; font: 400 34px/1 Impact, "Anton", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  header p { margin: 0 0 12px; max-width: 82ch; color: #3d3b37; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+  .tabs .lbl { font-weight: 700; margin-right: 4px; min-width: 120px; }
+  .tabs button { font: inherit; font-weight: 600; padding: 7px 12px; border: 2px solid var(--ink); background: #fff; cursor: pointer; border-radius: 0; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .tabs button.replay { background: var(--red); border-color: var(--red); color: #fff; }
+  .about { padding-top: 12px; }
+  .about p { margin: 0 0 4px; max-width: 90ch; }
+  .about a { color: var(--red); font-weight: 600; }
+  .devices { display: flex; flex-wrap: wrap; gap: 24px 20px; align-items: flex-start; padding-top: 16px; padding-bottom: 60px; }
+  figure { margin: 0; }
+  .frame { position: relative; overflow: hidden; border: 6px solid var(--ink); border-radius: 18px; background: #fff; }
+  .frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+  figcaption { margin-top: 6px; font-size: 13px; }
+  figcaption b { display: block; font-size: 14px; }
+  body.full { overflow: hidden; }
+  body.full > *:not(#fullframe) { display: none; }
+  #fullframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Full-page ad overlay</h1>
+  <p><b>Round 3:</b> the booked sponsor slot has no box, just the overlay's title over the ad, and the expand button sits further in, in the MENU button's colours. (Round 2: slower fade in, 70% black overlay, bigger title, thicker timer bar, "Got it ☠" in the timer colour.) Selected ads open full page over the article, hold for a few seconds, then shrink into their place in the page. The expand button on the ad opens it full page again. Each ad is switched on or off individually. <b>Replay</b> runs it again; or <b>Open full-screen</b> on your iPad or phone.</p>
+</header>
+<nav class="tabs when" aria-label="When"><span class="lbl">Opens:</span></nav>
+<nav class="tabs hold" aria-label="Hold"><span class="lbl">Holds for:</span></nav>
+<nav class="tabs kind" aria-label="Title"><span class="lbl">Title:</span></nav>
+<nav class="tabs vw" aria-label="Show"><span class="lbl">Show:</span></nav>
+<section class="about" aria-live="polite"><p class="d1"></p><p class="d2"></p><p><a class="openlink" href="#">Open this full-screen on this device →</a></p></section>
+<section class="devices"></section>
+
+<script>
+const WHEN = {
+  open: { name: 'A · When the article opens', desc: 'A. The ad opens full page about half a second after the article loads, then shrinks to its place. If its place is further down the page, it shrinks away downward, toward where it sits.' },
+  reach: { name: 'B · When the reader reaches it', desc: 'B. The ad opens full page when the reader scrolls to it, then shrinks straight into its place, which is on screen. (The frames scroll down by themselves to show this.)' },
+};
+const KIND = {
+  original: { name: 'Original Issue Ad [year]', desc: 'Title for the original magazine ads: "Original Issue Ad" and the year of the issue.' },
+  sponsor: { name: 'These guys help pay the bills.', desc: 'Title for new (future) sponsor ads.' },
+};
+const HOLD = { 3: { name: '3 seconds' }, 5: { name: '5 seconds' }, 8: { name: '8 seconds' } };
+const VIEWS = {
+  pretech: { name: 'Text wrap: Eikon Meter (Pre-Technological)', page: '/issues/02/pre-technological/', target: '.ad-wrap', overlay: true,
+    desc: 'Text wrap with the overlay switched on: the tall Eikon Meter ad opens full page, then shrinks into its narrow spot beside the text.' },
+  clay: { name: 'Sponsor slot: Micky Sharpz (Clay Decker)', page: '/issues/02/clay-decker/', target: '.ad-slot', overlay: true, book: true,
+    desc: 'The Clay Decker sponsor slot, shown booked by Micky Sharpz, with the overlay on: a full-page ad that reads best at full size.' },
+  green: { name: 'Side-by-side, overlay off (Green Monster)', page: '/issues/02/green-monster/', target: '.ad-spread', overlay: false,
+    desc: 'The same control switched off: the New Tribe and V-TEK spread stays in place with no overlay and no expand button.' },
+};
+const DEVICES = [
+  { name: 'iPhone portrait', w: 390, h: 664 },
+  { name: 'iPad portrait', w: 820, h: 1100 },
+  { name: 'Desktop', w: 1440, h: 860 },
+];
+
+// Runs inside the article page. The site version would be the same idea in a component.
+const OVERLAY = String.raw`(function (cfg) {
+  const d = document, w = window;
+  const reduce = w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const accent = getComputedStyle(d.querySelector('.prose') || d.body).getPropertyValue('--issue-accent').trim() || '#d3302a';
+  const st = d.createElement('style');
+  st.textContent = [
+    '.ad-media{position:relative;display:block}',
+    '.ad-expand{position:absolute;right:16px;top:16px;width:44px;height:44px;border-radius:50%;border:3px solid var(--ink,#141414);background:var(--issue-accent,#d3302a);color:var(--issue-on-accent,var(--paper));display:grid;place-items:center;cursor:pointer;box-shadow:3px 3px 0 var(--ink,#141414);padding:0;transition:transform .15s,box-shadow .15s}',
+    '.ad-expand:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink,#141414)}',
+    '.mk-ov{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;background:rgba(0,0,0,.7)}',
+    '.mk-ov-bar{color:#fff;font-family:var(--display,sans-serif);font-weight:400;font-size:clamp(22px,3.2vw,34px);line-height:1.05;text-transform:uppercase;letter-spacing:.03em;text-align:center;max-width:min(100%,760px);text-shadow:0 2px 0 rgba(0,0,0,.5)}',
+    '.mk-ov-img{display:block;max-width:100%;max-height:calc(100svh - 190px);width:auto;height:auto;background:#fff;transform-origin:0 0;box-shadow:0 18px 50px rgba(0,0,0,.45)}',
+    '.mk-ov-timer{height:8px;background:rgba(255,255,255,.3);max-width:100%}',
+    '.mk-ov-timer i{display:block;height:100%;width:0;background:var(--issue-accent,#d3302a)}',
+    '.mk-ov-close{font-family:var(--type,monospace);font-size:17px;line-height:1;color:var(--issue-on-accent,#141414);background:var(--issue-accent,#d3302a);border:0;padding:11px 18px;cursor:pointer;margin-top:4px;box-shadow:0 3px 0 rgba(0,0,0,.4)}',
+    '.mk-ov-close:focus-visible{outline:3px solid #fff;outline-offset:3px}',
+    '.prose .ad-slot.booked{padding:0;border:0;background:none;max-width:560px;margin-inline:auto}',
+    '.prose .ad-slot.booked img{border:0;background:none}',
+    '.prose .ad-slot.booked .slot-title{margin:0 0 12px;font-family:var(--display,sans-serif);font-weight:400;font-size:clamp(22px,3.2vw,34px);line-height:1.05;text-transform:uppercase;letter-spacing:.03em;color:var(--issue-ink);text-align:center}',
+  ].join('');
+  d.head.appendChild(st);
+
+  const icon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>';
+  let opened = null;
+
+  d.querySelectorAll('.prose aside.ad[data-overlay]').forEach((ad) => {
+    const img = ad.querySelector('img'); if (!img) return;
+    const media = d.createElement('span'); media.className = 'ad-media';
+    img.replaceWith(media); media.appendChild(img);
+    const btn = d.createElement('button'); btn.type = 'button'; btn.className = 'ad-expand';
+    btn.setAttribute('aria-label', 'View this ad full page'); btn.innerHTML = icon;
+    media.appendChild(btn);
+    btn.addEventListener('click', () => open(ad, img, 0, btn));
+    const hold = (parseFloat(ad.dataset.overlay) || cfg.hold) * 1000;
+    if (cfg.when === 'open') setTimeout(() => open(ad, img, hold, btn), 500);
+    else {
+      const io = new IntersectionObserver((es) => {
+        if (es[0].intersectionRatio >= 0.35) { io.disconnect(); open(ad, img, hold, btn); }
+      }, { threshold: [0.35] });
+      io.observe(ad);
+    }
+  });
+
+  async function open(ad, img, hold, btn) {
+    if (opened) return;
+    // Original ads: "Original Issue Ad 2002" (year from the ad's label). New sponsors: their own line.
+    const year = ad.dataset.year || (ad.querySelector('.ad-label')?.textContent.match(/(19|20)\d\d/) || [''])[0];
+    const label = ad.dataset.kind === 'sponsor' ? 'These guys help pay the bills.' : ('Original Issue Ad ' + year).trim();
+    const ov = d.createElement('div'); ov.className = 'mk-ov';
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', label);
+    ov.innerHTML = '<div class="mk-ov-bar"></div><img class="mk-ov-img" alt=""><div class="mk-ov-timer"><i></i></div><button type="button" class="mk-ov-close">Got it ☠</button>';
+    ov.querySelector('.mk-ov-bar').textContent = label;
+    const big = ov.querySelector('img'); big.src = img.currentSrc || img.src; big.alt = img.alt;
+    const bar = ov.querySelector('.mk-ov-bar'), timer = ov.querySelector('.mk-ov-timer');
+    if (!hold) timer.style.visibility = 'hidden';
+    ov.style.opacity = '0';
+    d.body.appendChild(ov);
+    try { await big.decode(); } catch (e) {}
+    const size = () => { timer.style.width = big.getBoundingClientRect().width + 'px'; };
+    size();
+    opened = { ov, big, img, btn, t: 0 };
+    img.style.visibility = 'hidden';
+    ov.style.opacity = '';
+    const to = big.getBoundingClientRect();
+    if (hold) {
+      ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: reduce ? 0 : 900, easing: 'ease-out' });
+      big.animate([{ transform: 'translateY(16px) scale(.97)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: reduce ? 0 : 1100, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      timer.firstChild.animate([{ width: '0%' }, { width: '100%' }], { duration: hold, easing: 'linear', fill: 'forwards' });
+      opened.t = setTimeout(close, hold);
+    } else {
+      const from = img.getBoundingClientRect();
+      ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: reduce ? 0 : 600 });
+      big.animate([{ transform: 'translate(' + (from.left - to.left) + 'px,' + (from.top - to.top) + 'px) scale(' + (from.width / to.width) + ')' }, { transform: 'none' }],
+        { duration: reduce ? 0 : 520, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    }
+    ov.querySelector('.mk-ov-close').focus({ preventScroll: true });
+    ov.querySelector('.mk-ov-close').addEventListener('click', close);
+    ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+  }
+
+  function close() {
+    if (!opened || opened.closing) return;
+    const o = opened; o.closing = true; clearTimeout(o.t);
+    const from = o.big.getBoundingClientRect(), to = o.img.getBoundingClientRect();
+    const onScreen = to.bottom > 0 && to.top < w.innerHeight;
+    const end = 'translate(' + (to.left - from.left) + 'px,' + (to.top - from.top) + 'px) scale(' + (to.width / from.width) + ')';
+    const dur = reduce ? 0 : 650;
+    [...o.ov.querySelectorAll('.mk-ov-bar, .mk-ov-timer, .mk-ov-close')].forEach((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur * .4, fill: 'forwards' }));
+    o.ov.animate([{ backgroundColor: getComputedStyle(o.ov).backgroundColor }, { backgroundColor: 'transparent' }], { duration: dur, fill: 'forwards' });
+    const a = o.big.animate([{ transform: 'none' }, { transform: end, boxShadow: '0 0 0 rgba(0,0,0,0)' }], { duration: dur, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' });
+    a.onfinish = () => {
+      o.img.style.visibility = '';
+      o.ov.remove(); opened = null;
+      if (onScreen && !reduce) o.img.animate([{ boxShadow: '0 0 0 6px ' + accent }, { boxShadow: '0 0 0 0 transparent' }], { duration: 900 });
+      if (d.activeElement === d.body || !d.activeElement) o.btn.focus({ preventScroll: true });
+    };
+  }
+
+  d.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+})`;
+
+function apply(f, view, when, hold, kind) {
+  const doc = f.contentDocument, v = VIEWS[view];
+  const ad = doc.querySelector('.prose ' + v.target); if (!ad) return;
+  if (v.book) {
+    ad.classList.add('booked');
+    ad.setAttribute('aria-label', 'Sponsor');
+    // Booked slot: no box, just the overlay's title over the ad.
+    ad.dataset.year = '2002';
+    ad.innerHTML = '<p class="slot-title"></p><img src="/issues/02/ads/micky-sharpz.jpg" alt="Micky Sharpz U.S.A. ad">';
+    ad.querySelector('.slot-title').textContent = kind === 'sponsor' ? 'These guys help pay the bills.' : 'Original Issue Ad 2002';
+  }
+  if (v.overlay) { ad.dataset.overlay = String(hold); ad.dataset.kind = kind; }
+  const s = doc.createElement('script');
+  s.textContent = OVERLAY + '(' + JSON.stringify({ when, hold }) + ')';
+  doc.body.appendChild(s);
+  if (when === 'reach') {
+    // Lazy images above the ad shift it as they load, so re-aim a few times.
+    [1400, 2400, 3400].forEach((t) => setTimeout(() => {
+      if (doc.querySelector('.mk-ov')) return;
+      ad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, t));
+  }
+}
+
+const params = new URLSearchParams(location.search);
+let when = WHEN[params.get('when')] ? params.get('when') : 'open';
+let hold = HOLD[params.get('hold')] ? params.get('hold') : '5';
+let kind = KIND[params.get('kind')] ? params.get('kind') : 'original';
+let view = VIEWS[params.get('view')] ? params.get('view') : 'pretech';
+
+if (params.get('full')) {
+  document.body.classList.add('full');
+  const f = document.createElement('iframe'); f.id = 'fullframe'; f.src = VIEWS[view].page; f.title = 'Mockup';
+  f.addEventListener('load', () => apply(f, view, when, hold, kind));
+  document.body.appendChild(f);
+} else {
+  const add = (sel, obj, get, set) => {
+    const nav = document.querySelector(sel);
+    for (const [k, o] of Object.entries(obj)) { const b = document.createElement('button'); b.textContent = o.name; b.dataset.key = k; b.addEventListener('click', () => { set(k); show(); }); nav.appendChild(b); }
+    return () => nav.querySelectorAll('button[data-key]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.key === get())));
+  };
+  const marks = [
+    add('.when', WHEN, () => when, (k) => (when = k)),
+    add('.hold', HOLD, () => hold, (k) => (hold = k)),
+    add('.kind', KIND, () => kind, (k) => (kind = k)),
+    add('.vw', VIEWS, () => view, (k) => (view = k)),
+  ];
+  const replay = document.createElement('button'); replay.className = 'replay'; replay.textContent = 'Replay ↻';
+  replay.addEventListener('click', () => show());
+  document.querySelector('.vw').appendChild(replay);
+  const wrap = document.querySelector('.devices');
+  const frames = DEVICES.map((d) => {
+    const fig = document.createElement('figure'); const box = document.createElement('div'); box.className = 'frame';
+    const f = document.createElement('iframe'); f.title = d.name; f.width = d.w; f.height = d.h; box.appendChild(f);
+    const cap = document.createElement('figcaption'); cap.innerHTML = `<b>${d.name} · ${d.w}×${d.h}</b>`;
+    fig.append(box, cap); wrap.appendChild(fig);
+    f.addEventListener('load', () => apply(f, view, when, hold, kind));
+    return { d, f, box };
+  });
+  const layout = () => {
+    const avail = Math.min(window.innerWidth - 32, 1500); const scale = Math.min(1, Math.max(0.25, (avail - 40) / 2750));
+    for (const { d, f, box } of frames) { const s = d.w < 600 ? Math.max(scale * 1.6, 0.55) : scale; f.style.width = d.w + 'px'; f.style.height = d.h + 'px'; f.style.transform = `scale(${s})`; box.style.width = d.w * s + 12 + 'px'; box.style.height = d.h * s + 12 + 'px'; }
+  };
+  function show() {
+    history.replaceState(null, '', `?when=${when}&hold=${hold}&kind=${kind}&view=${view}`);
+    marks.forEach((m) => m());
+    document.querySelector('.d1').textContent = VIEWS[view].desc;
+    document.querySelector('.d2').textContent = VIEWS[view].overlay ? WHEN[when].desc : '';
+    document.querySelector('.openlink').href = `?when=${when}&hold=${hold}&kind=${kind}&view=${view}&full=1`;
+    for (const { f } of frames) f.src = VIEWS[view].page + '?r=' + Date.now();
+  }
+  window.addEventListener('resize', layout); layout(); show();
+}
+</script>
+</body>
+</html>

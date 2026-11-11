@@ -1,0 +1,9 @@
+/* Issue 7 skin. September 2006: cartoon machine walking out of the shop. Sampled by eye from the print cover. */
+[data-issue="7"] {
+  --issue-ground: #d9e27a;
+  --issue-ink: #1d1d1d;
+  --issue-accent: #b0552f;
+  --issue-alt: #3b57a8;
+  --issue-on-alt: #ffffff; /* text on the sponsor banner colour (dark ink fails contrast here) */
+  --issue-soft: #f2f0c9;
+}

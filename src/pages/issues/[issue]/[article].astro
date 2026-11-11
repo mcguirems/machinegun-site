@@ -1,0 +1,279 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import '../../../styles/ads.css';
+import { slugFor, isReleased, articlesFor, articleSlug, roman, fullTitle } from '../../../lib/issues';
+
+export async function getStaticPaths() {
+  // Released issues build every article; unreleased issues build only their teaser.
+  const issues = await getCollection('issues');
+  const paths = [];
+  for (const issue of issues) {
+    const list = await articlesFor(issue.data.number);
+    list.forEach((article, i) => {
+      if (!isReleased(issue) && !article.data.teaser) return;
+      // Section numeral counts stories in reading order, skipping the editorial.
+      const num = list.filter((a) => a.data.section !== 'Editorial').indexOf(article) + 1;
+      paths.push({
+        params: { issue: slugFor(issue.data.number), article: articleSlug(article) },
+        // A teaser in an unreleased issue has no neighbours to link to yet.
+        props: isReleased(issue) ? { issue, article, num, prev: list[i - 1], next: list[i + 1] } : { issue, article, num },
+      });
+    });
+  }
+  return paths;
+}
+
+const { issue, article, num, prev, next } = Astro.props;
+const { Content } = await render(article);
+const n = issue.data.number;
+const d = article.data;
+const base = `/issues/${slugFor(n)}`;
+const showTodo = import.meta.env.DEV && d.todo.length > 0;
+---
+<Base title={`${fullTitle(article)} · Machinegun Magazine No. ${n}`} issue={n} description={d.question}>
+  <header class="bar">
+    <a class="home" href="/">Machinegun <span>Magazine</span></a>
+    <a class="back" href={`${base}/`}>No. {n} · {issue.data.season}</a>
+  </header>
+
+  <main>
+    <article>
+      <header class="hero">
+        <div class="wrap hero-inner">
+          <a class="back-issue" href={`${base}/`} aria-label={`Back to issue ${n} contents`}>
+            <!-- Lucide "circle-chevron-left" (ISC licence) -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m14 16-4-4 4-4"/></svg>
+          </a>
+          <p class="section">{num > 0 && <span class="numeral">{roman(num)}</span>}{d.section !== d.title && d.section}</p>
+          <h1>{d.title}</h1>
+          {d.subtitle && <p class="subtitle">{d.subtitle}</p>}
+          <p class="question">{d.question}</p>
+        </div>
+      </header>
+
+      <div class="wrap body">
+        <p class="byline">
+          {d.author && <span>By {d.author}</span>}
+          <span>Machinegun Magazine No. {n}, {issue.data.season}</span>
+          <span>Print page{d.printPages.includes('-') || d.printPages.includes(',') ? 's' : ''} {d.printPages}</span>
+        </p>
+
+        {d.note && <p class="note"><strong>Note:</strong> {d.note}</p>}
+        {showTodo && (
+          <div class="todo" aria-hidden="true">
+            <strong>Preview only: still to check</strong>
+            <ul>{d.todo.map((t) => <li>{t}</li>)}</ul>
+          </div>
+        )}
+
+        <div class="prose" data-section={d.section} data-lead={d.lead ? "1" : undefined}><Content /></div>
+
+        {d.pullquote && <p class="pull" aria-hidden="true">{d.pullquote}</p>}
+      </div>
+    </article>
+
+    <nav class="pager wrap" aria-label="More from this issue">
+      {prev ? <a href={`${base}/${articleSlug(prev)}/`}><span>Previous</span>{fullTitle(prev)}</a> : <span />}
+      {next ? <a class="next" href={`${base}/${articleSlug(next)}/`}><span>Next</span>{fullTitle(next)}</a> : <a class="next" href={`${base}/`}><span>Back to</span>Contents</a>}
+    </nav>
+  </main>
+</Base>
+
+<script>
+  // Scroll-reveal ads open with scroll timelines where supported; elsewhere, open once on screen.
+  if (!CSS.supports('animation-timeline: view()')) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-open'); io.unobserve(e.target); }
+    }, { threshold: 0.35 });
+    document.querySelectorAll('.ad-reveal').forEach((el) => io.observe(el));
+  }
+</script>
+
+<script>
+  // Full-page ad overlay (styles in ads.css). An ad with data-overlay="5" opens full page
+  // when the article opens, holds that many seconds, then shrinks into its place; its
+  // expand button opens it again. Title: the slot's own title, else "Original Issue Ad <year>".
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ads = [...document.querySelectorAll<HTMLElement>('.prose aside.ad[data-overlay]')];
+  // Skull and crossbones: the same mark as components/Skull.astro.
+  const skull = '<span class="skull" aria-hidden="true"></span>';
+  const icon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>';
+  type Open = { ov: HTMLElement; big: HTMLImageElement; img: HTMLImageElement; btn: HTMLButtonElement; t: number; closing?: boolean };
+  let opened: Open | null = null;
+
+  const titleFor = (ad: HTMLElement) => {
+    const own = ad.querySelector('.slot-title')?.textContent?.trim();
+    if (own) return own;
+    const year = ad.querySelector('.ad-label')?.textContent?.match(/(19|20)\d\d/)?.[0] ?? '';
+    return `Original Issue Ad ${year}`.trim();
+  };
+
+  async function open(ad: HTMLElement, img: HTMLImageElement, btn: HTMLButtonElement, hold: number) {
+    if (opened) return;
+    const title = titleFor(ad);
+    const ov = document.createElement('div');
+    ov.className = 'ad-overlay';
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', title);
+    ov.innerHTML = '<p class="ad-overlay-title"></p><img class="ad-overlay-img" alt=""><div class="ad-overlay-timer"><i></i></div><button type="button" class="ad-overlay-close">Got it ' + skull + '</button>';
+    ov.querySelector('.ad-overlay-title')!.textContent = title;
+    const big = ov.querySelector<HTMLImageElement>('.ad-overlay-img')!;
+    big.src = img.currentSrc || img.src; big.alt = img.alt;
+    const timer = ov.querySelector<HTMLElement>('.ad-overlay-timer')!;
+    if (!hold) timer.style.visibility = 'hidden';
+    ov.style.opacity = '0';
+    document.body.appendChild(ov);
+    try { await big.decode(); } catch {}
+    timer.style.width = big.getBoundingClientRect().width + 'px';
+    opened = { ov, big, img, btn, t: 0 };
+    img.style.visibility = 'hidden';
+    ov.style.opacity = '';
+    if (hold) {
+      ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: reduce ? 0 : 900, easing: 'ease-out' });
+      big.animate([{ transform: 'translateY(16px) scale(.97)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: reduce ? 0 : 1100, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      timer.firstElementChild!.animate([{ width: '0%' }, { width: '100%' }], { duration: hold, easing: 'linear', fill: 'forwards' });
+      opened.t = window.setTimeout(close, hold);
+    } else {
+      // Opened from the expand button: grow out of the ad's place.
+      const from = img.getBoundingClientRect(), to = big.getBoundingClientRect();
+      ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: reduce ? 0 : 600 });
+      big.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})` }, { transform: 'none' }],
+        { duration: reduce ? 0 : 520, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    }
+    const close_ = ov.querySelector<HTMLButtonElement>('.ad-overlay-close')!;
+    close_.addEventListener('click', close);
+    close_.focus({ preventScroll: true });
+    ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+  }
+
+  // Shrink the ad into its place on the page (if that is further down, it heads that way).
+  function close() {
+    if (!opened || opened.closing) return;
+    const o = opened; o.closing = true; clearTimeout(o.t);
+    const from = o.big.getBoundingClientRect(), to = o.img.getBoundingClientRect();
+    const onScreen = to.bottom > 0 && to.top < innerHeight;
+    const dur = reduce ? 0 : 650;
+    o.ov.querySelectorAll('.ad-overlay-title, .ad-overlay-timer, .ad-overlay-close').forEach((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur * .4, fill: 'forwards' }));
+    o.ov.animate([{ backgroundColor: getComputedStyle(o.ov).backgroundColor }, { backgroundColor: 'transparent' }], { duration: dur, fill: 'forwards' });
+    const a = o.big.animate([{ transform: 'none' }, { transform: `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${to.width / from.width})`, boxShadow: '0 0 0 rgba(0,0,0,0)' }],
+      { duration: dur, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' });
+    a.onfinish = () => {
+      o.img.style.visibility = '';
+      o.ov.remove(); opened = null;
+      const accent = getComputedStyle(document.documentElement).getPropertyValue('--issue-accent').trim() || '#d3302a';
+      if (onScreen && !reduce) o.img.animate([{ boxShadow: `0 0 0 6px ${accent}` }, { boxShadow: '0 0 0 0 transparent' }], { duration: 900 });
+      if (!document.activeElement || document.activeElement === document.body) o.btn.focus({ preventScroll: true });
+    };
+  }
+
+  ads.forEach((ad, i) => {
+    const img = ad.querySelector('img'); if (!img) return;
+    const media = document.createElement('span'); media.className = 'ad-media';
+    img.replaceWith(media); media.appendChild(img);
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'ad-expand'; btn.setAttribute('aria-label', 'View this ad full page'); btn.innerHTML = icon;
+    media.appendChild(btn);
+    btn.addEventListener('click', () => open(ad, img, btn, 0));
+    // Only the first overlay ad on a page opens by itself.
+    if (i === 0) setTimeout(() => open(ad, img, btn, (parseFloat(ad.dataset.overlay!) || 5) * 1000), 500);
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+</script>
+
+<style>
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px max(16px, env(safe-area-inset-left, 0px)); background: var(--issue-ink); }
+  .home { font-family: var(--display); font-size: 22px; color: var(--paper); text-decoration: none; text-transform: uppercase; }
+  .home span { font-family: var(--script); text-transform: none; color: var(--issue-accent); font-size: .8em; }
+  .back { font-family: var(--type); font-size: 14px; color: var(--paper); }
+
+  .hero {
+    background: var(--issue-ground); color: var(--issue-on-ground, var(--issue-ink));
+    background-image: radial-gradient(color-mix(in srgb, var(--issue-ink) 18%, transparent) 1.3px, transparent 1.5px);
+    background-size: 9px 9px;
+    padding-block: 36px 32px; border-bottom: 4px solid var(--issue-ink);
+  }
+  .hero-inner { position: relative; }
+  /* Back to the issue: in the left margin beside the section label on wide screens. */
+  .back-issue { position: absolute; left: -88px; top: -10px; display: grid; place-items: center; color: var(--issue-on-ground, var(--issue-ink)); border-radius: 50%; }
+  .back-issue:hover, .back-issue:focus-visible { color: var(--issue-accent); }
+  .back-issue:focus-visible { outline: 3px solid var(--issue-ink); outline-offset: 3px; }
+  /* Narrower screens: the back arrow sits on the section-label line, not on a row of its own. */
+  @media (max-width: 1320px) { .back-issue { position: static; display: inline-grid; vertical-align: middle; margin: 0 12px 10px 0; } .back-issue svg { width: 34px; height: 34px; } }
+  .section { margin: 0 0 10px; display: inline-flex; gap: 12px; align-items: center; background: var(--issue-ink); color: var(--paper); font-family: var(--display); text-transform: uppercase; letter-spacing: .06em; font-size: 16px; padding: 4px 12px; }
+  .numeral { color: var(--issue-accent); }
+  /* Sized so even the longest titles leave the article starting on the first screen. */
+  .hero h1 { margin: 0 0 10px; font-family: var(--slab); font-weight: 400; font-size: clamp(30px, 4.6vw, 58px); line-height: 1; text-wrap: balance; max-width: 24ch; }
+  .subtitle { margin: 0 0 12px; font-family: var(--body); font-style: italic; font-weight: 400; font-size: clamp(19px, 2.6vw, 30px); line-height: 1.2; text-wrap: balance; max-width: 34ch; }
+  .question { margin: 0; font-family: var(--type); font-size: clamp(16px, 1.6vw, 19px); }
+
+  .body { display: grid; grid-template-columns: minmax(0, 680px) minmax(0, 1fr); column-gap: 56px; padding-block: 40px 56px; }
+  .body > * { grid-column: 1; }
+  .byline { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 24px; font-family: var(--type); font-size: 14px; color: #55534e; }
+  .note { margin: 0 0 24px; padding: 12px 16px; border-left: 6px solid var(--issue-accent); background: #fff; font-size: 16px; border-radius: 0; }
+  .todo { margin: 0 0 24px; padding: 12px 16px; border: 2px dashed #b07a00; background: #fff7e0; font-size: 15px; }
+  .todo ul { margin: 6px 0 0; padding-left: 20px; }
+  .body > .pull {
+    grid-column: 2; grid-row: 1 / span 4; align-self: start; position: sticky; top: 24px;
+    margin: 0; font-family: var(--slab); font-size: clamp(22px, 2.4vw, 32px); line-height: 1.15; color: var(--issue-pull, var(--issue-accent));
+    -webkit-text-stroke: .4px var(--issue-ink);
+  }
+
+  .prose :global(p) { margin: 0 0 1.1em; }
+  /* Print typography, tagged at build time (src/lib/rehype-print-styles.mjs). */
+  /* Interviews: answers medium weight; the interviewer's questions indented with a rule. */
+  .prose :global(p.turn-a) { font-weight: 500; }
+  .prose :global(p.turn-q) { padding-left: 14px; margin-left: 2px; border-left: 3px solid var(--issue-accent); }
+  /* Letters: the reader's letter bold, their name and place right-aligned and bold; the reply plain. */
+  .prose :global(p.letter) { font-weight: 600; }
+  .prose :global(p.letter-sig) { text-align: right; font-weight: 700; }
+  /* Opening paragraph where print set it larger and bold (frontmatter lead: true). */
+  /* Readers' Machines: a jump list to each reader's section. */
+  .prose :global(nav.jump) { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 2em; }
+  .prose :global(nav.jump a) { font-family: var(--display); text-transform: uppercase; letter-spacing: .03em; font-size: 15px; line-height: 1.2; padding: 8px 12px; border: 2px solid var(--issue-accent); color: inherit; text-decoration: none; }
+  .prose :global(nav.jump a:hover) { background: var(--issue-accent); color: var(--issue-on-accent, var(--paper)); }
+  .prose :global(h2[id]) { scroll-margin-top: 24px; }
+  .prose :global(p.lead) { font-size: 1.12em; font-weight: 700; line-height: 1.5; }
+  .prose :global(h2), .prose :global(h3) { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .03em; margin: 1.8em 0 .5em; line-height: 1.1; }
+  .prose :global(h2) { font-size: 30px; }
+  .prose :global(h3) { font-size: 24px; }
+  .prose :global(blockquote) { margin: 1.4em 0; padding: 14px 18px; background: var(--issue-soft); border: 3px solid var(--issue-ink); font-size: 17px; }
+  .prose :global(blockquote p:last-child) { margin-bottom: 0; }
+  .prose :global(ul), .prose :global(ol) { padding-left: 1.3em; margin: 0 0 1.1em; }
+  .prose :global(li) { margin-bottom: .3em; }
+  .prose :global(table) { border-collapse: collapse; width: 100%; font-size: 15px; display: block; overflow-x: auto; }
+  .prose :global(th), .prose :global(td) { border: 1px solid #c9c6bd; padding: 6px 10px; text-align: left; }
+  .prose :global(th) { background: var(--issue-ink); color: var(--paper); font-weight: 500; }
+  .prose :global(hr) { border: 0; border-top: 3px solid var(--ink); margin: 2em 0; }
+  .prose :global(em) { color: #3d3b37; }
+
+  /* Figures cut from the scans. Plain <figure> = full column width;
+     .wide breaks into the right margin, .left/.right float with text wrapping,
+     .grid lays out step-photo sets. */
+  .prose :global(figure) { margin: 1.8em 0; }
+  .prose :global(figure img) { display: block; width: 100%; height: auto; background: #fff; box-shadow: 0 1px 0 rgba(0,0,0,.2), 4px 6px 0 rgba(20,20,20,.12); }
+  .prose :global(figcaption) { margin-top: 8px; font-family: var(--type); font-size: 14px; line-height: 1.4; color: #4a4843; }
+  .prose :global(figure.left), .prose :global(figure.right) { width: min(46%, 300px); margin-top: .3em; margin-bottom: 1em; }
+  .prose :global(figure.left) { float: left; clear: left; margin-right: 24px; }
+  .prose :global(figure.right) { float: right; clear: right; margin-left: 24px; }
+  .prose :global(figure.grid) { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
+  /* .pairs: always two across, so four photos make a tidy 2×2. */
+  .prose :global(figure.grid.pairs) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prose :global(figure.grid > figcaption) { grid-column: 1 / -1; }
+  .prose :global(figure.grid figure) { margin: 0; }
+  .prose :global(h2), .prose :global(h3), .prose :global(hr), .prose :global(figure.grid) { clear: both; }
+  @media (min-width: 1100px) { .prose :global(figure.wide) { width: calc(100% + 280px); max-width: none; } }
+  @media (max-width: 560px) { .prose :global(figure.left), .prose :global(figure.right) { float: none; width: 100%; margin: 1.4em 0; } }
+
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding-block: 24px 72px; border-top: 3px solid var(--ink); }
+  .pager a { display: grid; gap: 2px; color: var(--ink); text-decoration: none; font-family: var(--slab); font-size: 20px; line-height: 1.15; }
+  .pager a span { font-family: var(--type); font-size: 17px; text-transform: uppercase; letter-spacing: .06em; color: var(--issue-accent); }
+  .pager .next { text-align: right; justify-items: end; }
+
+  /* iPad portrait: the same 680px reading column as landscape, with space either side. */
+  @media (min-width: 641px) and (max-width: 900px) { .body { max-width: 680px; margin-inline: auto; } }
+  @media (max-width: 640px) { .hero { padding-block: 24px; } .hero h1 { font-size: 30px; } }
+  @media (max-width: 900px) {
+    .body { grid-template-columns: minmax(0, 1fr); }
+    .body > .pull { display: none; }
+  }
+</style>

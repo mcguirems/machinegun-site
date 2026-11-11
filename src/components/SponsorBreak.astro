@@ -1,0 +1,142 @@
+---
+// Full-width sponsor panel for an issue page. Until a sponsor is booked it
+// shows which original advertiser held the slot, so the history stays visible.
+//
+// placement="bottom": always shown, just above the footer.
+// placement="top": under the issue header, open when the page loads so the sponsor
+// is seen. After 5 s it closes to a slim "Check out this … ad" strip that pulses
+// twice, then now and then. Tapping the strip opens it again (opening on scroll
+// shoved the page around on phones and tablets), and "Got it" closes it. Nothing is remembered between visits.
+import Skull from './Skull.astro';
+
+interface Props {
+  historic?: string;
+  year?: string;
+  sponsor?: { name: string; url: string; line?: string };
+  placement?: 'top' | 'bottom';
+}
+const { historic, year = '2001', sponsor, placement = 'bottom' } = Astro.props;
+const who = sponsor?.name ?? historic;
+---
+{placement === 'top' ? (
+  <div class="sponsor-top" data-sponsor-top>
+    <button type="button" class="got-it" data-got-it aria-label="Close the sponsor banner">Got it <Skull /></button>
+    <div class="sponsor-body">
+      <div>
+        <aside class="break" aria-label="Sponsor">
+          <div class="inner">
+            <p class="kicker">{sponsor ? 'This page brought to you by' : 'Sponsor this page'}</p>
+            {sponsor
+              ? <a class="name" href={sponsor.url} rel="sponsored noopener">{sponsor.name}</a>
+              : <a class="name" href="/advertise/">Your shop here</a>}
+            {sponsor?.line && <p class="line">{sponsor.line}</p>}
+            {historic && !sponsor && <p class="ghost">In {year} this spot ran an ad for {historic.replace(/\.$/, '')}.</p>}
+          </div>
+        </aside>
+      </div>
+    </div>
+    <button type="button" class="strip" data-strip aria-expanded="true">
+      <span>{who ? `Check out this ${who} ad…` : 'Check out our sponsor…'} They pay some of the bills…</span>
+      <!-- A cartridge, bullet pointing down: "open this" in the Machinegun spirit. -->
+      <svg class="bullet" viewBox="0 0 12 28" aria-hidden="true"><path fill="currentColor" d="M1 0h10v2.5H1zM1.5 3.5h9v12h-9zM2 16.5h8V19c0 4-2 7-4 9-2-2-4-5-4-9z" /></svg>
+    </button>
+  </div>
+) : (
+  <aside class="break" aria-label="Sponsor">
+    <div class="inner">
+      <p class="kicker">{sponsor ? 'This page brought to you by' : 'Sponsor this page'}</p>
+      {sponsor
+        ? <a class="name" href={sponsor.url} rel="sponsored noopener">{sponsor.name}</a>
+        : <a class="name" href="/advertise/">Your shop here</a>}
+      {sponsor?.line && <p class="line">{sponsor.line}</p>}
+      {historic && !sponsor && <p class="ghost">In {year} this spot ran an ad for {historic.replace(/\.$/, '')}.</p>}
+    </div>
+  </aside>
+)}
+
+<script>
+  const top = document.querySelector<HTMLElement>('[data-sponsor-top]');
+  if (top) {
+    const strip = top.querySelector<HTMLButtonElement>('[data-strip]')!;
+    const setOpen = (open: boolean) => {
+      top.classList.toggle('closed', !open);
+      strip.setAttribute('aria-expanded', String(open));
+    };
+    strip.addEventListener('click', () => setOpen(true));
+    top.querySelector('[data-got-it]')!.addEventListener('click', () => setOpen(false));
+
+
+    // Open on load so the sponsor is seen; close by itself after 5 s, then nudge the
+    // closed strip (colour pulse plus a tug downward): two in a row as it closes, then
+    // one every 20 s in case the page just sits.
+    const pulse = () => {
+      if (!top.classList.contains('closed')) return;
+      strip.classList.remove('pulse'); void strip.offsetWidth; strip.classList.add('pulse');
+    };
+    setTimeout(() => {
+      setOpen(false);
+      [1200, 2800].forEach((t) => setTimeout(pulse, t));
+      setTimeout(() => setInterval(pulse, 20000), 2800);
+    }, 5000);
+  }
+</script>
+
+<style>
+  .break {
+    padding-block: 56px;
+    background: var(--issue-alt, #aab1e3);
+    background-image: radial-gradient(color-mix(in srgb, var(--issue-ink, #141414) 22%, transparent) 1.4px, transparent 1.6px);
+    background-size: 10px 10px;
+    border-block: 4px solid var(--issue-ink, #141414);
+  }
+  .inner { max-width: 1120px; margin: 0 auto; padding-inline: 16px; display: grid; gap: 6px; justify-items: start; }
+  .kicker { margin: 0; font-family: var(--type); font-size: 14px; background: var(--issue-ink, #141414); color: var(--paper); padding: 2px 8px; }
+  .name { margin: 0; font-family: var(--sfx); font-size: clamp(44px, 8vw, 96px); line-height: .95; letter-spacing: .02em; color: var(--issue-accent, #d3302a); -webkit-text-stroke: 2px var(--issue-ink, #141414); text-decoration: none; }
+  a.name:hover, a.name:focus-visible { text-decoration: underline; text-decoration-thickness: 3px; }
+  .line { margin: 0; font-size: 18px; }
+  /* --issue-on-alt: text colour that reads on the banner colour (white for Issues 2 and 7, else ink). */
+  .ghost { margin: 6px 0 0; font-family: var(--type); font-size: 14px; color: var(--issue-on-alt, var(--issue-ink, #141414)); }
+
+  /* Top banner: torn flash-paper top edge (shows the black header behind), straight bottom. */
+  .sponsor-top {
+    position: relative;
+    background: var(--issue-alt, #aab1e3);
+    clip-path: polygon(0 12px, 6% 0, 13% 10px, 22% 2px, 31% 12px, 40% 4px, 52% 14px, 61% 2px, 72% 10px, 83% 2px, 92% 12px, 100% 4px, 100% 100%, 0 100%);
+    /* The divider under the banner belongs to the banner itself, so it stays put
+       while the panel opens and closes (the panel is clipped as it slides). */
+    border-bottom: 4px solid var(--issue-ink, #141414);
+  }
+  .sponsor-top .break { border-top: 0; border-bottom: 0; padding-top: 64px; }
+  .sponsor-body { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .7s cubic-bezier(.2, .8, .2, 1); }
+  .sponsor-body > div { overflow: hidden; }
+  .sponsor-top.closed .sponsor-body { grid-template-rows: 0fr; }
+  .got-it {
+    position: absolute; z-index: 2; top: 24px; right: max(16px, env(safe-area-inset-right, 0px));
+    border: 0; background: none; cursor: pointer; padding: 4px;
+    font-family: var(--type); font-size: 16px; color: var(--issue-on-alt, var(--issue-ink, #141414)); transition: opacity .3s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .got-it :global(.skull) { font-size: 26px; }
+  .sponsor-top.closed .got-it { opacity: 0; pointer-events: none; }
+  /* Closed strip: same typewriter face as the "In 2002 this spot…" line. */
+  .strip {
+    display: none; width: 100%; padding: 26px 16px 14px; border: 0; cursor: pointer;
+    background: var(--issue-alt, #aab1e3);
+    background-image: radial-gradient(color-mix(in srgb, var(--issue-ink, #141414) 22%, transparent) 1.4px, transparent 1.6px);
+    background-size: 10px 10px;
+    font-family: var(--type); font-size: 15px; line-height: 1.3; color: var(--issue-on-alt, var(--issue-ink, #141414));
+    appearance: none; -webkit-tap-highlight-color: transparent;
+    align-items: center; justify-content: center; gap: 12px; text-align: center;
+  }
+  .strip svg { flex: none; width: 12px; height: 28px; }
+  .sponsor-top.closed .strip { display: flex; }
+  .strip:focus-visible, .got-it:focus-visible { outline: 3px solid var(--issue-ink, #141414); outline-offset: -6px; }
+  @keyframes pulse { 0%, 50%, 100% { filter: none; } 30%, 70% { filter: brightness(1.25) saturate(1.3); } }
+  /* Tug: the strip grows downward twice, as if trying to open, pushing the page a little. */
+  @keyframes tug { 0%, 50%, 100% { padding-bottom: 14px; } 30%, 70% { padding-bottom: 26px; } }
+  @keyframes nudge { 0%, 50%, 100% { transform: none; } 30%, 70% { transform: translateY(4px); } }
+  .strip:global(.pulse) { animation: pulse 1.4s ease-in-out, tug 1.4s ease-in-out; }
+  .strip:global(.pulse) svg { animation: nudge 1.4s ease-in-out; }
+  @media (max-width: 640px) { .got-it { top: 18px; } .strip { font-size: 13px; } }
+  @media (prefers-reduced-motion: reduce) { .sponsor-body { transition: none; } .strip:global(.pulse), .strip:global(.pulse) svg { animation: none; } }
+</style>

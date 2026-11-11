@@ -1,0 +1,167 @@
+---
+// The four covers of an issue (cover, inside front, inside back, back) on a band in
+// the issue colour at the end of the issue page's contents list. Swipe, tap the
+// bullet buttons, tap a bullet below, or drag with the mouse. It opens on the cover.
+// When it first comes into view, Mike's skeleton hand fades in and swipes left,
+// turning to the inside front cover, to show that it can be swiped.
+import hand from '../assets/skeleton-hand-pointing.svg?raw';
+interface Cover { label: string; src: string; alt: string }
+interface Props { covers: Cover[] }
+const { covers } = Astro.props;
+const handPaths = hand.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+const bullet = 'M1 0h10v2.5H1zM1.5 3.5h9v12h-9zM2 16.5h8V19c0 4-2 7-4 9-2-2-4-5-4-9z';
+---
+<section class="covers" aria-labelledby="covers-h" data-covers>
+  <h2 id="covers-h" class="sr-only">The covers</h2>
+  <div class="track" tabindex="0" data-track>
+    {covers.map((c, i) => (
+      <figure class="slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${covers.length}: ${c.label}`}>
+        <img src={c.src} alt={c.alt} loading="lazy" draggable="false" />
+      </figure>
+    ))}
+  </div>
+  <div class="controls">
+    <button type="button" class="arrow prev" data-prev aria-label="Previous cover"><svg viewBox="0 0 12 28" aria-hidden="true"><path fill="currentColor" d={bullet} /></svg></button>
+    <div class="dots">
+      {covers.map((c, i) => (
+        <button type="button" class="dot" data-dot={i} aria-label={c.label}><svg viewBox="0 0 12 28" aria-hidden="true"><path fill="currentColor" d={bullet} /></svg></button>
+      ))}
+    </div>
+    <button type="button" class="arrow next" data-next aria-label="Next cover"><svg viewBox="0 0 12 28" aria-hidden="true"><path fill="currentColor" d={bullet} /></svg></button>
+  </div>
+  <p class="caption" aria-live="polite" data-caption></p>
+  <!-- Skeleton hand: skeleton-hand-pointing.svg, coloured by the styles below. -->
+  <svg class="hint" data-hint viewBox="0 0 421 900" aria-hidden="true" set:html={handPaths} />
+</section>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-covers]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const slides = [...track.children] as HTMLElement[];
+    const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+    const prev = root.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    const caption = root.querySelector<HTMLElement>('[data-caption]')!;
+    const hint = root.querySelector<SVGElement>('[data-hint]')!;
+    let cur = -1;
+
+    const go = (i: number, smooth = true) => {
+      track.scrollTo({ left: i * track.clientWidth, behavior: smooth && !reduce ? 'smooth' : 'auto' });
+      // If smooth scrolling stalls or scroll events are throttled (a background tab), finish the job.
+      setTimeout(() => {
+        if (Math.round(track.scrollLeft / track.clientWidth) !== i) track.scrollTo({ left: i * track.clientWidth });
+        update();
+      }, 700);
+    };
+    const update = () => {
+      const i = Math.round(track.scrollLeft / track.clientWidth);
+      if (i === cur) return;
+      cur = i;
+      dots.forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
+      caption.textContent = dots[i]?.getAttribute('aria-label') ?? '';
+      prev.disabled = i === 0;
+      next.disabled = i === slides.length - 1;
+    };
+    track.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+    track.addEventListener('scrollend', update);
+    prev.addEventListener('click', () => go(cur - 1));
+    next.addEventListener('click', () => go(cur + 1));
+    dots.forEach((d, k) => d.addEventListener('click', () => go(k)));
+
+    // Open on the cover.
+    update();
+    addEventListener('resize', () => go(cur, false));
+
+    // Mouse drag to swipe (touch screens swipe natively).
+    let drag: { x: number; left: number } | null = null;
+    track.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      drag = { x: e.clientX, left: track.scrollLeft };
+      track.classList.add('dragging');
+      try { track.setPointerCapture(e.pointerId); } catch { /* keep dragging without capture */ }
+    });
+    track.addEventListener('pointermove', (e) => {
+      if (drag) track.scrollLeft = drag.left - (e.clientX - drag.x);
+    });
+    const endDrag = (e: PointerEvent) => {
+      if (!drag) return;
+      const moved = e.clientX - drag.x;
+      const from = Math.round(drag.left / track.clientWidth);
+      drag = null;
+      track.classList.remove('dragging');
+      // A short drag is enough to turn the page; a click goes nowhere.
+      const to = Math.abs(moved) > 40 ? from + (moved < 0 ? 1 : -1) : from;
+      go(Math.max(0, Math.min(slides.length - 1, to)));
+    };
+    track.addEventListener('pointerup', endDrag);
+    track.addEventListener('pointercancel', endDrag);
+
+    // When half in view: the hand fades in (1 s), then swipes left and the page
+    // turns to the inside front cover. Skipped if the reader has already moved it.
+    let touched = false;
+    for (const e of ['pointerdown', 'wheel', 'keydown']) root.addEventListener(e, () => (touched = true), { once: true });
+    const io = new IntersectionObserver((entries) => {
+      if (entries[0].intersectionRatio < 0.5) return;
+      io.disconnect();
+      if (touched || reduce || cur !== 0) return;
+      hint.classList.add('on');
+      setTimeout(() => { if (!touched) go(1); }, 1100);
+    }, { threshold: [0.5] });
+    io.observe(track);
+  });
+</script>
+
+<style>
+  .covers {
+    position: relative; margin-top: 64px; padding: clamp(24px, 5vw, 56px) 0 clamp(20px, 4vw, 36px);
+    background: var(--issue-ground); border-block: 4px solid var(--ink);
+  }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; cursor: grab; }
+  .track.dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+  .track::-webkit-scrollbar { display: none; }
+  /* The track clips anything outside it, so leave room inside for the cover's drop shadow. */
+  .slide { flex: 0 0 100%; display: grid; place-items: center; margin: 0; padding: 6px 16px 64px; scroll-snap-align: center; scroll-snap-stop: always; }
+  /* Same width as the editorial box. */
+  .slide img {
+    display: block; width: auto; height: auto; max-width: min(720px, 100%); max-height: min(80vh, 1000px);
+    background: #fff; box-shadow: 0 18px 40px rgba(0, 0, 0, .35);
+  }
+  .controls { display: flex; justify-content: center; align-items: center; gap: clamp(16px, 4vw, 32px); margin-top: 4px; }
+  /* Bullet buttons, styled like the MENU button. The bullet points down; turn it. */
+  .arrow {
+    width: 52px; height: 52px; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+    border: 3px solid var(--ink); background: var(--issue-accent); color: var(--issue-on-accent, var(--paper));
+    box-shadow: 4px 4px 0 var(--ink); transition: transform .15s, box-shadow .15s, opacity .2s;
+  }
+  .arrow:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+  .arrow svg { width: 12px; height: 28px; }
+  /* Each button sits one circle width further out from the bullets. */
+  .prev { margin-right: 52px; }
+  .next { margin-left: 52px; }
+  .prev svg { transform: rotate(90deg); }
+  .next svg { transform: rotate(-90deg); }
+  .arrow[disabled] { opacity: .25; pointer-events: none; }
+  .dots { display: flex; gap: 12px; }
+  .dot { border: 0; background: none; padding: 4px; line-height: 0; cursor: pointer; color: var(--ink); opacity: .35; }
+  .dot svg { width: 10px; height: 24px; }
+  .dot[aria-current="true"] { opacity: 1; color: var(--issue-accent); filter: drop-shadow(1px 1px 0 var(--ink)) drop-shadow(-1px -1px 0 var(--ink)); }
+  .arrow:focus-visible, .dot:focus-visible, .track:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .caption { margin: 8px 0 0; text-align: center; font-family: var(--type); font-size: 15px; color: var(--issue-on-ground, var(--ink)); }
+  .hint {
+    position: absolute; left: 50%; top: 34%; width: 80px; height: 171px; margin-left: -40px; pointer-events: none; opacity: 0;
+    filter: drop-shadow(3px 3px 0 var(--ink));
+  }
+  /* Bones in the issue accent colour with a black outline, like the MENU button. */
+  .hint :global(path) { fill: var(--issue-accent); stroke: var(--ink); stroke-width: 9; }
+  /* Fade in slowly (1 s), then swipe left with the page, and fade away. */
+  .hint:global(.on) { animation: swipe 2.4s ease-in-out both; }
+  @keyframes swipe {
+    0% { opacity: 0; transform: translateX(60px) rotate(8deg); }
+    42% { opacity: 1; transform: translateX(60px) rotate(8deg); }
+    80% { opacity: 1; transform: translateX(-90px) rotate(-10deg); }
+    100% { opacity: 0; transform: translateX(-120px) rotate(-12deg); }
+  }
+  @media (max-width: 700px) { .slide { padding-inline: 12px; padding-bottom: 52px; } .arrow { width: 46px; height: 46px; } .prev { margin-right: 46px; } .next { margin-left: 46px; } }
+</style>

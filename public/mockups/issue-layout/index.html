@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Issue Layout Round</title>
+<meta name="robots" content="noindex">
+<style>
+  /* Mockup only: loads the real issue and article pages and layers each option's CSS
+     (and, for the contents ideas, a little script) on top. Nothing here changes the
+     site. Keep out of the live build. */
+  :root { --ink: #141414; --red: #d3302a; --ok: #1f7a3a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f2ec; color: var(--ink); font: 16px/1.5 -apple-system, "Helvetica Neue", sans-serif; }
+  header, .tabs, .about, .devices { max-width: 1600px; margin: 0 auto; padding-inline: 16px; }
+  header { padding-top: 20px; }
+  h1 { margin: 0 0 4px; font: 400 34px/1 Impact, "Anton", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  header p { margin: 0 0 12px; max-width: 80ch; color: #3d3b37; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+  .tabs .lbl { font-weight: 700; margin-right: 4px; min-width: 90px; }
+  .tabs button { font: inherit; font-weight: 600; padding: 7px 12px; border: 2px solid var(--ink); background: #fff; cursor: pointer; border-radius: 0; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .about { padding-top: 14px; }
+  .about h2 { margin: 0 0 4px; font-size: 20px; }
+  .about p { margin: 0 0 6px; max-width: 86ch; }
+  .about a { color: var(--red); font-weight: 600; }
+  .devices { display: flex; flex-wrap: wrap; gap: 24px 20px; align-items: flex-start; padding-top: 16px; padding-bottom: 60px; }
+  figure { margin: 0; }
+  .frame { position: relative; overflow: hidden; border: 6px solid var(--ink); border-radius: 18px; background: #fff; }
+  .frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+  figcaption { margin-top: 6px; font-size: 13px; max-width: 400px; }
+  figcaption b { display: block; font-size: 14px; }
+  body.full { overflow: hidden; }
+  body.full > *:not(#fullframe) { display: none; }
+  #fullframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Issue page and article layout: round 1</h1>
+  <p>Real pages at real device sizes. <b>Layout</b> switches between the live page and your notes. <b>Contents</b> tries table-of-contents ideas on top of your notes (they are live: click them in the frames). <b>Show</b> picks the part of the page. <b>Open full-screen</b> to try on your iPad or phone.</p>
+</header>
+<nav class="tabs layouts" aria-label="Layout"><span class="lbl">Layout:</span></nav>
+<nav class="tabs tocs" aria-label="Contents idea"><span class="lbl">Contents:</span></nav>
+<nav class="tabs views" aria-label="Show"><span class="lbl">Show:</span></nav>
+<section class="about" aria-live="polite"><h2></h2><p class="desc"></p><p class="desc2"></p><p><a class="openlink" href="#">Open this full-screen on this device →</a></p></section>
+<section class="devices"></section>
+
+<script>
+const LAYOUTS = {
+  now: { name: 'Now (live)', title: 'The live issue and article pages', desc: 'For comparison.', css: '' },
+  notes: { name: 'Your notes', title: 'Your notes 1–5',
+    desc: '1. Cover, issue title and tagline a little smaller with more room around them (phones barely change). 2. Editorial box the same width in both iPad orientations: it already was (760px), so it now gets breathing room in portrait instead (720px max, never closer than 40px to the edges). 3. Story list in a narrower centred column with more space left and right. 4. Story titles smaller at every size, so the section label above and the question below read with them. 5. Article reading page: on iPad portrait the text column matches landscape (680px) with space either side. Round 2: on phones the editorial box can grow to twice its old height before scrolling; the issue masthead is shorter (on phones the cover sits beside the title, not above it); the article masthead has a smaller title, less padding and the back arrow on the section-label line, so the article starts on the first screen even with a long title. Round 3: on iPad landscape the cover is the same size as portrait; the editorial box opens to the full height of its text (no scrolling inside it) at every size; the issue subheading is in regular-weight Jost instead of the heavy slab face, and smaller on phones.',
+    css: `
+      /* 1. Issue header: smaller cover, title and tagline, more breathing room. */
+      @media (min-width: 701px) {
+        .ground { padding-block: 64px 72px !important; }
+        .ground-inner { grid-template-columns: minmax(0, 250px) minmax(0, 1fr) !important; gap: 56px !important; max-width: 940px !important; }
+        .title-block h1 { font-size: clamp(56px, 8vw, 108px) !important; }
+        .title-block .tagline { font-size: clamp(16px, 1.6vw, 20px) !important; max-width: 34ch !important; }
+      }
+      @media (max-width: 700px) { .cover { max-width: 200px !important; } }
+      /* 2. Editorial: one width in both iPad orientations, with room either side in portrait. */
+      .letter { max-width: min(720px, calc(100vw - 80px)) !important; }
+      @media (max-width: 640px) { .letter { max-width: none !important; } }
+      /* 3 + 4. Story list: narrower column, smaller titles. */
+      .contents { max-width: 880px !important; margin-inline: auto !important; padding-inline: clamp(16px, 5vw, 56px) !important; }
+      .entry a { padding: 28px 8px !important; }
+      .entry .title { font-size: clamp(26px, 4vw, 50px) !important; max-width: 20ch !important; }
+      .entry .question { font-size: 17px !important; }
+      /* Round 2, note 2. Phones: the editorial box can be twice as tall before it scrolls. */
+      @media (max-width: 640px) { .letter-body { max-height: 120vh !important; } }
+      /* Round 2, note 3. Issue masthead shorter so the editorial starts on the first screen. */
+      .ground { padding-block: 40px 52px !important; }
+      @media (min-width: 701px) and (max-width: 1100px) and (orientation: portrait) {
+        .ground-inner { grid-template-columns: minmax(0, 190px) minmax(0, 1fr) !important; gap: 36px !important; }
+        .title-block h1 { font-size: clamp(48px, 7.5vw, 76px) !important; }
+      }
+      @media (max-width: 700px) {
+        .ground { padding-block: 24px 40px !important; }
+        /* Cover beside the title instead of above it. */
+        .ground-inner { grid-template-columns: 112px minmax(0, 1fr) !important; gap: 18px !important; align-items: end !important; }
+        .cover { max-width: 112px !important; box-shadow: 5px 6px 0 var(--issue-ink) !important; }
+        .title-block h1 { font-size: 40px !important; margin-bottom: 8px !important; }
+        .title-block .tagline { font-size: 15px !important; }
+        .title-block .season { font-size: 14px !important; }
+      }
+      /* Round 2, note 3. Article masthead: smaller title, less padding, back arrow on the label line. */
+      .hero { padding-block: 36px 32px !important; }
+      .hero h1 { font-size: clamp(30px, 4.6vw, 58px) !important; max-width: 24ch !important; margin-bottom: 10px !important; }
+      .hero .question { font-size: clamp(16px, 1.6vw, 19px) !important; }
+      @media (max-width: 1320px) {
+        .back-issue { display: inline-grid !important; vertical-align: middle !important; margin: 0 12px 10px 0 !important; }
+        .back-issue svg { width: 34px !important; height: 34px !important; }
+      }
+      @media (max-width: 640px) { .hero { padding-block: 24px 24px !important; } .hero h1 { font-size: 30px !important; } }
+      /* Round 3, note 1. iPad landscape: cover the same size as portrait, to condense the masthead. */
+      @media (min-width: 701px) and (max-width: 1400px) and (orientation: landscape) {
+        .ground-inner { grid-template-columns: minmax(0, 190px) minmax(0, 1fr) !important; gap: 40px !important; }
+      }
+      /* Round 3, note 2. Editorial opens to the full height of its text: no scrolling inside the box. */
+      .letter-body { max-height: none !important; overflow: visible !important; }
+      /* Round 3, note 3. Issue subheading: regular weight (Jost) instead of heavy slab; smaller on phones. */
+      .title-block .tagline { font-family: var(--body) !important; font-weight: 400 !important; line-height: 1.35 !important; }
+      @media (max-width: 700px) { .title-block .tagline { font-size: 14px !important; } }
+      /* 5. Article page, iPad portrait: same 680px reading column as landscape. */
+      @media (min-width: 641px) and (max-width: 900px) {
+        .body { max-width: 680px !important; margin-inline: auto !important; }
+      }
+    ` },
+};
+
+const TOCS = {
+  none: { name: 'None', desc: '' },
+  bar: { name: 'A · Drop-down bar', desc: 'A. A slim "Contents ▾" bar under the cover band, in the same style as the sponsor strip. Tap to open the numbered list (section and title, linked); tap again to close. Closed on load.' },
+  button: { name: 'B · Cover button', desc: 'B. A "Contents ▾" button under the tagline on the cover band. It drops a card over the page with the numbered list; tap outside or ✕ to close.' },
+  side: { name: 'C · Side index', desc: 'C. On wide screens (iPad landscape and desktop), a compact numbered index sits in the left margin and stays in view while the story list scrolls, highlighting the story you are at. Narrower screens fall back to the drop-down bar (A).' },
+};
+
+const VIEWS = {
+  top: { name: 'Issue: top', page: (n) => `/issues/${n}/` },
+  list: { name: 'Issue: story list', page: (n) => `/issues/${n}/`, target: '.contents', at: .05 },
+  article: { name: 'Article page (long title)', page: (n) => (n === '02' ? '/issues/02/what-happened/' : n === '07' ? '/issues/07/how-much-power/' : '/issues/01/cutback-machines/') },
+};
+
+const DEVICES = [
+  { name: 'iPhone portrait', w: 390, h: 664 },
+  { name: 'iPad portrait', w: 820, h: 1100 },
+  { name: 'iPad landscape', w: 1180, h: 740 },
+  { name: 'Desktop', w: 1440, h: 860 },
+];
+
+// Shared look for the contents ideas, built from the page's own story list.
+const TOC_CSS = `
+  .mk-toc-list { list-style: none; margin: 0; padding: 8px 0; columns: 2 300px; column-gap: 32px; }
+  .mk-toc-list li { break-inside: avoid; }
+  .mk-toc-list a { display: grid; grid-template-columns: 3.2em 1fr; gap: 2px 10px; padding: 7px 4px; color: var(--ink); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); }
+  .mk-toc-list .n { font-family: var(--display); color: var(--issue-accent); }
+  .mk-toc-list .s { font-family: var(--type); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; grid-column: 2; }
+  .mk-toc-list .t { font-family: var(--slab); font-size: 18px; line-height: 1.15; grid-column: 2; }
+  .mk-toc-list a:hover .t { text-decoration: underline; }
+  /* A: bar */
+  .mk-bar { background: var(--paper); border-bottom: 3px solid var(--ink); }
+  .mk-bar > button { display: flex; width: 100%; justify-content: center; align-items: center; gap: 12px; padding: 14px 16px; border: 0; background: none; cursor: pointer; font-family: var(--type); font-size: 16px; color: var(--ink); }
+  .mk-bar svg { width: 26px; height: 12px; transition: transform .3s; }
+  .mk-bar.open svg { transform: rotate(180deg); }
+  .mk-bar .mk-drop { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s cubic-bezier(.2,.8,.2,1); }
+  .mk-bar.open .mk-drop { grid-template-rows: 1fr; }
+  .mk-bar .mk-drop > div { overflow: hidden; }
+  .mk-bar .mk-toc-list { max-width: 880px; margin: 0 auto; padding: 0 16px 20px; }
+  /* B: cover button + card */
+  .mk-btn { margin-top: 16px; display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border: 3px solid var(--ink); background: var(--paper); color: var(--ink); box-shadow: 4px 4px 0 var(--ink); font-family: var(--display); text-transform: uppercase; font-size: 18px; cursor: pointer; }
+  .mk-btn svg { width: 18px; height: 9px; }
+  .mk-card { position: fixed; z-index: 70; left: 50%; top: 80px; translate: -50% 0; width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 140px); overflow: auto; background: #fbf7ee; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 8px 8px 0 var(--issue-ink); padding: 14px 20px 18px; display: none; }
+  .mk-card.open { display: block; }
+  .mk-card h3 { margin: 0 0 4px; font-family: var(--display); text-transform: uppercase; font-size: 22px; color: var(--issue-accent); display: flex; justify-content: space-between; align-items: center; }
+  .mk-card h3 button { border: 0; width: 34px; height: 34px; border-radius: 50%; background: var(--issue-accent); color: var(--paper); font-size: 18px; cursor: pointer; }
+  /* C: side index */
+  .mk-side { display: none; }
+  @media (min-width: 1100px) {
+    .mk-side { display: block; position: fixed; z-index: 30; left: max(16px, calc((100vw - 880px) / 2 - 250px)); top: 90px; width: 220px; max-height: calc(100vh - 120px); overflow: auto; opacity: 0; pointer-events: none; transition: opacity .3s; }
+    .mk-side.show { opacity: 1; pointer-events: auto; }
+    .mk-side h3 { margin: 0 0 6px; font-family: var(--display); text-transform: uppercase; font-size: 16px; }
+    .mk-side ol { list-style: none; margin: 0; padding: 0; border-left: 3px solid var(--ink); }
+    .mk-side a { display: block; padding: 4px 0 4px 12px; font-size: 14px; line-height: 1.25; color: var(--ink); text-decoration: none; }
+    .mk-side a span { font-family: var(--display); color: var(--issue-accent); margin-right: 6px; }
+    .mk-side a.at { background: color-mix(in srgb, var(--issue-accent) 25%, transparent); font-weight: 600; }
+    .mk-bar.side-fallback { display: none; }
+  }
+`;
+const CHEVRON = '<svg viewBox="0 0 30 14" aria-hidden="true"><path d="M2 2 L15 12 L28 2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function buildToc(doc, kind) {
+  const entries = [...doc.querySelectorAll('.contents .entry a')];
+  if (!entries.length || kind === 'none') return;
+  const items = entries.map((a) => ({ href: a.getAttribute('href'), n: a.querySelector('.numeral')?.textContent || '', s: a.querySelector('.section')?.textContent || '', t: a.querySelector('.title')?.textContent || '' }));
+  const list = () => `<ol class="mk-toc-list">${items.map((i) => `<li><a href="${i.href}"><span class="n">${i.n}</span><span class="s">${i.s}</span><span class="t">${i.t}</span></a></li>`).join('')}</ol>`;
+  const st = doc.createElement('style'); st.textContent = TOC_CSS; doc.head.appendChild(st);
+  const ground = doc.querySelector('.ground');
+  const makeBar = (extraClass) => {
+    const bar = doc.createElement('nav'); bar.className = 'mk-bar ' + (extraClass || ''); bar.setAttribute('aria-label', 'Contents');
+    bar.innerHTML = `<button type="button" aria-expanded="false">Contents · ${items.length} stories ${CHEVRON}</button><div class="mk-drop"><div>${list()}</div></div>`;
+    const b = bar.querySelector('button');
+    b.addEventListener('click', () => { const o = bar.classList.toggle('open'); b.setAttribute('aria-expanded', String(o)); });
+    ground.after(bar);
+  };
+  if (kind === 'bar') makeBar();
+  if (kind === 'button') {
+    const btn = doc.createElement('button'); btn.type = 'button'; btn.className = 'mk-btn'; btn.innerHTML = `Contents ${CHEVRON}`;
+    doc.querySelector('.title-block').appendChild(btn);
+    const card = doc.createElement('div'); card.className = 'mk-card'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Contents');
+    card.innerHTML = `<h3>Contents <button type="button" aria-label="Close">✕</button></h3>${list()}`;
+    doc.body.appendChild(card);
+    btn.addEventListener('click', (e) => { e.stopPropagation(); card.classList.add('open'); });
+    card.querySelector('h3 button').addEventListener('click', () => card.classList.remove('open'));
+    doc.addEventListener('click', (e) => { if (!card.contains(e.target)) card.classList.remove('open'); });
+  }
+  if (kind === 'side') {
+    makeBar('side-fallback');
+    const side = doc.createElement('nav'); side.className = 'mk-side'; side.setAttribute('aria-label', 'Contents');
+    side.innerHTML = `<h3>Contents</h3><ol>${items.map((i) => `<li><a href="${i.href}"><span>${i.n}</span>${i.t}</a></li>`).join('')}</ol>`;
+    doc.body.appendChild(side);
+    const win = doc.defaultView; const links = [...side.querySelectorAll('a')];
+    const list0 = doc.querySelector('.contents');
+    const update = () => {
+      const r = list0.getBoundingClientRect();
+      side.classList.toggle('show', r.top < win.innerHeight * .6 && r.bottom > win.innerHeight * .3);
+      let at = 0; entries.forEach((a, i) => { if (a.getBoundingClientRect().top < win.innerHeight * .45) at = i; });
+      links.forEach((l, i) => l.classList.toggle('at', i === at));
+    };
+    win.addEventListener('scroll', update, { passive: true }); update();
+  }
+}
+
+function apply(doc, layout, toc) {
+  const s = doc.createElement('style'); s.textContent = LAYOUTS[layout].css; doc.head.appendChild(s);
+  doc.querySelectorAll('img[loading="lazy"]').forEach((i) => (i.loading = 'eager'));
+  buildToc(doc, toc);
+}
+function place(f, d, view) {
+  const doc = f.contentDocument, w = f.contentWindow; if (!doc) return;
+  const v = VIEWS[view]; const el = v.target && doc.querySelector(v.target);
+  w.scrollTo(0, el ? el.getBoundingClientRect().top + w.scrollY - d.h * (v.at || .1) : 0);
+  w.dispatchEvent(new Event('scroll'));
+}
+
+const params = new URLSearchParams(location.search);
+let layout = LAYOUTS[params.get('layout')] ? params.get('layout') : 'notes';
+let toc = TOCS[params.get('toc')] ? params.get('toc') : 'none';
+let view = VIEWS[params.get('view')] ? params.get('view') : 'top';
+let issue = ['01', '02', '07'].includes(params.get('issue')) ? params.get('issue') : '02';
+const url = () => VIEWS[view].page(issue);
+
+if (params.get('full')) {
+  document.body.classList.add('full');
+  const f = document.createElement('iframe'); f.id = 'fullframe'; f.src = url(); f.title = 'Mockup';
+  f.addEventListener('load', () => apply(f.contentDocument, layout, toc));
+  document.body.appendChild(f);
+} else {
+  const addTabs = (sel, items, get, set) => {
+    const nav = document.querySelector(sel);
+    for (const [k, label] of items) { const b = document.createElement('button'); b.textContent = label; b.dataset.key = k; b.addEventListener('click', () => { set(k); show(); }); nav.appendChild(b); }
+    return () => nav.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.key === get())));
+  };
+  const marks = [
+    addTabs('.layouts', Object.entries(LAYOUTS).map(([k, o]) => [k, o.name]), () => layout, (k) => (layout = k)),
+    addTabs('.tocs', Object.entries(TOCS).map(([k, o]) => [k, o.name]), () => toc, (k) => (toc = k)),
+    addTabs('.views', [...Object.entries(VIEWS).map(([k, o]) => [k, o.name]), ['i01', 'Issue 1'], ['i02', 'Issue 2'], ['i07', 'Issue 7']], () => (view), (k) => { if (k.startsWith('i')) issue = k.slice(1); else view = k; }),
+  ];
+  const wrap = document.querySelector('.devices');
+  const frames = DEVICES.map((d) => {
+    const fig = document.createElement('figure'); const box = document.createElement('div'); box.className = 'frame';
+    const f = document.createElement('iframe'); f.title = d.name; f.width = d.w; f.height = d.h; box.appendChild(f);
+    const cap = document.createElement('figcaption'); cap.innerHTML = `<b>${d.name} · ${d.w}×${d.h}</b>`;
+    fig.append(box, cap); wrap.appendChild(fig);
+    f.addEventListener('load', () => { apply(f.contentDocument, layout, toc); setTimeout(() => place(f, d, view), 600); });
+    return { d, f, box };
+  });
+  const layoutFrames = () => {
+    const avail = Math.min(window.innerWidth - 32, 1600); const scale = Math.min(1, Math.max(0.2, (avail - 60) / 3900));
+    for (const { d, f, box } of frames) { const s = d.w < 600 ? Math.max(scale * 1.6, 0.5) : scale; f.style.width = d.w + 'px'; f.style.height = d.h + 'px'; f.style.transform = `scale(${s})`; box.style.width = d.w * s + 12 + 'px'; box.style.height = d.h * s + 12 + 'px'; }
+  };
+  function show() {
+    history.replaceState(null, '', `?layout=${layout}&toc=${toc}&view=${view}&issue=${issue}`);
+    marks.forEach((m) => m());
+    document.querySelectorAll('.views button').forEach((b) => { if (b.dataset.key.startsWith('i')) b.setAttribute('aria-pressed', String(b.dataset.key === 'i' + issue)); });
+    document.querySelector('.about h2').textContent = LAYOUTS[layout].title + (toc !== 'none' ? ' + ' + TOCS[toc].name : '');
+    document.querySelector('.about .desc').textContent = LAYOUTS[layout].desc;
+    document.querySelector('.about .desc2').textContent = TOCS[toc].desc;
+    document.querySelector('.openlink').href = `?layout=${layout}&toc=${toc}&view=${view}&issue=${issue}&full=1`;
+    for (const { f } of frames) f.src = url();
+  }
+  window.addEventListener('resize', layoutFrames); layoutFrames(); show();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eikon Green Monster Ad</title>
+<meta name="robots" content="noindex">
+<style>
+  /* Mockup only: three prototype Eikon "Green Monster" ads, shown in the two sponsor
+     placements on real pages (the issue-page banner, opened, and a story sponsor slot).
+     Nothing here changes the site. Keep out of the live build. */
+  :root { --ink: #141414; --red: #d3302a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f2ec; color: var(--ink); font: 16px/1.5 -apple-system, "Helvetica Neue", sans-serif; }
+  header, .tabs, .about, .devices { max-width: 1500px; margin: 0 auto; padding-inline: 16px; }
+  header { padding-top: 20px; }
+  h1 { margin: 0 0 4px; font: 400 34px/1 Impact, "Anton", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  header p { margin: 0 0 12px; max-width: 82ch; color: #3d3b37; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+  .tabs .lbl { font-weight: 700; margin-right: 4px; min-width: 120px; }
+  .tabs button { font: inherit; font-weight: 600; padding: 7px 12px; border: 2px solid var(--ink); background: #fff; cursor: pointer; border-radius: 0; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .about { padding-top: 12px; }
+  .about p { margin: 0 0 4px; max-width: 90ch; }
+  .about a { color: var(--red); font-weight: 600; }
+  .devices { display: flex; flex-wrap: wrap; gap: 24px 20px; align-items: flex-start; padding-top: 16px; padding-bottom: 60px; }
+  figure { margin: 0; }
+  .frame { position: relative; overflow: hidden; border: 6px solid var(--ink); border-radius: 18px; background: #fff; }
+  .frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+  figcaption { margin-top: 6px; font-size: 13px; }
+  figcaption b { display: block; font-size: 14px; }
+  body.full { overflow: hidden; }
+  body.full > *:not(#fullframe) { display: none; }
+  #fullframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Eikon Green Monster ad</h1>
+  <p>Three prototype ads for the Green Monster coil machine, in both sponsor placements: the <b>issue-page banner</b> (shown open) and a <b>story sponsor slot</b> (in Issue 6's Green Monster story). The button opens Eikon's Green Monster page in a new window. Not in the review preview.</p>
+</header>
+<nav class="tabs st" aria-label="Style"><span class="lbl">Style:</span></nav>
+<nav class="tabs vw" aria-label="Placement"><span class="lbl">Placement:</span></nav>
+<section class="about" aria-live="polite"><p class="d1"></p><p><a class="openlink" href="#">Open this full-screen on this device →</a></p></section>
+<section class="devices"></section>
+
+<script>
+const URL_GM = 'https://eikondevice.com/collections/coil-machines/products/green-monster';
+const IMG = '/mockups/eikon-ad/img/green-monster-cutout.png';
+const ALT = 'The Eikon Green Monster coil tattoo machine: black frame, green coils, brass contact screw';
+
+const ST = {
+  a: { name: 'A · It ain’t easy being green', desc: 'A. Retro print ad: paper, a black frame, slab headline with a nod to the Green Monster cartoon in Issues 4 and 6, typewriter copy, and a MENU-style green button.' },
+  b: { name: 'B · The Monster lives', desc: 'B. Dark and loud: black with green halftone dots, the name in big Anton letters, the machine glowing beside it.' },
+  c: { name: 'C · Project Machine: complete', desc: 'C. A spec sheet: grid paper, the machine with labelled parts like the Machine Part Names pages, "Project Machine: complete" as the headline.' },
+};
+const VIEWS = {
+  banner: { name: 'Issue-page banner (open)', page: '/issues/06/' },
+  slot: { name: 'Story sponsor slot', page: '/issues/06/four-green-monsters/' },
+};
+const DEVICES = [
+  { name: 'iPhone portrait', w: 390, h: 664 },
+  { name: 'iPad portrait', w: 820, h: 1100 },
+  { name: 'Desktop', w: 1440, h: 860 },
+];
+
+const COPY = {
+  a: { kick: 'Eikon Device · Kingston, Canada', head: 'It ain’t easy being green.', body: 'Built, broken and rebuilt in Machinegun’s Project Machine. The Green Monster coil machine is on the Eikon bench now.', cta: 'See the Green Monster' },
+  b: { kick: 'From the pages of Machinegun', head: 'The Green Monster', body: 'The Project Machine coil machine, built by Eikon Device.', cta: 'Get a Monster' },
+  c: { kick: 'Project Machine', head: 'Complete.', body: 'Six issues of planning, testing and rebuilding. Now it’s an Eikon coil machine.', cta: 'Build yours at Eikon' },
+};
+
+function adHTML(st, place) {
+  const c = COPY[st];
+  const labels = st === 'c' ? `
+    <span class="gm-lab" style="left:62%;top:4%">Contact screw</span>
+    <span class="gm-lab" style="left:2%;top:46%">Frame</span>
+    <span class="gm-lab" style="left:40%;top:72%">Coils</span>
+    <span class="gm-lab" style="left:70%;top:90%">Tube vise</span>` : '';
+  return `<div class="gm-ad gm-${st} gm-${place}">
+    <div class="gm-copy">
+      <p class="gm-kick">${c.kick}</p>
+      <p class="gm-head">${c.head}</p>
+      <p class="gm-body">${c.body}</p>
+      <a class="gm-cta" href="${URL_GM}" target="_blank" rel="sponsored noopener">${c.cta} <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="gm-pic"><img src="${IMG}" alt="${ALT}">${labels}</div>
+  </div>`;
+}
+
+const CSS = `
+  .gm-ad { --gm-green: #3a9b48; --gm-dark: #14361b; --gm-paper: #f3eee0; position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(16px, 4vw, 40px); align-items: center; color: var(--ink); text-align: left; }
+  .gm-ad p { margin: 0; }
+  .gm-kick { font-family: var(--type); font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+  .gm-head { margin: 6px 0 10px !important; line-height: .98; }
+  .gm-body { font-family: var(--type); font-size: clamp(14px, 1.6vw, 17px); line-height: 1.45; max-width: 36ch; }
+  .gm-cta { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; padding: 12px 18px; font-family: var(--display); text-transform: uppercase; letter-spacing: .04em; font-size: 18px; line-height: 1; color: var(--ink) !important; text-decoration: none !important; background: var(--gm-green) !important; border: 3px solid var(--ink); border-radius: 999px; box-shadow: 4px 4px 0 var(--ink); transition: transform .15s, box-shadow .15s; }
+  .gm-cta:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+  .gm-pic { position: relative; }
+  .gm-pic img { display: block; width: 100%; height: auto; max-width: 420px; margin-inline: auto; background: none !important; border: 0 !important; box-shadow: none !important; }
+
+  /* A: retro print */
+  .gm-a { background: var(--gm-paper); border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: clamp(18px, 3vw, 32px); }
+  .gm-a .gm-head { font-family: var(--slab); font-size: clamp(28px, 4vw, 46px); }
+  .gm-a .gm-pic img { filter: drop-shadow(6px 6px 0 rgba(20,20,20,.25)); }
+
+  /* B: dark and loud */
+  .gm-b { background: #101410; color: #f3eee0; padding: clamp(18px, 3vw, 32px); border: 3px solid var(--ink);
+    background-image: radial-gradient(rgba(58,155,72,.35) 1.4px, transparent 1.6px); background-size: 9px 9px; }
+  .gm-b .gm-kick { color: #9fd3a6; }
+  .gm-b .gm-head { font-family: var(--display); text-transform: uppercase; font-size: clamp(40px, 7vw, 84px); color: var(--gm-green); -webkit-text-stroke: 1px #0b0d0b; text-shadow: 4px 4px 0 #000; }
+  .gm-b .gm-body { color: #e9e4d4; }
+  .gm-b .gm-pic img { filter: drop-shadow(0 0 28px rgba(58,155,72,.55)); }
+
+  /* C: spec sheet */
+  .gm-c { padding: clamp(18px, 3vw, 32px); border: 3px solid var(--ink); background-color: #f6f3ea;
+    background-image: linear-gradient(rgba(40,90,140,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(40,90,140,.12) 1px, transparent 1px); background-size: 18px 18px; }
+  .gm-c .gm-kick { display: inline-block; background: var(--ink); color: var(--gm-paper); padding: 2px 8px; }
+  .gm-c .gm-head { font-family: var(--display); text-transform: uppercase; font-size: clamp(44px, 7vw, 80px); }
+  .gm-lab { position: absolute; font-family: var(--type); font-size: 12px; line-height: 1; padding: 3px 6px; background: #fff; border: 1.5px solid var(--ink); white-space: nowrap; }
+
+  .gm-tag { max-width: 1040px; margin: 0 auto 10px !important; font-family: var(--display); text-transform: uppercase; letter-spacing: .03em; font-size: clamp(20px, 2.6vw, 28px); line-height: 1; color: var(--issue-on-alt, var(--ink)); }
+  /* Banner: a full-width band, so keep it low */
+  .gm-banner { max-width: 1040px; margin: 4px auto 0; }
+  .gm-banner .gm-pic img { max-width: 300px; }
+  /* Slot: in the reading column */
+  .gm-slot .gm-pic img { max-width: 320px; }
+
+  @media (max-width: 640px) {
+    .gm-ad { grid-template-columns: 1fr; }
+    .gm-pic { order: -1; }
+    .gm-pic img { max-width: 240px !important; }
+    .gm-lab { font-size: 11px; }
+  }
+`;
+
+function apply(f) {
+  const doc = f.contentDocument; if (!doc) return;
+  const s = doc.createElement('style'); s.textContent = CSS; doc.head.appendChild(s);
+  if (view === 'banner') {
+    const top = doc.querySelector('[data-sponsor-top]');
+    if (!top) return;
+    top.classList.remove('closed');
+    const inner = top.querySelector('.inner');
+    inner.style.cssText = 'display:block;max-width:none;padding:8px 16px 4px';
+    inner.innerHTML = '<p class="gm-tag">These guys help pay the bills.</p>' + adHTML(st, 'banner');
+    const strip = top.querySelector('[data-strip] span');
+    if (strip) strip.textContent = 'Check out this Eikon Green Monster ad… They pay some of the bills…';
+  } else {
+    const prose = doc.querySelector('.prose'); if (!prose) return;
+    const ps = [...prose.children].filter((el) => el.tagName === 'P');
+    const at = ps[3] || ps[ps.length - 1];
+    const slot = doc.createElement('aside');
+    slot.className = 'ad ad-slot booked';
+    slot.setAttribute('aria-label', 'Sponsor: Eikon Device');
+    slot.style.maxWidth = 'none';
+    slot.innerHTML = '<p class="slot-title">These guys help pay the bills.</p>' + adHTML(st, 'slot');
+    at.after(slot);
+  }
+}
+function place(f, d) {
+  const doc = f.contentDocument, w = f.contentWindow; if (!doc) return;
+  const el = view === 'banner' ? doc.querySelector('[data-sponsor-top]') : doc.querySelector('.gm-slot');
+  if (el) w.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + w.scrollY - (view === 'banner' ? 60 : d.h * .1)));
+}
+
+const params = new URLSearchParams(location.search);
+let st = ST[params.get('st')] ? params.get('st') : 'a';
+let view = VIEWS[params.get('view')] ? params.get('view') : 'banner';
+
+if (params.get('full')) {
+  document.body.classList.add('full');
+  const f = document.createElement('iframe'); f.id = 'fullframe'; f.src = VIEWS[view].page; f.title = 'Mockup';
+  f.addEventListener('load', () => { apply(f); [700, 1600].forEach((t) => setTimeout(() => place(f, { h: innerHeight }), t)); });
+  document.body.appendChild(f);
+} else {
+  const add = (sel, obj, get, set) => {
+    const nav = document.querySelector(sel);
+    for (const [k, o] of Object.entries(obj)) { const b = document.createElement('button'); b.textContent = o.name; b.dataset.key = k; b.addEventListener('click', () => { set(k); show(); }); nav.appendChild(b); }
+    return () => nav.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.key === get())));
+  };
+  const marks = [add('.st', ST, () => st, (k) => (st = k)), add('.vw', VIEWS, () => view, (k) => (view = k))];
+  const wrap = document.querySelector('.devices');
+  const frames = DEVICES.map((d) => {
+    const fig = document.createElement('figure'); const box = document.createElement('div'); box.className = 'frame';
+    const f = document.createElement('iframe'); f.title = d.name; f.width = d.w; f.height = d.h; box.appendChild(f);
+    const cap = document.createElement('figcaption'); cap.innerHTML = `<b>${d.name} · ${d.w}×${d.h}</b>`;
+    fig.append(box, cap); wrap.appendChild(fig);
+    f.addEventListener('load', () => { apply(f); [700, 1600].forEach((t) => setTimeout(() => place(f, d), t)); });
+    return { d, f, box };
+  });
+  const layout = () => {
+    const avail = Math.min(window.innerWidth - 32, 1500); const scale = Math.min(1, Math.max(0.25, (avail - 40) / 2750));
+    for (const { d, f, box } of frames) { const s = d.w < 600 ? Math.max(scale * 1.6, 0.55) : scale; f.style.width = d.w + 'px'; f.style.height = d.h + 'px'; f.style.transform = `scale(${s})`; box.style.width = d.w * s + 12 + 'px'; box.style.height = d.h * s + 12 + 'px'; }
+  };
+  function show() {
+    history.replaceState(null, '', `?st=${st}&view=${view}`);
+    marks.forEach((m) => m());
+    document.querySelector('.d1').textContent = ST[st].desc;
+    document.querySelector('.openlink').href = `?st=${st}&view=${view}&full=1`;
+    for (const { f } of frames) f.src = VIEWS[view].page + '?r=' + Date.now();
+  }
+  window.addEventListener('resize', layout); layout(); show();
+}
+</script>
+</body>
+</html>

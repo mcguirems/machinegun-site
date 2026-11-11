@@ -1,0 +1,9 @@
+---
+// Skull and crossbones, the site's "close" mark ("Got it" buttons and close circles).
+// Mike's icon (public/icons/skull-close.svg), drawn by the .skull rule in global.css:
+// sized by font-size (1em square) and coloured by currentColor. The ad overlay script
+// in [article].astro builds the same span in JS.
+interface Props { class?: string }
+const { class: cls } = Astro.props;
+---
+<span class:list={['skull', cls]} aria-hidden="true"></span>

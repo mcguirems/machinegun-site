@@ -1,0 +1,8 @@
+/* Issue 5 skin. August 2004: Lite-Brite machine. Sampled by eye from the print cover. */
+[data-issue="5"] {
+  --issue-ground: #e9e8e4;
+  --issue-ink: #1b1730;
+  --issue-accent: #5b3fa0;
+  --issue-alt: #b8d43a;
+  --issue-soft: #f07a2a;
+}

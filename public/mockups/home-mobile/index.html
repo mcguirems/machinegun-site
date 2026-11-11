@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homepage Fold Options</title>
+<meta name="robots" content="noindex">
+<style>
+  /* Mockup only: loads the real homepage in frames and layers each option's CSS on top.
+     Nothing here changes the site. Delete this folder before launch. */
+  :root { --paper: #f7f6f1; --ink: #141414; --red: #d3302a; --muted: #6b6a66; --line: #d8d5cc; --ok: #1f7a3a; --bad: #b3261e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 -apple-system, "Helvetica Neue", sans-serif; }
+  header { padding: 20px 16px 8px; max-width: 1400px; margin: 0 auto; }
+  h1 { margin: 0 0 4px; font: 400 34px/1 Impact, "Anton", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  header p { margin: 0 0 12px; max-width: 70ch; color: #3d3b37; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px; max-width: 1400px; margin: 0 auto; }
+  .tabs button { font: inherit; font-weight: 600; padding: 8px 14px; border: 2px solid var(--ink); background: #fff; cursor: pointer; border-radius: 0; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .grounds, .aligns { margin-top: 8px; align-items: center; }
+  .grounds .lbl, .aligns .lbl { font-weight: 600; margin-right: 4px; }
+  .aligns button { font-weight: 500; padding: 6px 12px; }
+  .grounds button { font-weight: 500; padding: 6px 12px 6px 34px; position: relative; }
+  .grounds button::before { content: ""; position: absolute; left: 8px; top: 50%; translate: 0 -50%; width: 18px; height: 18px; border: 1px solid var(--ink); background: var(--swatch); }
+  .about { max-width: 1400px; margin: 0 auto; padding: 14px 16px 4px; }
+  .about h2 { margin: 0 0 4px; font-size: 22px; }
+  .about p { margin: 0 0 6px; max-width: 75ch; }
+  .about a { color: var(--red); font-weight: 600; }
+  .devices { display: flex; flex-wrap: wrap; gap: 24px 20px; align-items: flex-start; padding: 16px 16px 60px; max-width: 1400px; margin: 0 auto; }
+  figure { margin: 0; }
+  .frame { position: relative; overflow: hidden; border: 6px solid var(--ink); border-radius: 18px; background: #fff; }
+  .frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+  figcaption { margin-top: 6px; font-size: 13px; max-width: 360px; }
+  figcaption b { display: block; font-size: 14px; }
+  .ok { color: var(--ok); font-weight: 700; }
+  .bad { color: var(--bad); font-weight: 700; }
+  .open { font-size: 13px; color: var(--red); }
+  /* Full-screen mode (?opt=x&full=1): one frame at the real screen size. */
+  body.full { overflow: hidden; }
+  body.full > *:not(#fullframe) { display: none; }
+  #fullframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+  .back { position: fixed; z-index: 10; left: 10px; bottom: 10px; display: none; padding: 6px 10px; background: var(--ink); color: var(--paper); font-size: 13px; text-decoration: none; border-radius: 4px; }
+  body.full .back { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Homepage: layout and background options</h1>
+  <p style="background:#fff3a8;border:2px dashed #141414;padding:8px 12px;max-width:75ch"><b>Note, 23 Oct 2026:</b> option F was approved and applied to the real site, so "Now" and every option are now layered on top of F. To see how each option looked against the original homepage, use the captures in <code>working/design-history/2026-10-23-homepage-responsive/</code>.</p>
+  <p>Live mockups of the real homepage. Each frame is cut off where the screen ends before scrolling (allowing for Safari's toolbars), so whatever you see in a frame is what loads on that device. Pick a layout and a background, then use <b>Open on this device</b> on your iPad or iPhone to try it full-screen.</p>
+</header>
+<nav class="tabs" aria-label="Options"></nav>
+<nav class="tabs grounds" aria-label="Background colour"><span class="lbl">Background:</span></nav>
+<nav class="tabs aligns" aria-label="Title alignment"><span class="lbl">Title:</span></nav>
+<section class="about" aria-live="polite"><h2></h2><p class="desc"></p><p><a class="openlink" href="#">Open this option full-screen on this device →</a></p></section>
+<section class="devices"></section>
+<a class="back" href="index.html">← All options</a>
+
+<script>
+// Each option is extra CSS layered over the live homepage. !important because the
+// site's component styles are scoped and would otherwise win.
+const OPTIONS = {
+  now: {
+    name: 'Now', title: 'Current homepage',
+    desc: 'For comparison. The title fills the column, the covers are full size, and the issue list starts well below the fold on phones and iPads.',
+    css: ''
+  },
+  a: {
+    name: 'A · Trim', title: 'A. Trim everything a little',
+    desc: 'Same layout, smaller pieces. The title is capped by screen height, so it no longer fills the width on short screens. The covers shrink on iPad and the swipe row is narrower on phones (about 2.3 covers visible). Less padding throughout.',
+    css: `
+      .masthead { padding-block: 16px 8px !important; }
+      .mark { font-size: min(calc(100cqi / 4.8), 13svh) !important; }
+      .home-head .tagline { font-size: 14px !important; margin-bottom: 8px !important; }
+      .stack-wrap { padding-block: 4px 28px !important; }
+      @media (min-width: 641px) { .stack { --card: min(24vw, 300px, 25svh) !important; } }
+      @media (max-width: 640px) { .stack { --card: 42vw !important; padding-bottom: 36px !important; } }
+    `
+  },
+  b: {
+    name: 'B · Fit to screen', title: 'B. Fit the title and covers to the screen height',
+    desc: 'Sizes come from the screen height as well as the width, so the title plus covers always take up about two-thirds of the first screen and the top of the list always shows. Works on every device without special cases. It changes the most on iPad landscape.',
+    css: `
+      .masthead { padding-block: 2svh 1svh !important; }
+      .mark { font-size: min(calc(100cqi / 4.8), 11svh) !important; }
+      .home-head .tagline { font-size: 14px !important; margin-bottom: 6px !important; }
+      .stack-wrap { padding-block: 1svh 4svh !important; }
+      @media (min-width: 641px) { .stack { --card: min(24vw, 300px, calc((100svh - 18svh) / 2.6)) !important; } }
+      @media (max-width: 640px) { .stack { --card: min(62vw, calc(38svh / 1.54)) !important; padding-bottom: 32px !important; } }
+    `
+  },
+  c: {
+    name: 'C · Small masthead', title: 'C. A smaller masthead line on mobile',
+    desc: 'On phones and iPads the title becomes a compact masthead (about half its width) with the tagline beside it, like a newspaper nameplate. The covers keep their current size; the space comes almost entirely from the title. Desktop is unchanged.',
+    css: `
+      @media (max-width: 1400px) {
+        .masthead { padding-block: 14px 6px !important; container-type: normal !important; }
+        .home-head { align-items: center !important; flex-wrap: nowrap !important; gap: 16px !important; }
+        .mark { font-size: clamp(44px, 9vw, 104px) !important; }
+        .home-head .tagline { font-size: 13px !important; margin: 0 !important; max-width: 26ch !important; }
+        .stack-wrap { padding-block: 0 30px !important; }
+      }
+      @media (max-width: 640px) {
+        .home-head .tagline { display: none !important; }
+        .mark { font-size: 15vw !important; }
+        .stack { --card: 50vw !important; }
+      }
+    `
+  },
+  d: {
+    name: 'D · List beside', title: 'D. Issue list beside the covers on iPad, first on phones',
+    desc: 'iPad: the covers move left and the eight issues stack in a column on the right, so the whole issue list is visible straight away. Phone: the list becomes a row of compact number chips under the title, with the swipeable covers below. Desktop is unchanged.',
+    css: `
+      @media (min-width: 700px) and (max-width: 1400px) {
+        .masthead { padding-block: 16px 4px !important; }
+        .mark { font-size: min(calc(100cqi / 4.8), 12svh) !important; }
+        main.wrap { display: grid !important; grid-template-columns: minmax(0, 1.55fr) minmax(200px, 1fr) !important; gap: 8px 28px !important; align-items: center !important; }
+        .stack-wrap { padding-block: 0 40px !important; }
+        .stack { --card: min(19vw, 26svh) !important; }
+        .index { border-top: 0 !important; border-left: 3px solid var(--ink) !important; padding: 4px 0 4px 22px !important; }
+        .index ol { grid-template-columns: 1fr !important; gap: 0 !important; }
+        .index li { padding-block: 4px !important; }
+      }
+      @media (max-width: 640px) {
+        .masthead { padding-block: 14px 4px !important; }
+        .home-head .tagline { font-size: 13px !important; margin-bottom: 4px !important; }
+        main.wrap { display: flex !important; flex-direction: column !important; }
+        .index { order: -1 !important; border-top: 0 !important; padding: 4px 0 10px !important; }
+        .index h2 { font-size: 15px !important; margin-bottom: 6px !important; }
+        .index ol { display: flex !important; gap: 8px !important; overflow-x: auto !important; padding-bottom: 6px !important; }
+        .index li { flex: 0 0 auto !important; border: 2px solid var(--ink) !important; padding: 2px 10px !important; gap: 6px !important; }
+        .index .season, .index .soon { display: none !important; }
+        .index a, .index li > span:first-child { font-size: 17px !important; }
+        .stack-wrap { padding-block: 0 20px !important; }
+        .stack { --card: 50vw !important; }
+      }
+    `
+  },
+  e: {
+    name: 'E · Peek card', title: 'E. The list slides up over the covers',
+    desc: 'Moderate trims (as A), plus the issue list becomes a paper card with a shadow that overlaps the bottom of the cover stack, so its top edge and first row always peek into the first screen and invite a scroll. On phones the covers shrink a little.',
+    css: `
+      .masthead { padding-block: 14px 6px !important; }
+      .mark { font-size: min(calc(100cqi / 4.8), 12svh) !important; }
+      .home-head .tagline { font-size: 14px !important; margin-bottom: 6px !important; }
+      .stack-wrap { padding-block: 0 0 !important; }
+      @media (min-width: 641px) { .stack { --card: min(24vw, 300px, 27svh) !important; } }
+      @media (max-width: 640px) { .stack { --card: 46vw !important; } }
+      .index { position: relative !important; z-index: 60 !important; margin: -70px -8px 0 !important; padding: 18px 16px 48px !important; background: var(--paper) !important; border-top: 3px solid var(--ink) !important; box-shadow: 0 -14px 24px -12px rgba(0,0,0,.35) !important; border-radius: 10px 10px 0 0 !important; }
+    `
+  },
+  g: {
+    name: 'G · Round 2', title: 'G. Round 2 (on top of F, which is live): List beside on desktop, roomier iPad portrait footer',
+    desc: 'Desktop gets the same List beside layout as iPad: covers on the left, the eight issues in a column on the right, covers centred on the list, with a wide gap between them; each whole row (number and date) is clickable on desktop and iPad, with a highlight. iPad portrait footer: smaller type and more space left and right. Phones: the issue list is centred, with each date under its issue number. iPad landscape is otherwise unchanged from F.',
+    css: `
+      @media (min-width: 1401px) {
+        .home-head { padding-block: 44px 8px !important; gap: 16px !important; }
+        .mark { font-size: min(calc(100cqi / 4.8), 13svh) !important; }
+        .home-head .tagline { margin-bottom: 18px !important; }
+        main.home-main { display: grid !important; grid-template-columns: minmax(0, 1.55fr) minmax(220px, 1fr) !important; gap: 8px 96px !important; align-items: center !important; }
+        .index { border-top: 0 !important; border-left: 3px solid var(--ink) !important; padding: 4px 0 42px 32px !important; }
+        /* Whole row (issue number and date) is the click target, with a hover highlight. */
+        .index li { position: relative !important; padding-inline: 8px !important; margin-left: -8px !important; transition: background .15s !important; }
+        .index li:has(a):hover { background: color-mix(in srgb, var(--issue-accent, #d3302a) 14%, transparent) !important; }
+        .index li a::after { content: "" !important; position: absolute !important; inset: 0 !important; }
+        .index h2 { margin-bottom: 12px !important; }
+        .index ol { grid-template-columns: 1fr !important; gap: 0 !important; }
+        .index li { padding-block: 4px !important; }
+        .stack-wrap { padding-block: 20px !important; }
+        .stack { --card: min(calc(100vw * .17), 300px, 30svh) !important; }
+      }
+      /* Phones: the issue list centred, with the date under the issue number. */
+      @media (max-width: 640px) {
+        .index h2 { text-align: center !important; }
+        .index li { flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 2px !important; text-align: center !important; padding-block: 10px !important; margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) !important; padding-left: max(16px, env(safe-area-inset-left, 0px)) !important; }
+        .index .season { font-size: 14px !important; }
+        .index .soon { margin-left: 0 !important; }
+      }
+      /* iPads: whole row tappable too (number and date), as on desktop. */
+      @media (min-width: 700px) and (max-width: 1400px) {
+        .index li { position: relative !important; padding-inline: 8px !important; margin-left: -8px !important; min-height: 44px !important; align-items: center !important; }
+        .index li:has(a):active, .index li:has(a):hover { background: color-mix(in srgb, var(--issue-accent, #d3302a) 14%, transparent) !important; }
+        .index li a::after { content: "" !important; position: absolute !important; inset: 0 !important; }
+      }
+      @media (min-width: 700px) and (max-width: 1100px) and (orientation: portrait) {
+        .site-footer .cols { padding-inline: 48px !important; gap: 24px 48px !important; }
+        .site-footer .right { font-size: 15px !important; }
+        .site-footer .contact { font-size: 19px !important; }
+        .site-footer .motto { font-size: 17px !important; }
+      }
+    `
+  },
+  f: {
+    name: 'F · Your notes', title: 'F. Mike\'s notes: Trim on phones, List beside on iPad, darker paper',
+    desc: 'Phone: the Trim layout with more space above the title and between the title and tagline, covers 10% smaller, and each issue row tappable right to the screen edge. iPad (landscape and portrait): List beside, with more space above the title and under the tagline, the same space under No. 8 as above No. 1, and the covers centred on the list. Portrait shrinks the title so the whole page, footer included, fits without scrolling. Everywhere: darker paper, and the "work in progress" sentence removed from the footer.',
+    js: (doc) => {
+      // The footer sentence will move to a pop-over later; drop it here.
+      for (const p of doc.querySelectorAll('.site-footer p')) p.innerHTML = p.innerHTML.replace(/\s*This archive is a work in progress, shared for review by the copyright holders\. It is not yet public\./, '');
+      // Menu is content navigation only: About and Advertise live in the footer.
+      for (const a of doc.querySelectorAll('#site-menu .always a[href="/about/"], #site-menu .always a[href="/advertise/"]')) a.closest('li').remove();
+      // Footer legal links gain a Cookies placeholder (no page yet).
+      const legal = doc.querySelector('.site-footer .legal');
+      if (legal && !legal.querySelector('a[href="/cookies/"]')) legal.insertAdjacentHTML('beforeend', '<li><a href="/cookies/">Cookies</a></li>');
+    },
+    css: `
+      :root { --paper: #e8e2d2 !important; }
+      /* Short pages: push the footer to the bottom edge of the screen. */
+      body { min-height: 100svh !important; display: flex !important; flex-direction: column !important; }
+      body > header, body > main { width: 100% !important; flex-shrink: 0 !important; }
+      .site-footer { margin-top: auto !important; }
+      /* Mockup only: the injected Cookies link copies the footer link style (built into the real footer it gets it automatically). */
+      .site-footer .legal a[href="/cookies/"] { color: var(--ink) !important; text-decoration-color: var(--issue-accent, #d3302a) !important; text-decoration-thickness: 1.5px !important; text-underline-offset: 3px !important; }
+      /* Tablets and up: room under the footer links so they can scroll clear of the 84px MENU circle. */
+      @media (min-width: 641px) { .site-footer .cols { padding-bottom: calc(84px + 19px + 32px + env(safe-area-inset-bottom, 0px)) !important; } }
+      /* Phones: Trim, roomier masthead, smaller covers, full-width tappable rows. */
+      @media (max-width: 640px) {
+        .masthead { padding-block: 30px 10px !important; }
+        .mark { font-size: min(calc(100cqi / 4.8), 13svh) !important; }
+        .home-head { gap: 14px !important; }
+        .home-head .tagline { font-size: 14px !important; margin-bottom: 8px !important; }
+        .stack-wrap { padding-block: 4px 28px !important; }
+        .stack { --card: 38vw !important; padding-bottom: 58px !important; }
+        .index li { position: relative !important; margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px))) !important; padding-right: max(16px, env(safe-area-inset-right, 0px)) !important; min-height: 44px !important; align-items: center !important; }
+        .index li a::after { content: "" !important; position: absolute !important; inset: 0 !important; }
+        /* Cover labels: smaller, plain text, so neighbours don't run into each other. */
+        .tag { font-size: 12px !important; background: none !important; color: var(--ink) !important; padding: 0 !important; bottom: -48px !important; }
+        /* Closed MENU button 30% smaller on phones; the Close button inside the open menu keeps its size. */
+        .menu-dot:not(.is-close) { width: 59px !important; height: 59px !important; font-size: 13px !important; }
+      }
+      /* iPads: List beside. */
+      @media (min-width: 700px) and (max-width: 1400px) {
+        .masthead { padding-block: 44px 8px !important; }
+        .mark { font-size: min(calc(100cqi / 4.8), 12svh) !important; }
+        .home-head { gap: 16px !important; }
+        .home-head .tagline { margin-bottom: 18px !important; }
+        main.wrap { display: grid !important; grid-template-columns: minmax(0, 1.55fr) minmax(200px, 1fr) !important; gap: 8px 28px !important; align-items: center !important; }
+        .stack-wrap { padding-block: 20px 20px !important; }
+        /* Sized from the screen's long side, so the covers are the same size in portrait and landscape. */
+        .stack { --card: calc(max(100vw, 100lvh) * .17) !important; }
+        .index { border-top: 0 !important; border-left: 3px solid var(--ink) !important; padding: 4px 0 42px 22px !important; }
+        .index h2 { margin-bottom: 12px !important; }
+        .index ol { grid-template-columns: 1fr !important; gap: 0 !important; }
+        .index li { padding-block: 4px !important; }
+      }
+      /* iPad portrait: smaller title and covers so header, covers, list and footer fit on one screen. */
+      @media (min-width: 700px) and (max-width: 1100px) and (orientation: portrait) {
+        .masthead { padding-block: 44px 6px !important; }
+        .mark { font-size: min(calc(100cqi / 5.4), 10svh) !important; }
+        .home-head { gap: 12px !important; }
+        .home-head .tagline { margin-bottom: 10px !important; }
+        .stack-wrap { padding-block: 17px 17px !important; }
+        .site-footer .cols { padding-top: 32px !important; gap: 24px 40px !important; }
+        .site-footer .left { gap: 20px !important; }
+      }
+    `
+  },
+};
+
+// Background colours to try. --paper is the site's page colour; it is also the outline
+// colour of the red "Magazine" script, so changing it keeps the two matched.
+const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .12 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
+const GROUNDS = {
+  paper:  { name: 'Now (#f7f6f1)', swatch: '#f7f6f1', css: '' },
+  darker: { name: 'Darker paper', swatch: '#e8e2d2', css: ':root { --paper: #e8e2d2 !important; }' },
+  kraft:  { name: 'Light kraft', swatch: '#dfc9a3', css: ':root { --paper: #dfc9a3 !important; }' },
+  grain:  { name: 'Light kraft + grain', swatch: '#dcc49b', css: `:root { --paper: #dcc49b !important; } body { background-image: ${GRAIN} !important; }` },
+};
+
+// Title alignment. Centring only matters where the title no longer fills the column;
+// "Now" fills it, so it looks the same either way.
+const ALIGNS = {
+  center: { name: 'Centred', css: `.home-head { flex-direction: column !important; flex-wrap: nowrap !important; align-items: center !important; justify-content: center !important; text-align: center !important; gap: 6px !important; } .home-head .tagline { max-width: 44ch !important; margin-inline: auto !important; }` },
+  left:   { name: 'Left (as now)', css: '' },
+};
+
+// Visible area is the screen minus Safari's toolbars, roughly.
+const DEVICES = [
+  { name: 'iPhone portrait', w: 390, h: 664 },
+  { name: 'iPad mini/Air portrait', w: 820, h: 1100 },
+  { name: 'iPad Pro 13" portrait', w: 1024, h: 1290 },
+  { name: 'iPad Air landscape', w: 1180, h: 740 },
+  { name: 'iPad Pro 13" landscape', w: 1366, h: 950 },
+  { name: 'Desktop', w: 1600, h: 900 },
+];
+
+function inject(frame, key) {
+  const doc = frame.contentDocument;
+  if (!doc) return;
+  let s = doc.getElementById('mockup-css');
+  if (!s) { s = doc.createElement('style'); s.id = 'mockup-css'; doc.head.appendChild(s); }
+  s.textContent = OPTIONS[key].css + (GROUNDS[ground] ? GROUNDS[ground].css : '') + (key !== 'now' && ALIGNS[align] ? ALIGNS[align].css : '');
+  if (OPTIONS[key].js) OPTIONS[key].js(doc);
+  // Scaled-down frames can leave lazy covers unloaded; load them all.
+  doc.querySelectorAll('img[loading="lazy"]').forEach((i) => (i.loading = 'eager'));
+}
+
+function measure(frame, h) {
+  const doc = frame.contentDocument;
+  const li = doc && doc.querySelector('.index li');
+  const head = doc && doc.querySelector('.index h2');
+  if (!li) return '';
+  const top = Math.round(li.getBoundingClientRect().top);
+  const headTop = Math.round(head.getBoundingClientRect().top);
+  if (top + 20 <= h) return `<span class="ok">List visible</span>: first issue at ${top}px of ${h}px`;
+  if (headTop + 10 <= h) return `<span class="ok">List heading peeks in</span> (${headTop}px of ${h}px)`;
+  return `<span class="bad">List below the fold</span>: starts ${headTop}px down, screen shows ${h}px`;
+}
+
+const params = new URLSearchParams(location.search);
+let current = OPTIONS[params.get('opt')] ? params.get('opt') : 'g';
+let ground = GROUNDS[params.get('bg')] ? params.get('bg') : 'darker';
+let align = ALIGNS[params.get('title')] ? params.get('title') : 'center';
+
+if (params.get('full')) {
+  document.body.classList.add('full');
+  const f = document.createElement('iframe');
+  f.id = 'fullframe'; f.src = '/'; f.title = 'Homepage mockup';
+  f.addEventListener('load', () => inject(f, current));
+  document.body.appendChild(f);
+} else {
+  const tabs = document.querySelector('.tabs');
+  for (const [key, o] of Object.entries(OPTIONS)) {
+    const b = document.createElement('button');
+    b.textContent = o.name; b.dataset.key = key;
+    b.addEventListener('click', () => show(key));
+    tabs.appendChild(b);
+  }
+  const gtabs = document.querySelector('.grounds');
+  for (const [key, g] of Object.entries(GROUNDS)) {
+    const b = document.createElement('button');
+    b.textContent = g.name; b.dataset.key = key; b.style.setProperty('--swatch', g.swatch);
+    b.addEventListener('click', () => { ground = key; show(current); });
+    gtabs.appendChild(b);
+  }
+  const atabs = document.querySelector('.aligns');
+  for (const [key, a] of Object.entries(ALIGNS)) {
+    const b = document.createElement('button');
+    b.textContent = a.name; b.dataset.key = key;
+    b.addEventListener('click', () => { align = key; show(current); });
+    atabs.appendChild(b);
+  }
+  const wrap = document.querySelector('.devices');
+  const avail = () => Math.min(window.innerWidth - 32, 1400);
+  const frames = DEVICES.map((d) => {
+    const fig = document.createElement('figure');
+    const box = document.createElement('div'); box.className = 'frame';
+    const f = document.createElement('iframe');
+    f.src = '/'; f.title = `Homepage on ${d.name}`; f.width = d.w; f.height = d.h; f.loading = 'eager';
+    box.appendChild(f);
+    const cap = document.createElement('figcaption');
+    fig.append(box, cap); wrap.appendChild(fig);
+    f.addEventListener('load', () => { inject(f, current); setTimeout(() => (cap.querySelector('.m').innerHTML = measure(f, d.h)), 400); });
+    return { d, f, box, cap };
+  });
+  function layout() {
+    // Scale every frame by the same factor so sizes compare honestly.
+    const scale = Math.min(1, Math.max(0.2, (avail() - 40) / 3300));
+    const phoneScale = Math.max(scale * 1.6, 0.5);
+    for (const { d, f, box } of frames) {
+      const s = d.w < 600 ? phoneScale : scale;
+      f.style.width = d.w + 'px'; f.style.height = d.h + 'px'; f.style.transform = `scale(${s})`;
+      box.style.width = d.w * s + 12 + 'px'; box.style.height = d.h * s + 12 + 'px';
+    }
+  }
+  function show(key) {
+    current = key;
+    history.replaceState(null, '', `?opt=${key}&bg=${ground}&title=${align}`);
+    for (const b of atabs.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.key === align));
+    for (const b of tabs.children) b.setAttribute('aria-pressed', String(b.dataset.key === key));
+    for (const b of gtabs.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.key === ground));
+    const o = OPTIONS[key];
+    document.querySelector('.about h2').textContent = o.title;
+    document.querySelector('.about .desc').textContent = o.desc;
+    document.querySelector('.openlink').href = `?opt=${key}&bg=${ground}&title=${align}&full=1`;
+    for (const { d, f, cap } of frames) {
+      cap.innerHTML = `<b>${d.name} · ${d.w}×${d.h}</b><span class="m"></span>`;
+      // Reload so one option's script changes never carry into another.
+      f.src = '/';
+    }
+  }
+  window.addEventListener('resize', layout);
+  layout();
+  show(current);
+}
+</script>
+</body>
+</html>

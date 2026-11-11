@@ -1,0 +1,25 @@
+---
+issue: 3
+title: "Tattooing, What Happened?"
+section: "Tattooing, What Happened?"
+author: Bill Baker
+question: Does the point gap really make a machine a liner or a shader?
+order: 19
+printPages: "40-41"
+pdfPages: "42-43"
+pullquote: "Despite what you may have heard, the point gap on a machine is not there to control machine speed."
+todo:
+  - "Title, label and topic match the print contents page (26 Oct 2026); former title \"Tattooing, What Happened?\"."
+  - The article's printed heading is the department name, "Tattooing, What Happened?"; the title is taken from the speech bubble on print page 41, as in Issue 2. Confirm or replace.
+  - Print spells it both "Nickle" and "nickel"; kept as printed.
+  - Print has "the contact point size increases" (probably meant the point gap); kept as printed.
+  - The faint paper-doll outfits (tuxedo, suit, western shirt) printed behind the text on both pages were not cut.
+---
+
+**For a tattooer there probably is no other moment in their career when they will feel more like they've been let in on something, than when some other tattooer looks at them with head cocked, eyes slightly squinted and tells them "Nickle gap shader....dime gap liner". Then you're in, just like that. Now you know an important secret. It's only a matter of time until you get to pass on the wisdom of the ages to some tattooing innocent.** That process of transferring information is the oral tradition of tattooing. I've heard some guys say there is another oral tradition in tattooing, but I think it's just talk. Anyway, there is something about that old adage that has made it the most enduring in all of tattooing. Maybe it's because the point gap is just so obviously adjustable. Tattooers can't leave it alone. If they're bored and especially if no one is looking, they're at it. Turning it in... out, a little more a little less... oh that sweet spot is there somewhere. As they get a bit older, most tattooers realize the point gap on their machine has a real use and they don't fiddle around with it so much. Once they get a lot older, they stop playing around with it altogether. You see those old tattooers sitting in the shop, staring off into space... what they're thinking of is that point gap and how it used to amuse them. You'll see, you'll be like that one day too.
+
+<figure class="right"><img src="/issues/03/img/what-happened-elvis.jpg" alt="Drawing of a young Elvis Presley as a paper doll, standing in white briefs and ankle boots" loading="lazy"><figcaption>"Nickle gap shader... dime gap liner"</figcaption></figure>
+
+Still, that's not enough to explain why the statement "Nickle gap shader, dime gap liner" lives on. It lives on because it's true... some of the time. Here's how it works. You have to have an adjustable point gap on the machine to fine tune it. If the springs on a machine are totally mismatched, forget it, no amount of point gap adjustment will make it run smoothly. If the springs are well-matched you still need to fine tune things with the point gap. That is why the point gap on a machine is adjustable. Despite what you may have heard, the point gap on a machine is not there to control machine speed. The springs and the weight of the armature bar are the primary factors that control machine speed. The first thing you have to understand about the contact screw is that it adjusts two things. When you turn the screw out, the contact point size increases, it also allows the entire front spring and armature bar to raise up. When you turn the contact screw back in, it makes the point gap smaller and it pushes the front spring and armature bar down, making the gap between the bottom of the armature bar and the top of the front coil core smaller. That gap is called the air gap and is arguably more important than the point gap. The size of the air gap determines the working stroke length of the machine. When you adjust the point gap you are also adjusting the air gap and the stroke length. With a small point gap, say the size of a dime and a short stroke, the machine is going to run pretty fast. The trick here is that the only way to get that small point gap and a short stroke is to have a hard front spring on the machine. The hard front spring, not the dime-sized point gap will make that machine run fast. If you make the point gap bigger, say the size of a nickel and put on a thinner front spring, the machine will have a longer stroke and run slower. In that way stroke length can be used to control machine speed. The shorter the distance the armature bar travels the faster it happens. Increase the distance the armature bar has to travel the longer it takes to happen.
+
+You have to remember that in the past, without a meter most tattooers had no way to measure the exact speed of a machine. Instead of being able to discern that machine speed could be controlled a number of ways, it was mistakenly believed that the size of the point gap and the length of the stroke were what made a machine a liner or a shader. Nickel gap shader, dime gap liner. Sort of true, but not the universal truth it was thought to be. *MGM*

@@ -1,0 +1,100 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import CoverStack from '../components/CoverStack.astro';
+import StackIntro from '../components/StackIntro.astro';
+import ComicIntro from '../components/ComicIntro.astro';
+import { showAll } from '../lib/issues';
+
+const issues = (await getCollection('issues')).sort((a, b) => a.data.number - b.data.number);
+// Local preview and the review build show every cover face up; the live site follows `released`.
+const previewAll = showAll;
+---
+<Base title="Machinegun Magazine" issue={1}>
+  {/* First visit: the comic. ?intro replays it; ?intro=stack shows the cover-stack intro. */}
+  <ComicIntro />
+  <StackIntro />
+  <header class="wrap masthead home-head">
+    <h1 class="mark"><span class="word">Machinegun</span><span class="script">Magazine</span></h1>
+    <p class="tagline">Eight issues about tattoo machines, 2001 to 2007, back in circulation one at a time.</p>
+  </header>
+  <main class="wrap home-main">
+    <CoverStack issues={issues} previewAll={previewAll} />
+    <section class="index" aria-labelledby="issues-h">
+      <h2 id="issues-h">The issues</h2>
+      <ol>
+        {issues.map((i) => {
+          const slug = String(i.data.number).padStart(2, '0');
+          const out = previewAll || i.data.released;
+          return (
+            <li>
+              {out ? <a href={`/issues/${slug}/`}>No. {i.data.number}</a> : <span>No. {i.data.number}</span>}
+              <span class="season">{i.data.season}</span>
+              {!out && <span class="soon">coming soon</span>}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  </main>
+</Base>
+
+<style>
+  /* Title centred, tagline centred beneath it. */
+  .home-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+  .tagline { margin: 0 auto 18px; max-width: 44ch; font-family: var(--type); font-size: 16px; line-height: 1.45; }
+  .index { border-top: 3px solid var(--ink); padding-block: 24px 64px; }
+  .index h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .04em; font-size: 22px; margin: 0 0 12px; }
+  .index ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px 24px; }
+  .index li { display: flex; gap: 10px; align-items: baseline; border-bottom: 1px solid #d8d5cc; padding-block: 6px; }
+  .index a, .index li > span:first-child { font-family: var(--display); font-size: 20px; color: var(--ink); text-decoration-color: var(--issue-accent, #d3302a); text-underline-offset: 3px; }
+  .season { font-family: var(--type); font-size: 14px; }
+  .soon { margin-left: auto; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #6b6a66; }
+
+  /* Phones: smaller title capped by screen height, roomier masthead, and each issue
+     row tappable right to the screen edge for one-handed use. */
+  @media (max-width: 640px) {
+    .home-head { padding-block: 30px 10px; gap: 14px; }
+    .mark { font-size: min(calc(100cqi / 4.8), 13svh); }
+    .tagline { font-size: 14px; margin-bottom: 8px; }
+    /* Centred list, release date under the issue number; each row tappable edge to edge. */
+    .index h2 { text-align: center; }
+    .index li {
+      position: relative; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; padding-block: 10px;
+      margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+      padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+    }
+    .index a::after { content: ""; position: absolute; inset: 0; }
+    .soon { margin-left: 0; }
+  }
+
+  /* iPads: the issue list sits in a column beside the cover stack, stack centred on it. */
+  /* iPads and desktop: the issue list sits in a column beside the cover stack, stack centred on it. */
+  @media (min-width: 700px) {
+    .home-head { padding-block: 44px 8px; gap: 16px; }
+    .mark { font-size: min(calc(100cqi / 4.8), 12svh); }
+    .tagline { margin-bottom: 18px; }
+    .home-main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(200px, 1fr); gap: 8px 28px; align-items: center; }
+    /* Space under No. 8 is one row's height. */
+    .index { border-top: 0; border-left: 3px solid var(--ink); padding: 4px 0 42px 22px; }
+    .index h2 { margin-bottom: 12px; }
+    .index ol { grid-template-columns: 1fr; gap: 0; }
+    /* The whole row (number and date) is the click/tap target. */
+    .index li { position: relative; padding: 4px 8px; margin-left: -8px; min-height: 44px; align-items: center; transition: background .15s; }
+    .index li:has(a):hover, .index li:has(a):active { background: color-mix(in srgb, var(--issue-accent, #d3302a) 14%, transparent); }
+    .index a::after { content: ""; position: absolute; inset: 0; }
+  }
+  /* Desktop: more room between the stack and the list. */
+  @media (min-width: 1401px) {
+    .mark { font-size: min(calc(100cqi / 4.8), 13svh); }
+    .home-main { grid-template-columns: minmax(0, 1.55fr) minmax(220px, 1fr); gap: 8px 96px; }
+    .index { padding-left: 32px; }
+  }
+
+  /* iPad portrait: smaller title so the whole page fits on one screen. */
+  @media (min-width: 700px) and (max-width: 1100px) and (orientation: portrait) {
+    .home-head { padding-block: 44px 6px; gap: 12px; }
+    .mark { font-size: min(calc(100cqi / 5.4), 10svh); }
+    .tagline { margin-bottom: 10px; }
+  }
+</style>

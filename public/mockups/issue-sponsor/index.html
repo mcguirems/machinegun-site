@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Issue Sponsor Placement</title>
+<meta name="robots" content="noindex">
+<style>
+  /* Mockup only: loads real issue pages and moves the sponsor panel per option.
+     Nothing here changes the site. Keep out of the live build. */
+  :root { --ink: #141414; --red: #d3302a; --ok: #1f7a3a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f2ec; color: var(--ink); font: 16px/1.5 -apple-system, "Helvetica Neue", sans-serif; }
+  header, .tabs, .about, .devices { max-width: 1500px; margin: 0 auto; padding-inline: 16px; }
+  header { padding-top: 20px; }
+  h1 { margin: 0 0 4px; font: 400 34px/1 Impact, "Anton", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  header p { margin: 0 0 12px; max-width: 78ch; color: #3d3b37; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+  .tabs .lbl { font-weight: 700; margin-right: 4px; min-width: 70px; }
+  .tabs button { font: inherit; font-weight: 600; padding: 7px 12px; border: 2px solid var(--ink); background: #fff; cursor: pointer; border-radius: 0; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .about { padding-top: 14px; }
+  .about h2 { margin: 0 0 4px; font-size: 22px; }
+  .about p { margin: 0 0 6px; max-width: 80ch; }
+  .about a { color: var(--red); font-weight: 600; }
+  .devices { display: flex; flex-wrap: wrap; gap: 24px 20px; align-items: flex-start; padding-top: 16px; padding-bottom: 60px; }
+  figure { margin: 0; }
+  .frame { position: relative; overflow: hidden; border: 6px solid var(--ink); border-radius: 18px; background: #fff; }
+  .frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+  figcaption { margin-top: 6px; font-size: 13px; max-width: 380px; }
+  figcaption b { display: block; font-size: 14px; }
+  body.full { overflow: hidden; }
+  body.full > *:not(#fullframe) { display: none; }
+  #fullframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Issue page: where the sponsor goes</h1>
+  <p style="background:#fff3a8;border:2px dashed #141414;padding:8px 12px;max-width:78ch"><b>Note, 23 Oct 2026:</b> option B was approved and built into the real issue pages, so "Now" here already shows B underneath. The pre-build captures are in <code>working/design-history/2026-10-23-issue-sponsor/</code>.</p>
+  <p>Real issue pages at real device sizes with the sponsor panel moved per option. The banners in the frames are live: tap the slim strip to open the top banner, scroll a frame to watch it open by itself, and tap <b>Got it</b> to close it. Use <b>Open full-screen</b> to try it on your iPad or phone.</p>
+</header>
+<nav class="tabs opts" aria-label="Option"><span class="lbl">Option:</span></nav>
+<nav class="tabs issues" aria-label="Issue"><span class="lbl">Issue:</span></nav>
+<nav class="tabs where" aria-label="Show"><span class="lbl">Show:</span></nav>
+<section class="about" aria-live="polite"><h2></h2><p class="desc"></p><p><a class="openlink" href="#">Open this option full-screen on this device →</a></p></section>
+<section class="devices"></section>
+
+<script>
+// Original 2001/2002 ad image for the first sponsor slot of each issue (from docs/ads.md).
+const ORIGINAL = {
+  '01': { name: 'Terminal City 2002', img: '/issues/01/ads/terminal-city-2002.jpg' },
+  '02': { name: 'Micky Sharpz', img: '/issues/02/ads/micky-sharpz.jpg' },
+  '03': { name: 'Micky Sharpz', img: '/issues/03/ads/micky-sharpz.jpg' },
+};
+
+const OPTIONS = {
+  now: { name: 'Now', title: 'Current: a full-width break every three stories',
+    desc: 'For comparison: the sponsor panel interrupts the story list after every third story.' },
+  bottom: { name: 'A · Bottom only', title: 'A. One sponsor panel at the bottom, above the footer',
+    desc: 'The story list runs uninterrupted. One sponsor panel sits after the masthead credits, just above the footer.' },
+  top: { name: 'B · Top (closable) + bottom', title: 'B. Your mockup: closable banner at the top, panel at the bottom',
+    desc: 'Top banner under the header, closed when the issue opens so the reader goes straight into the editorial. The slim strip ("Check out this … ad… They pay some of the bills… ⌄") pulses after 5 seconds, then every 20 seconds. Tapping it opens the banner downward; so does starting to scroll while still near the top of the page (it will not spring open if the reader is already further down). Once open it stays open in place and scrolls away with the page (it is not sticky). "Got it ☠" closes it for this visit; every visit starts closed again. The torn edge now sits at the top of the banner; its bottom is straight. The same panel stays put at the bottom above the footer. The story list is never interrupted.' },
+};
+
+const DEVICES = [
+  { name: 'iPhone portrait', w: 390, h: 664 },
+  { name: 'iPad portrait', w: 820, h: 1100 },
+  { name: 'iPad landscape', w: 1180, h: 740 },
+  { name: 'Desktop', w: 1440, h: 860 },
+];
+
+
+// Rearrange the real page in a frame. Moving the existing panel keeps the site's own styling.
+function apply(doc, key, issue) {
+  if (key === 'now') return;
+  const breaks = [...doc.querySelectorAll('.break-li')];
+  const panel = doc.querySelector('.break');
+  if (!panel) return;
+  breaks.forEach((li) => li.remove());
+  const orig = ORIGINAL[issue];
+  const css = doc.createElement('style');
+  // Torn flash-paper edge, as on the cover band, but in pixels so it works on a slim strip too.
+  const TORN = 'polygon(0 12px, 6% 0, 13% 10px, 22% 2px, 31% 12px, 40% 4px, 52% 14px, 61% 2px, 72% 10px, 83% 2px, 92% 12px, 100% 4px, 100% 100%, 0 100%)';
+  css.textContent = `
+    .mk-sponsor { position: relative; }
+    .mk-sponsor .break { margin-block: 0; }
+    /* Top banner: the torn edge moves from the cover band to the top of the banner. */
+    .issue-head .mk-sponsor { clip-path: ${TORN}; background: var(--issue-alt, #aab1e3); }
+    .issue-head .mk-sponsor ~ .ground { clip-path: none; }
+    .issue-head .mk-sponsor .break { border-top: 0; padding-top: 64px; }
+    .mk-body { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .7s cubic-bezier(.2,.8,.2,1); }
+    .mk-body > div { overflow: hidden; }
+    .mk-sponsor.closed .mk-body { grid-template-rows: 0fr; }
+    .mk-close { position: absolute; z-index: 2; top: 24px; right: max(16px, env(safe-area-inset-right, 0px)); border: 0; background: none; cursor: pointer;
+      font-family: var(--type); font-size: 16px; color: var(--issue-on-ground, var(--issue-ink, #141414)); transition: opacity .3s; }
+    .mk-sponsor.closed .mk-close { opacity: 0; pointer-events: none; }
+    /* Closed strip: same typewriter face as the "In 2002 this spot…" line. */
+    .mk-strip { display: none; width: 100%; border: 0; border-bottom: 4px solid var(--issue-ink, #141414); cursor: pointer; padding: 26px 16px 14px;
+      background: var(--issue-alt, #aab1e3); background-image: radial-gradient(color-mix(in srgb, var(--issue-ink, #141414) 22%, transparent) 1.4px, transparent 1.6px); background-size: 10px 10px;
+      font-family: var(--type); font-size: 15px; line-height: 1.3; color: var(--issue-on-ground, var(--issue-ink, #141414));
+      align-items: center; justify-content: center; gap: 12px; text-align: center; }
+    .mk-strip svg { flex: none; width: 30px; height: 14px; }
+    .mk-sponsor.closed .mk-strip { display: flex; }
+    /* Gentle nudge: the strip pulses after 5 s, then every 20 s, while closed. */
+    @keyframes mk-pulse { 0%, 100% { filter: none; } 30% { filter: brightness(1.25) saturate(1.3); } 50% { filter: none; } 70% { filter: brightness(1.25) saturate(1.3); } }
+    @keyframes mk-nudge { 0%, 100% { transform: none; } 30%, 70% { transform: translateY(4px); } 50% { transform: none; } }
+    .mk-strip.pulse { animation: mk-pulse 1.4s ease-in-out; }
+    .mk-strip.pulse svg { animation: mk-nudge 1.4s ease-in-out; }
+    @media (prefers-reduced-motion: reduce) { .mk-body { transition: none; } .mk-strip.pulse, .mk-strip.pulse svg { animation: none; } }
+    .mk-ad { display: none; }
+    .with-ad .mk-ad { display: block; float: right; width: clamp(110px, 18vw, 200px); margin: -12px 0 0 24px; transform: rotate(3deg); border: 3px solid var(--issue-ink, #141414); box-shadow: 6px 6px 0 var(--issue-ink, #141414); background: #fff; }
+    @media (max-width: 640px) { .with-ad .mk-ad { width: 96px; margin: 0 0 8px 12px; } .mk-close { top: 18px; } .mk-strip { font-size: 13px; } }
+  `;
+  doc.head.appendChild(css);
+
+  const make = (top) => {
+    const wrap = doc.createElement('div'); wrap.className = 'mk-sponsor';
+    const p = panel.cloneNode(true);
+    if (key === 'topAd' && orig) {
+      wrap.classList.add('with-ad');
+      const img = doc.createElement('img'); img.className = 'mk-ad'; img.src = orig.img; img.alt = `Original ad that ran here: ${orig.name}`;
+      p.querySelector('.inner').prepend(img);
+    }
+    if (!top) { wrap.appendChild(p); return wrap; }
+    // Top banner: closed on load, opens by tap or when the reader scrolls the page.
+    const body = doc.createElement('div'); body.className = 'mk-body';
+    const clip = doc.createElement('div'); clip.appendChild(p); body.appendChild(clip);
+    const close = doc.createElement('button'); close.className = 'mk-close'; close.type = 'button'; close.textContent = 'Got it ☠';
+    const strip = doc.createElement('button'); strip.className = 'mk-strip'; strip.type = 'button';
+    strip.innerHTML = `<span>Check out this ${orig ? orig.name : 'sponsor'} ad… They pay some of the bills…</span><svg viewBox="0 0 30 14" aria-hidden="true"><path d="M2 2 L15 12 L28 2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    wrap.append(close, body, strip);
+    wrap.classList.add('closed');
+    let dismissed = false;
+    const open = () => wrap.classList.remove('closed');
+    close.addEventListener('click', () => { dismissed = true; wrap.classList.add('closed'); });
+    strip.addEventListener('click', open);
+    // Opens (and stays open, in place) the first time the page itself is scrolled, but only while
+    // the banner is still on screen near the top, so the slide-down never yanks text the reader is on.
+    // Nothing is remembered: every visit starts closed. "Got it" keeps it closed for this visit.
+    const win = doc.defaultView;
+    const onScroll = () => {
+      if (dismissed) return;
+      if (wrap.getBoundingClientRect().bottom <= 0 || win.scrollY > win.innerHeight * 0.5) return;
+      if (win.scrollY > 8) { open(); win.removeEventListener('scroll', onScroll); }
+    };
+    win.addEventListener('scroll', onScroll, { passive: true });
+    const pulse = () => { if (!wrap.classList.contains('closed')) return; strip.classList.remove('pulse'); void strip.offsetWidth; strip.classList.add('pulse'); };
+    win.setTimeout(() => { pulse(); win.setInterval(pulse, 20000); }, 5000);
+    return wrap;
+  };
+  // Bottom: after the page content, just above the footer.
+  const footer = doc.querySelector('.site-footer');
+  footer.parentNode.insertBefore(make(false), footer);
+  // Top: between the black header bar and the cover band.
+  if (key === 'top' || key === 'topAd') {
+    const sky = doc.querySelector('.issue-head .sky');
+    sky.after(make(true));
+  }
+}
+
+function place(f, where) {
+  const w = f.contentWindow, d = f.contentDocument; if (!d) return;
+  d.querySelectorAll('img[loading="lazy"]').forEach((i) => (i.loading = 'eager'));
+  if (where === 'bottom') w.scrollTo(0, d.documentElement.scrollHeight);
+  else if (where === 'open') { const s = d.querySelector('.issue-head .mk-sponsor'); if (s) s.classList.remove('closed'); w.scrollTo(0, 0); }
+  else w.scrollTo(0, 0);
+}
+
+const params = new URLSearchParams(location.search);
+let opt = OPTIONS[params.get('opt')] ? params.get('opt') : 'top';
+let issue = ['01', '02', '03'].includes(params.get('issue')) ? params.get('issue') : '02';
+let where = ['top', 'open', 'bottom'].includes(params.get('show')) ? params.get('show') : 'top';
+const url = () => `/issues/${issue}/`;
+
+if (params.get('full')) {
+  document.body.classList.add('full');
+  const f = document.createElement('iframe'); f.id = 'fullframe'; f.src = url(); f.title = 'Issue page mockup';
+  f.addEventListener('load', () => apply(f.contentDocument, opt, issue));
+  document.body.appendChild(f);
+} else {
+  const addTabs = (sel, items, get, set) => {
+    const nav = document.querySelector(sel);
+    for (const [k, label] of items) {
+      const b = document.createElement('button'); b.textContent = label; b.dataset.key = k;
+      b.addEventListener('click', () => { set(k); show(); }); nav.appendChild(b);
+    }
+    return () => nav.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.key === get())));
+  };
+  const marks = [
+    addTabs('.opts', Object.entries(OPTIONS).map(([k, o]) => [k, o.name]), () => opt, (k) => (opt = k)),
+    addTabs('.issues', [['01', 'No. 1'], ['02', 'No. 2'], ['03', 'No. 3']], () => issue, (k) => (issue = k)),
+    addTabs('.where', [['top', 'Top, as it loads'], ['open', 'Top, banner opened'], ['bottom', 'Bottom of page']], () => where, (k) => (where = k)),
+  ];
+  const wrap = document.querySelector('.devices');
+  const frames = DEVICES.map((d) => {
+    const fig = document.createElement('figure'); const box = document.createElement('div'); box.className = 'frame';
+    const f = document.createElement('iframe'); f.title = d.name; f.width = d.w; f.height = d.h; box.appendChild(f);
+    const cap = document.createElement('figcaption'); cap.innerHTML = `<b>${d.name} · ${d.w}×${d.h}</b>`;
+    fig.append(box, cap); wrap.appendChild(fig);
+    f.addEventListener('load', () => { apply(f.contentDocument, opt, issue); setTimeout(() => place(f, where), 500); });
+    return { d, f, box };
+  });
+  const layout = () => {
+    const avail = Math.min(window.innerWidth - 32, 1500); const scale = Math.min(1, Math.max(0.2, (avail - 60) / 3900));
+    for (const { d, f, box } of frames) {
+      const s = d.w < 600 ? Math.max(scale * 1.6, 0.5) : scale;
+      f.style.width = d.w + 'px'; f.style.height = d.h + 'px'; f.style.transform = `scale(${s})`;
+      box.style.width = d.w * s + 12 + 'px'; box.style.height = d.h * s + 12 + 'px';
+    }
+  };
+  function show() {
+    history.replaceState(null, '', `?opt=${opt}&issue=${issue}&show=${where}`);
+    marks.forEach((m) => m());
+    document.querySelector('.about h2').textContent = OPTIONS[opt].title;
+    document.querySelector('.about .desc').textContent = OPTIONS[opt].desc;
+    document.querySelector('.openlink').href = `?opt=${opt}&issue=${issue}&full=1`;
+    for (const { f } of frames) f.src = url();
+  }
+  window.addEventListener('resize', layout); layout(); show();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+:root {
+  --paper: #e8e2d2;
+  --ink: #141414;
+  --grey: #8d8c88;
+  --display: "Anton", "Impact", "Arial Narrow", sans-serif;
+  --slab: "Alfa Slab One", "Rockwell", Georgia, serif;
+  --body: "Jost", "Futura", "Avenir Next", "Helvetica Neue", sans-serif;
+  --type: "Special Elite", "Courier New", monospace;
+  --script: "Yellowtail", "Brush Script MT", cursive;
+  --sfx: "Bangers", Impact, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 18px; line-height: 1.6; }
+/* Short pages: the footer sits on the bottom edge of the screen. */
+body { min-height: 100svh; display: flex; flex-direction: column; }
+body > * { flex-shrink: 0; }
+/* In a flex column, auto side margins would shrink the centred column to its content. */
+body > .wrap { width: 100%; }
+img { max-width: 100%; height: auto; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
+
+/* Masthead: black condensed wordmark, red script "Magazine" tucked under the end. */
+.masthead { padding-block: clamp(24px, 4vw, 56px) 24px; container-type: inline-size; }
+/* The word is about 4.8em wide in Anton, so 100cqi / 4.8 fills the column. */
+.mark { display: inline-block; margin: 0; color: var(--ink); font-family: var(--display); font-weight: 400; font-size: calc(100cqi / 4.8); line-height: .92; text-transform: uppercase; }
+.mark .word { display: block; transform: scaleY(1.12); transform-origin: bottom; }
+.mark .script { display: block; text-align: right; font-family: var(--script); text-transform: none; font-size: .4em; line-height: 1; color: var(--issue-accent, #d3302a); -webkit-text-stroke: .07em var(--paper); paint-order: stroke fill; margin: -.62em -.05em -.05em 0; transform: rotate(-6deg); transform-origin: right center; }
+
+/* Icons from Mike's SVGs in public/icons/, drawn as a mask so they take the text colour
+   (currentColor) and are downloaded once. Sized by font-size: 1em square.
+   .skull: the close mark ("Got it", the editorial and ad-overlay close circles).
+   .hand: the pointing hand on "Read the rest". */
+.skull, .hand {
+  display: inline-block; width: 1em; height: 1em; vertical-align: -.15em; flex: none; background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
+}
+.skull { --icon: url(/icons/skull-close.svg); }
+.hand { --icon: url(/icons/hand-open-down.svg); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

@@ -1,0 +1,8 @@
+/* Issue 8 skin. September 2007: paint-by-numbers tattoo. Sampled by eye from the print cover. */
+[data-issue="8"] {
+  --issue-ground: #f5f3ee;
+  --issue-ink: #141414;
+  --issue-accent: #c8322a;
+  --issue-alt: #8fb3d9;
+  --issue-soft: #e6e1d6;
+}

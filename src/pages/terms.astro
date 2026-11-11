@@ -1,0 +1,19 @@
+---
+import Page from '../layouts/Page.astro';
+import { SITE, isTodo } from '../site';
+const t = (v: string) => (isTodo(v) ? 'todo' : undefined);
+---
+<Page title="Terms of Use" description="Terms for using this site." updated="October 2026">
+
+  <p>By using this site you agree to these terms.</p>
+  <h2>Historical material</h2>
+  <p>The magazine is presented as published between 2001 and 2007. Technical, electrical and health information reflects practice at the time and may be out of date. Don't rely on it as current professional, safety or medical advice; follow your local health authority's rules for tattoo premises.</p>
+  <h2>Content</h2>
+  <p>All magazine content belongs to its copyright holders (see <a href="/copyright/">Copyright</a>). You may read it and share links to it. You may not copy, republish or sell it without permission.</p>
+  <h2>Opinions</h2>
+  <p>Articles reflect the views of their original contributors at the time, not of this site or its sponsors.</p>
+  <h2>No warranty</h2>
+  <p>The site is provided as is. We try to keep it accurate and available but can't promise it will be error-free or always online.</p>
+  <h2>Contact</h2>
+  <p><span class={t(SITE.sitePublisher)}>{SITE.sitePublisher}</span> · <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a></p>
+</Page>

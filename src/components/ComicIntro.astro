@@ -1,0 +1,274 @@
+---
+// Homepage intro, on a visitor's first visit only (round 14 of the intro mockups): the
+// Issue 1 inside cover comic, on Mike's redrawn art. It opens on the masthead with a
+// pulsing red "[ Show me ]"; that tap also turns the sound on (browsers need one). The
+// four panels slam in along the slanted gutters, one every half second, each with a
+// metal door slam; as panel 4 starts, the sound words rattle on over MP5 fire, which
+// fades after the last word. One second later the comic fades, the masthead grows to
+// page width, holds 2 seconds, then fades into the homepage.
+// "Straight in →" on the start screen goes straight to the homepage. Skipped for anyone who has asked for reduced motion,
+// and never shown without JavaScript (it starts hidden). Add ?intro to the address to
+// see it again; ?intro=stack shows the older cover-stack intro instead (StackIntro).
+// Art, layout and sounds: public/intro/comic/ (layout.json from scripts/layout-blam.py;
+// sounds from Freesound, trimmed: franki-01234 #201671, kyles #406197).
+---
+<div class="ci" data-comic-intro hidden>
+  <div class="gate">
+    <div class="gw"><div class="mark"><span class="word">Machinegun</span><span class="script">Magazine</span></div></div>
+    <button type="button" class="go" data-go>[ Show me ]</button>
+  </div>
+  <div class="comic" aria-hidden="true"></div>
+  <div class="logo" aria-hidden="true"><div class="lw"><div class="mark"><span class="word">Machinegun</span><span class="script">Magazine</span></div></div></div>
+  <button type="button" class="skip" data-skip>Straight in →</button>
+</div>
+{/* Decide before the page paints, so the homepage never flashes up first. */}
+<script is:inline>
+  (() => {
+    const el = document.currentScript.previousElementSibling;
+    let seen = false;
+    try { seen = localStorage.getItem('mg-intro-seen') === '1'; } catch {}
+    const q = new URLSearchParams(location.search);
+    const asked = q.has('intro') && q.get('intro') !== 'stack';
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (q.get('intro') !== 'stack' && (asked || (!seen && !still))) {
+      el.hidden = false;
+      document.documentElement.classList.add('intro-on');
+    }
+  })();
+</script>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-comic-intro]');
+  if (root && !root.hidden) {
+    try { localStorage.setItem('mg-intro-seen', '1'); } catch {}
+    const DIR = '/intro/comic/';
+    const comic = root.querySelector<HTMLElement>('.comic')!;
+    const gate = root.querySelector<HTMLElement>('.gate')!;
+    const lw = root.querySelector<HTMLElement>('.lw')!;
+    let skipped = false;
+
+    // Sound: made only after the "Show me" tap.
+    let ctx: AudioContext | undefined;
+    const bufs: Record<string, AudioBuffer> = {};
+    let gun: { bus: GainNode; src: AudioBufferSourceNode } | null = null;
+    const startAudio = () => {
+      try {
+        ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+        for (const name of ['gunfire', 'slam']) {
+          fetch(DIR + name + '.wav').then((r) => r.arrayBuffer()).then((b) => ctx!.decodeAudioData(b))
+            .then((buf) => { bufs[name] = buf; }).catch(() => {});
+        }
+      } catch {}
+    };
+    // The door slam, each panel played a touch slower (so lower) than the last.
+    const slam = (i: number) => {
+      if (!ctx || !bufs.slam || skipped) return;
+      const src = ctx.createBufferSource(); src.buffer = bufs.slam; src.playbackRate.value = 1 - i * 0.04;
+      const g = ctx.createGain(); g.gain.value = 0.8;
+      src.connect(g).connect(ctx.destination); src.start();
+    };
+    // The MP5 loop, for as long as the words take, then faded out over 1.5 s.
+    const gunOn = () => {
+      if (!ctx || !bufs.gunfire || gun) return;
+      const bus = ctx.createGain(); bus.gain.value = 0.9; bus.connect(ctx.destination);
+      const src = ctx.createBufferSource(); src.buffer = bufs.gunfire; src.loop = true;
+      src.connect(bus); src.start();
+      gun = { bus, src };
+    };
+    const gunOff = (secs = 1.5) => {
+      if (!ctx || !gun) return;
+      const g = gun; gun = null;
+      const t = ctx.currentTime;
+      g.bus.gain.setValueAtTime(g.bus.gain.value, t);
+      g.bus.gain.exponentialRampToValueAtTime(0.0001, t + secs);
+      g.src.stop(t + secs + 0.05);
+    };
+
+    const finish = async () => {
+      await root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, fill: 'forwards' }).finished;
+      root.remove();
+      document.documentElement.classList.remove('intro-on');
+      setTimeout(() => ctx?.close(), 2000);
+    };
+    // "Straight in" is offered only on the start screen; "Show me" removes it.
+    const skip = root.querySelector<HTMLElement>('[data-skip]')!;
+    skip.addEventListener('click', () => {
+      skipped = true;
+      gunOff(0.3);
+      // Jump running animations to their end; the endless "Show me" pulse can't be, so it's left.
+      root.getAnimations({ subtree: true }).forEach((a) => { try { a.finish(); } catch {} });
+      finish();
+    });
+    const tapped = new Promise<void>((r) => root.querySelector('[data-go]')!.addEventListener('click', () => { skip.remove(); startAudio(); r(); }, { once: true }));
+
+    const run = (el: Element, kf: Keyframe[], o: KeyframeAnimationOptions) =>
+      skipped ? Promise.resolve() : el.animate(kf, { fill: 'forwards', ...o }).finished.then(() => {});
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, skipped ? 0 : ms));
+
+    type Layout = { w: number; h: number; slope: number; tilt: number; panels: { clip: [number, number][] }[] };
+    // The sound words, five per panel, in the print's arrangement: where along the
+    // panel (u, 0 = left edge, 1 = right), where across it (v, -.5 = top gutter,
+    // .5 = bottom), and how big (s, a share of the panel's thickness at that point).
+    // Each is then shrunk, if need be, until it sits wholly inside its panel.
+    const WORDS: [string, number, number, number][][] = [
+      [['BLAM', .14, -.27, .3], ['BLAM', .18, .02, .3], ['BLAM', .22, .3, .3], ['BLAM', .6, .12, .5], ['BLAM', .84, .1, .58]],
+      [['BLAM', .14, -.3, .19], ['BLAM', .18, -.02, .19], ['BLAM', .22, .26, .19], ['BLAM', .58, .24, .2], ['BLAM', .84, .2, .2]],
+      [['THAKA', .17, -.3, .17], ['THAKA', .47, -.3, .17], ['THAKA', .26, -.02, .19], ['THAKA', .76, .12, .17], ['THAKA', .84, .35, .17]],
+      [['THAKA', .4, -.18, .42], ['THAKA', .62, -.2, .4], ['THAKA', .85, -.22, .36], ['THAKA', .6, .27, .3], ['THAKA', .84, .25, .3]],
+    ];
+
+    (async () => {
+      // Build the comic behind the start screen while the visitor reads it.
+      let data: Layout;
+      try { data = await (await fetch(DIR + 'layout.json')).json(); } catch { await tapped; return finish(); }
+      const AW = data.w, AH = data.h;
+      const band = (p: Layout['panels'][number]) => {
+        const [[, t0], [, t1], [, b1], [, b0]] = p.clip.map(([x, y]) => [x, y * AH / 100]);
+        return { top: (x: number) => t0 + (t1 - t0) * x / AW, bot: (x: number) => b0 + (b1 - b0) * x / AW };
+      };
+      comic.innerHTML = data.panels.map((p, i) => {
+        const { top, bot } = band(p);
+        return '<div class="cp"><img src="' + DIR + 'art.jpg" alt="" style="clip-path:polygon(' + p.clip.map(([x, y]) => x + '% ' + y + '%').join(',') + ')">' +
+          WORDS[i].map(([t, u, v, sz]) => {
+            const x = u * AW, th = bot(x) - top(x), y = top(x) + (.5 + v) * th;
+            return '<span class="wd' + (t === 'BLAM' ? ' blam' : '') + '" style="left:' + (x / AW * 100) + '%;top:' + (y / AH * 100) + '%;font-size:' + (sz * th / AW * 100) + 'cqi;rotate:' + data.tilt + 'deg">' + t + '</span>';
+          }).join('') + '</div>';
+      }).join('');
+      const panels = [...comic.querySelectorAll<HTMLElement>('.cp')];
+      const img = comic.querySelector('img')!;
+      await Promise.race([
+        Promise.all([img.decode().catch(() => {}), document.fonts.ready]),
+        new Promise((r) => setTimeout(r, 4000)),
+      ]);
+      // Shrink any word that pokes out of its panel (outline and glow included).
+      const scale = AW / comic.offsetWidth, rad = data.tilt * Math.PI / 180;
+      panels.forEach((cp, i) => {
+        const { top, bot } = band(data.panels[i]);
+        cp.querySelectorAll<HTMLElement>('.wd').forEach((w) => {
+          const cx = parseFloat(w.style.left) / 100 * AW, cy = parseFloat(w.style.top) / 100 * AH;
+          for (let n = 0; n < 40; n++) {
+            const hw = w.offsetWidth * scale / 2, hh = w.offsetHeight * scale / 2, m = .12 * hh;
+            const inside = [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].every(([dx, dy]) => {
+              const x = cx + dx * Math.cos(rad) - dy * Math.sin(rad), y = cy + dx * Math.sin(rad) + dy * Math.cos(rad);
+              return x > m && x < AW - m && y > top(x) + m && y < bot(x) - m;
+            });
+            if (inside) break;
+            w.style.fontSize = parseFloat(w.style.fontSize) * .95 + 'cqi';
+          }
+        });
+      });
+
+      // Slide in along the line of the slanted gutters, from alternate sides, speeding
+      // up until the panel slams into place, then a small rebound.
+      const SLIDE = 350, GAP = 150, HIT = .72;   // one panel every half second
+      const slideIn = (el: HTMLElement, i: number) => {
+        el.style.opacity = '1';
+        const dir = i % 2 ? 1 : -1;
+        const at = (vw: number) => 'translate(' + dir * vw + 'vw,' + dir * vw * data.slope + 'vw)';
+        setTimeout(() => slam(i), SLIDE * HIT);
+        return run(el, [
+          { transform: at(120), easing: 'cubic-bezier(.45,0,.9,.6)' },
+          { transform: 'none', offset: HIT, easing: 'ease-out' },
+          { transform: at(-1.2), offset: .84, easing: 'ease-in-out' },
+          { transform: 'none' },
+        ], { duration: SLIDE });
+      };
+      // Each word pops on; as it lands its glow flashes 20% brighter, then settles.
+      const cs = getComputedStyle(comic);
+      const flash = [cs.getPropertyValue('--flash'), cs.getPropertyValue('--glow')].map((filter) => ({ filter: filter.trim() }));
+      const pop = (w: HTMLElement, k: number) => {
+        w.style.opacity = '1';
+        const r = k % 2 ? 6 : -6;
+        setTimeout(() => skipped || w.animate(flash, { duration: 600, easing: 'ease-out' }), 160);
+        return run(w, [
+          { transform: 'scale(1.9) rotate(' + r + 'deg)', opacity: 0 },
+          { transform: 'scale(.94) rotate(0deg)', opacity: 1, offset: .7 },
+          { transform: 'none', opacity: 1 },
+        ], { duration: 230, easing: 'ease-out' });
+      };
+
+      await tapped;
+      await run(gate, [{ opacity: 1 }, { opacity: 0 }], { duration: 450 });
+      gate.remove();
+      await wait(250);
+      // Panels 1 to 4, one after the other. As panel 4 starts, the words rattle on,
+      // panel 1's first, about 15 a second, over the gunfire.
+      const words = panels.flatMap((p) => [...p.querySelectorAll<HTMLElement>('.wd')]);
+      panels.forEach((p, i) => setTimeout(() => skipped || slideIn(p, i), i * (SLIDE + GAP)));
+      await wait(3 * (SLIDE + GAP));
+      if (!skipped) gunOn();
+      for (const [k, w] of words.entries()) {
+        if (skipped) break;
+        pop(w, k);
+        if (k < words.length - 1) await wait(68);
+      }
+      await wait(160);
+      gunOff();
+      // The last word has landed: one second later, the masthead.
+      await wait(1000);
+      await run(comic, [{ opacity: 1 }, { opacity: 0 }], { duration: 700 });
+      await run(lw, [{ transform: 'scale(.1)', opacity: 0 }, { transform: 'scale(.4)', opacity: 1, offset: .25 }, { transform: 'scale(1)', opacity: 1 }], { duration: 1300, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      await wait(2000);
+      if (!skipped) finish();
+    })();
+  }
+</script>
+
+<style>
+  .ci { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; overflow: hidden; background: var(--paper); }
+  .ci[hidden] { display: none; }
+  .ci > * { grid-area: 1 / 1; }
+  :global(html.intro-on) { overflow: hidden; }
+
+  /* Start screen: the masthead, and a slowly pulsing red "Show me". */
+  .gate { position: relative; z-index: 4; display: grid; justify-items: center; gap: 6vh; }
+  .gw { width: min(80vw, 900px); container-type: inline-size; text-align: center; }
+  .go {
+    font: clamp(20px, 3.4vw, 34px)/1 var(--type); color: var(--issue-accent, #d3302a); background: none; border: 0;
+    padding: 12px 18px; cursor: pointer; animation: pulse 2.4s ease-in-out infinite;
+  }
+  .go:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.96); } }
+
+  /* The comic: four copies of the art, each cut to its panel along the slanted gutters. */
+  .comic {
+    position: relative; aspect-ratio: 1086 / 1448; width: min(92vw, calc(92vh * 1086 / 1448)); container-type: inline-size;
+    --glow: drop-shadow(0 0 .06em rgba(255, 246, 200, .5)) drop-shadow(0 0 .22em rgba(255, 214, 90, .48)) drop-shadow(0 0 .5em rgba(255, 150, 30, .3));
+    --flash: drop-shadow(0 0 .072em rgba(255, 246, 200, .6)) drop-shadow(0 0 .264em rgba(255, 214, 90, .58)) drop-shadow(0 0 .6em rgba(255, 150, 30, .36));
+  }
+  .comic :global(.cp) { position: absolute; inset: 0; opacity: 0; }
+  .comic :global(.cp > img) { display: block; width: 100%; height: 100%; }
+  /* Sound words: comic lettering, flat red with a heavy black outline and an outer
+     glow; the BLAMs also get the print's cream edge. Centred on their spot. */
+  .comic :global(.wd) {
+    position: absolute; opacity: 0; translate: -50% -50%; white-space: nowrap; font-family: var(--sfx); line-height: 1; letter-spacing: .02em;
+    color: #ec3a1c; -webkit-text-stroke: .11em #160d06; paint-order: stroke fill; filter: var(--glow);
+  }
+  .comic :global(.wd.blam) {
+    color: #d42a1a;
+    text-shadow: .07em 0 #f8ecc9, -.07em 0 #f8ecc9, 0 .07em #f8ecc9, 0 -.07em #f8ecc9, .05em .05em #f8ecc9, -.05em .05em #f8ecc9, .05em -.05em #f8ecc9, -.05em -.05em #f8ecc9;
+  }
+
+  /* The closing masthead, grown from 10% to page width. */
+  .logo { pointer-events: none; }
+  .lw { width: 90vw; container-type: inline-size; text-align: center; opacity: 0; }
+
+  /* Centred, and well up from the bottom: clear of the iPhone's browser toolbar and
+     home bar, and of Netlify's badge on the review build. */
+  .skip {
+    position: absolute; left: 50%; translate: -50% 0; bottom: calc(max(96px, 12vh) + env(safe-area-inset-bottom, 0px));
+    z-index: 5; padding: 8px 12px; cursor: pointer; white-space: nowrap;
+    /* Light grey: there if wanted, but "Show me" is the one to press. */
+    font-family: var(--type); font-size: 15px; line-height: 1; color: var(--grey); background: none; border: 2px solid rgba(141, 140, 136, .55);
+    transition: color .2s, border-color .2s;
+  }
+  .skip:hover, .skip:focus-visible { color: var(--ink); border-color: var(--ink); }
+  .skip:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  /* Tablets in landscape: the title 25% smaller, and "Straight in" lower, well away
+     from "Show me" (the browser bar is at the top here, so the bottom is clear). */
+  @media (min-width: 701px) and (max-width: 1400px) and (orientation: landscape) {
+    .gw { width: min(60vw, 675px); }
+    .skip { bottom: calc(48px + env(safe-area-inset-bottom, 0px)); }
+  }
+</style>

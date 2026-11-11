@@ -1,0 +1,20 @@
+---
+import Page from '../layouts/Page.astro';
+import { SITE, isTodo } from '../site';
+const t = (v: string) => (isTodo(v) ? 'todo' : undefined);
+---
+<Page title="Copyright" description="Copyright and takedown requests." updated="October 2026">
+
+  <p>Machinegun Magazine and all of its contents are © {SITE.years} {SITE.originalPublisher} and the original contributors. All rights reserved. The Machinegun Magazine name and masthead are trademarks of {SITE.originalPublisher}.</p>
+  <p>{SITE.permissionGranted ? `The magazine is republished here with the permission of ${SITE.originalPublisher}.` : 'Permission to republish is under review by the copyright holders.'} Original advertisements remain the property of their advertisers and are shown as part of the historical record.</p>
+  <h2>Contributors and advertisers</h2>
+  <p>If you wrote for, photographed for, illustrated, or advertised in Machinegun Magazine and want a credit corrected, or want your work removed from this archive, write to <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a> with:</p>
+  <ul>
+    <li>the issue and page, or a link to it</li>
+    <li>what you'd like changed</li>
+    <li>how we can reach you</li>
+  </ul>
+  <p>We'll reply within 10 business days and take material down while a request is looked at.</p>
+  <h2>Reuse</h2>
+  <p>Please don't republish articles, artwork or photos from this site without permission from {SITE.originalPublisher}. Short quotes with a credit and a link are welcome.</p>
+</Page>

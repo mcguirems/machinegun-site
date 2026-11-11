@@ -1,0 +1,31 @@
+---
+import '../styles/global.css';
+import '../styles/issues/index.css';
+import SiteFooter from '../components/SiteFooter.astro';
+import MenuButton from '../components/MenuButton.astro';
+import { reviewBuild } from '../lib/issues';
+
+interface Props {
+  title: string;
+  description?: string;
+  issue?: number;
+}
+const { title, description = 'A tribute archive of Machinegun Magazine, 2001.', issue } = Astro.props;
+---
+<!doctype html>
+<html lang="en" data-issue={issue}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {reviewBuild && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Alfa+Slab+One&family=Jost:ital,wght@0,400;0,500;0,700;1,400&family=Special+Elite&family=Yellowtail&family=Bangers&display=swap" />
+  </head>
+  <body>
+    <slot />
+    <SiteFooter />
+    <MenuButton />
+  </body>
+</html>
