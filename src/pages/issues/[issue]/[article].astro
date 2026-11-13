@@ -241,6 +241,23 @@ const showTodo = import.meta.env.DEV && d.todo.length > 0;
 </script>
 
 <script>
+  // How To steps (e.g. Issue 1 Cutting Springs): tap a step number to jump to its photo,
+  // or a photo's printed number to jump back to the step; the target flashes.
+  document.querySelectorAll<HTMLElement>('.prose ol.cs-steps').forEach(() => {
+    const prose = document.querySelector<HTMLElement>('.prose')!;
+    const flash = (el: HTMLElement) => { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); };
+    prose.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('button.step, figure.ph button.badge');
+      if (!b) return;
+      const t = document.getElementById(b.dataset.photo ? `photo-${b.dataset.photo}` : `step-${b.dataset.step}`);
+      if (!t) return;
+      t.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => flash(t), 350);
+    });
+  });
+</script>
+
+<script>
   // Full-page ad overlay (styles in ads.css). An ad with data-overlay="5" opens full page
   // when the article opens, holds that many seconds, then shrinks into its place; its
   // expand button opens it again. Title: the slot's own title, else "Original Issue Ad <year>".

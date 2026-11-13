@@ -72,7 +72,7 @@
 .body .prose .iv-banner .sub { display: block; margin: 0; white-space: nowrap; font-family: var(--display); text-transform: uppercase; font-size: 3.45cqi; line-height: 1; letter-spacing: .01em; color: var(--sub); }
 
 /* ---------- Machine Measurements sheet ---------- */
-@media (min-width: 901px) { .wrap.body:has(.mm-sheet) > .prose { grid-column: 1 / -1; max-width: 900px; } }
+@media (min-width: 901px) { .wrap.body:has(.mm-sheet:not(.cs-sheet)) > .prose { grid-column: 1 / -1; max-width: 900px; } }
 .body .prose .mm-sheet { position: relative; margin: 8px 0 0; padding: clamp(14px, 3.4vw, 36px); background: #fff; border: 1.5px solid var(--ink); box-shadow: 0 10px 28px rgba(40, 30, 10, .16); color: #1d1c1a; }
 .body .prose .mm-sheet .fig { position: relative; margin: 0 0 clamp(16px, 3vw, 30px); }
 .body .prose .mm-sheet .fig img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
@@ -270,3 +270,44 @@
 .body .prose figure.float-photo { float: right; clear: right; width: 44%; max-width: 300px; margin: 4px 0 14px 26px; }
 .body .prose figure.float-photo img { display: block; width: 100%; height: auto; box-shadow: 0 1px 0 rgba(0,0,0,.2), 5px 7px 0 rgba(20,20,20,.16); }
 @media (max-width: 640px) { .body .prose figure.float-photo { width: 50%; margin: 4px 0 10px 16px; } }
+
+/* ---------- How To: Cutting Springs (Issue 1, print pp22-27) ---------- */
+/* Pop-art opener (halftone and title baked in), floated left; full width on phones. */
+.body .prose figure.cs-open { float: left; width: 46%; max-width: 330px; margin: 4px 26px 12px 0; }
+.body .prose figure.cs-open img { box-shadow: 0 1px 0 rgba(0,0,0,.2), 5px 7px 0 rgba(20,20,20,.14); }
+@media (max-width: 640px) { .body .prose figure.cs-open { float: none; width: 100%; max-width: none; margin: 0 0 16px; } }
+/* Spring basics: a grey panel with a black title bar, like print p24. */
+.body .prose .cs-panel { clear: both; margin: 2em 0; background: color-mix(in srgb, var(--ink) 9%, var(--paper)); border: 1.5px solid var(--ink); }
+.body .prose .cs-panel > h3 { margin: 0; padding: 8px 14px 6px; background: var(--ink); color: var(--paper); font-family: var(--slab); text-transform: none; letter-spacing: 0; font-size: clamp(18px, 2vw, 22px); }
+.body .prose .cs-panel > .in { padding: 14px 18px 4px; }
+.body .prose .cs-panel p { margin: 0 0 .5em; }
+.body .prose .cs-panel ul { margin: 0 0 1em; }
+/* The spring drawing on aged paper. */
+.body .prose .cs-sheet { margin: 6px 0 1.4em; padding: clamp(14px, 3vw, 28px); }
+.body .prose .cs-sheet img { display: block; width: 100%; height: auto; }
+/* Steps: black number discs; a step with a photo is a button that jumps to it. */
+.body .prose ol.cs-steps { list-style: none; padding-left: 0; }
+.body .prose ol.cs-steps li { position: relative; padding-left: 2.1em; margin-bottom: .55em; }
+.body .prose ol.cs-steps .step { position: absolute; left: 0; top: .1em; display: inline-grid; place-items: center; width: 1.55em; height: 1.55em; border-radius: 50%; background: var(--ink); color: var(--paper); font-family: var(--display); font-size: 15px; line-height: 1; border: 0; padding: 0; }
+.body .prose ol.cs-steps button.step { cursor: pointer; box-shadow: 2px 2px 0 var(--issue-accent); }
+.body .prose ol.cs-steps button.step:hover, .body .prose ol.cs-steps button.step:focus-visible { background: var(--issue-accent); outline: none; }
+.body .prose ol.cs-steps li.hit { animation: cs-hit 1.4s ease-out; }
+/* Step photos: full column width for 2 and 3, then print's rows for the rest. */
+.body .prose figure.ph { position: relative; margin: 0 0 18px; }
+.body .prose figure.ph img { display: block; width: 100%; height: auto; }
+.body .prose figure.ph figcaption { margin-top: 6px; font-family: var(--type); font-size: clamp(13px, 1.5vw, 16px); color: #33312d; }
+.body .prose .cs-photos { clear: both; display: grid; gap: 18px; margin: 2em 0 0; }
+.body .prose .cs-photos figure.ph { margin: 0; }
+.body .prose .cs-row { display: grid; gap: 14px; align-items: start; }
+.body .prose .cs-row.r1 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.257fr); }
+.body .prose .cs-row.r1 .stack { display: grid; gap: 14px; }
+.body .prose .cs-row.r3 { grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); }
+.body .prose .cs-row.r4 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.147fr); }
+@media (max-width: 480px) { .body .prose .cs-row.r3 { grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr); } }
+/* The photos carry printed step numbers; an invisible button sits over each one. */
+.body .prose figure.ph .badge { position: absolute; transform: translate(-50%, -50%); width: max(9%, 30px); aspect-ratio: 1; border-radius: 50%; background: transparent; border: 0; padding: 0; cursor: pointer; }
+.body .prose figure.ph .badge:hover, .body .prose figure.ph .badge:focus-visible { box-shadow: 0 0 0 3px var(--issue-accent); outline: none; }
+.body .prose figure.ph.hit img { animation: cs-flash 1.4s ease-out; }
+@keyframes cs-flash { 0%, 55% { box-shadow: 0 0 0 5px var(--issue-accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@keyframes cs-hit { 0%, 55% { background: color-mix(in srgb, var(--issue-accent) 18%, transparent); } 100% { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .body .prose figure.ph.hit img, .body .prose ol.cs-steps li.hit { animation: none; outline: 4px solid var(--issue-accent); } }
