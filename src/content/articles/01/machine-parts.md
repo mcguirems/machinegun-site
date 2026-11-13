@@ -6,43 +6,54 @@ question: Is it a spring saddle or a spring shelf?
 order: 4
 printPages: "16-17"
 pdfPages: "14-15"
-todo:
-  - "Title, label and topic match the print contents page (26 Oct 2026); former title Machine Parts."
-  - The blank 1-24 fill-in lines under the drawing (PDF p14) were not cut; the three filled-in answer sheets are given as the table below.
-  - Item numbers on the three answer sheets came through OCR garbled; the order below follows the 1-24 sequence of the form.
 ---
 
-<figure class="wide"><img src="/issues/01/img/machine-parts-diagram.jpg" alt="Line drawing of a tattoo machine seen from both sides, with numbered callouts 1 to 20 on its parts and arrows 21 to 24 marking forward, back, up and down" loading="lazy"></figure>
-
-An important part of discussion is the ability to understand one another. In an attempt to get us speaking the same language, please fill in the blanks, identifying the various parts of the tattoo machine, using the words you usually use to identify them. Remember, there is no right or wrong answer.
-
-*In 2001, readers were asked to fax, mail or email their answers to the magazine in Kingston, Ontario.*
-
-### Three tattooers, three vocabularies
-
-| # | Bill Baker, April 2001 | Seth B. Ciferri, 4/21/01 | Chuck Eldridge, May 2001 |
-|---|---|---|---|
-| 1 | Top binding post | Front binding post | Top binding post |
-| 2 | Contact screw | Contact screw | Contact screw |
-| 3 | Set screw | Set screw | Set screw |
-| 4 | Front spring | Front spring | Front spring |
-| 5 | Back spring | Back spring | Back spring |
-| 6 | Spring saddle | Spring shelf | Spring mount |
-| 7 | Back binding post | Rear binding post | Back binding post |
-| 8 | Frame | Frame | Frame |
-| 9 | Capacitor | Capacitor | Capacitor |
-| 10 | Back coil | Back coil | Back coil |
-| 11 | Yoke | Yoke | Yoke |
-| 12 | Front coil | Front coil | Front coil |
-| 13 | Coil shim | Coil shim | Coil shim |
-| 14 | Frame base | Coil shelf | Frame base |
-| 15 | Tube vise | Tube vise | Tube vise |
-| 16 | Frame upright | Upright (frame) | Frame upright |
-| 17 | Coil core | Coil core | Coil core |
-| 18 | Armature pin | Nipple | Armature pin |
-| 19 | Armature bar | Armature bar | Armature bar |
-| 20 | Contact point | Contact point | Contact point |
-| 21 | Forward | Forward | Forward |
-| 22 | Back | Back | Back |
-| 23 | Up | Up | Up |
-| 24 | Down | Down | Down |
+<!-- Rebuilt as the print form (pp16-17), Nov 2026. Tap a number on the drawing or a line to name it in the bubble; Submit sends nothing: BOOM, then the builders' answers open with your matches ticked. Styles: .mp in src/styles/article-features.css; behaviour in [article].astro. -->
+<div class="mm-sheet distressed mp" data-mp>
+<svg class="filters" aria-hidden="true" focusable="false"><filter id="mm-rough"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter></svg>
+<p class="intro">An important part of discussion is the ability to understand one another. In an attempt to get us speaking the same language, please fill in the blanks, identifying the various parts of the tattoo machine, using the words you usually use to identify them. Remember, there is no right or wrong answer.</p>
+<div class="fig">
+<img src="/issues/01/img/machine-parts-sheet-drawing.webp" width="1600" height="1099" alt="Line drawing of a tattoo machine seen from both sides, with numbered callouts 1 to 20 on its parts and arrows 21 to 24 marking forward, back, up and down">
+<button type="button" class="spot" data-n="1" data-x="17.6" data-y="3.8" style="left:17.6%;top:3.8%" aria-label="Name part 1"></button>
+<button type="button" class="spot" data-n="2" data-x="22.6" data-y="3.8" style="left:22.6%;top:3.8%" aria-label="Name part 2"></button>
+<button type="button" class="spot" data-n="3" data-x="29.4" data-y="3.8" style="left:29.4%;top:3.8%" aria-label="Name part 3"></button>
+<button type="button" class="spot" data-n="4" data-x="35.3" data-y="3.8" style="left:35.3%;top:3.8%" aria-label="Name part 4"></button>
+<button type="button" class="spot" data-n="5" data-x="46.1" data-y="3.8" style="left:46.1%;top:3.8%" aria-label="Name part 5"></button>
+<button type="button" class="spot" data-n="6" data-x="50.9" data-y="47.3" style="left:50.9%;top:47.3%" aria-label="Name part 6"></button>
+<button type="button" class="spot" data-n="7" data-x="50.9" data-y="56.6" style="left:50.9%;top:56.6%" aria-label="Name part 7"></button>
+<button type="button" class="spot" data-n="8" data-x="50.9" data-y="63.9" style="left:50.9%;top:63.9%" aria-label="Name part 8"></button>
+<button type="button" class="spot" data-n="9" data-x="50.9" data-y="72.3" style="left:50.9%;top:72.3%" aria-label="Name part 9"></button>
+<button type="button" class="spot" data-n="10" data-x="44.4" data-y="96.3" style="left:44.4%;top:96.3%" aria-label="Name part 10"></button>
+<button type="button" class="spot" data-n="11" data-x="39.4" data-y="96.3" style="left:39.4%;top:96.3%" aria-label="Name part 11"></button>
+<button type="button" class="spot" data-n="12" data-x="34.5" data-y="96.3" style="left:34.5%;top:96.3%" aria-label="Name part 12"></button>
+<button type="button" class="spot" data-n="13" data-x="29.6" data-y="96.3" style="left:29.6%;top:96.3%" aria-label="Name part 13"></button>
+<button type="button" class="spot" data-n="14" data-x="20.4" data-y="96.6" style="left:20.4%;top:96.6%" aria-label="Name part 14"></button>
+<button type="button" class="spot" data-n="15" data-x="3.4" data-y="73.2" style="left:3.4%;top:73.2%" aria-label="Name part 15"></button>
+<button type="button" class="spot" data-n="16" data-x="3.4" data-y="65.1" style="left:3.4%;top:65.1%" aria-label="Name part 16"></button>
+<button type="button" class="spot" data-n="17" data-x="3.4" data-y="57.3" style="left:3.4%;top:57.3%" aria-label="Name part 17"></button>
+<button type="button" class="spot" data-n="18" data-x="3.4" data-y="45.8" style="left:3.4%;top:45.8%" aria-label="Name part 18"></button>
+<button type="button" class="spot" data-n="19" data-x="3.4" data-y="38.9" style="left:3.4%;top:38.9%" aria-label="Name part 19"></button>
+<button type="button" class="spot" data-n="20" data-x="3.2" data-y="29.4" style="left:3.2%;top:29.4%" aria-label="Name part 20"></button>
+<button type="button" class="spot" data-n="21" data-x="59.6" data-y="81.9" style="left:59.6%;top:81.9%" aria-label="Name part 21"></button>
+<button type="button" class="spot" data-n="22" data-x="72.6" data-y="96.0" style="left:72.6%;top:96.0%" aria-label="Name part 22"></button>
+<button type="button" class="spot" data-n="23" data-x="93.9" data-y="63.4" style="left:93.9%;top:63.4%" aria-label="Name part 23"></button>
+<button type="button" class="spot" data-n="24" data-x="97.1" data-y="3.8" style="left:97.1%;top:3.8%" aria-label="Name part 24"></button>
+<div class="entry" role="group" aria-label="Name this part"><span class="num"></span><input type="text" enterkeyhint="next" autocomplete="off" autocapitalize="words"><button type="button" class="prev" aria-label="Previous part">Prev</button><button type="button" class="next" aria-label="Next part">Next</button></div>
+</div>
+<form novalidate aria-label="Name the parts">
+<div class="cols3">
+<div><label class="line"><span class="num">1</span><input type="text" name="p1" data-n="1" readonly aria-label="Part 1: tap to name it on the drawing"></label><label class="line"><span class="num">2</span><input type="text" name="p2" data-n="2" readonly aria-label="Part 2: tap to name it on the drawing"></label><label class="line"><span class="num">3</span><input type="text" name="p3" data-n="3" readonly aria-label="Part 3: tap to name it on the drawing"></label><label class="line"><span class="num">4</span><input type="text" name="p4" data-n="4" readonly aria-label="Part 4: tap to name it on the drawing"></label><label class="line"><span class="num">5</span><input type="text" name="p5" data-n="5" readonly aria-label="Part 5: tap to name it on the drawing"></label><label class="line"><span class="num">6</span><input type="text" name="p6" data-n="6" readonly aria-label="Part 6: tap to name it on the drawing"></label><label class="line"><span class="num">7</span><input type="text" name="p7" data-n="7" readonly aria-label="Part 7: tap to name it on the drawing"></label><label class="line"><span class="num">8</span><input type="text" name="p8" data-n="8" readonly aria-label="Part 8: tap to name it on the drawing"></label></div>
+<div><label class="line"><span class="num">9</span><input type="text" name="p9" data-n="9" readonly aria-label="Part 9: tap to name it on the drawing"></label><label class="line"><span class="num">10</span><input type="text" name="p10" data-n="10" readonly aria-label="Part 10: tap to name it on the drawing"></label><label class="line"><span class="num">11</span><input type="text" name="p11" data-n="11" readonly aria-label="Part 11: tap to name it on the drawing"></label><label class="line"><span class="num">12</span><input type="text" name="p12" data-n="12" readonly aria-label="Part 12: tap to name it on the drawing"></label><label class="line"><span class="num">13</span><input type="text" name="p13" data-n="13" readonly aria-label="Part 13: tap to name it on the drawing"></label><label class="line"><span class="num">14</span><input type="text" name="p14" data-n="14" readonly aria-label="Part 14: tap to name it on the drawing"></label><label class="line"><span class="num">15</span><input type="text" name="p15" data-n="15" readonly aria-label="Part 15: tap to name it on the drawing"></label><label class="line"><span class="num">16</span><input type="text" name="p16" data-n="16" readonly aria-label="Part 16: tap to name it on the drawing"></label></div>
+<div><label class="line"><span class="num">17</span><input type="text" name="p17" data-n="17" readonly aria-label="Part 17: tap to name it on the drawing"></label><label class="line"><span class="num">18</span><input type="text" name="p18" data-n="18" readonly aria-label="Part 18: tap to name it on the drawing"></label><label class="line"><span class="num">19</span><input type="text" name="p19" data-n="19" readonly aria-label="Part 19: tap to name it on the drawing"></label><label class="line"><span class="num">20</span><input type="text" name="p20" data-n="20" readonly aria-label="Part 20: tap to name it on the drawing"></label><label class="line"><span class="num">21</span><input type="text" name="p21" data-n="21" readonly aria-label="Part 21: tap to name it on the drawing"></label><label class="line"><span class="num">22</span><input type="text" name="p22" data-n="22" readonly aria-label="Part 22: tap to name it on the drawing"></label><label class="line"><span class="num">23</span><input type="text" name="p23" data-n="23" readonly aria-label="Part 23: tap to name it on the drawing"></label><label class="line"><span class="num">24</span><input type="text" name="p24" data-n="24" readonly aria-label="Part 24: tap to name it on the drawing"></label></div>
+</div>
+<div class="who"><label>Date: <input type="text" name="date" autocomplete="off"></label><label>Name: <input type="text" name="name" autocomplete="off"></label></div>
+<div class="actions"><button type="submit" class="submit">Submit</button></div>
+</form>
+<h3 class="ans-h">How three builders named them in 2001</h3>
+<div class="cols3 answers">
+<section class="card" aria-labelledby="mp-b0"><div class="card-h">Date: <b>April 2001</b><br>Name: <b id="mp-b0">Bill Baker</b></div><button type="button" class="show" aria-expanded="false">Show me</button><ol><li data-n="1"><span class="num">1</span>Top binding post</li><li data-n="2"><span class="num">2</span>Contact screw</li><li data-n="3"><span class="num">3</span>Set screw</li><li data-n="4"><span class="num">4</span>Front spring</li><li data-n="5"><span class="num">5</span>Back spring</li><li data-n="6"><span class="num">6</span>Spring saddle</li><li data-n="7"><span class="num">7</span>Back binding post</li><li data-n="8"><span class="num">8</span>Frame</li><li data-n="9"><span class="num">9</span>Capacitor</li><li data-n="10"><span class="num">10</span>Back coil</li><li data-n="11"><span class="num">11</span>Yoke</li><li data-n="12"><span class="num">12</span>Front coil</li><li data-n="13"><span class="num">13</span>Coil shim</li><li data-n="14"><span class="num">14</span>Frame base</li><li data-n="15"><span class="num">15</span>Tube vise</li><li data-n="16"><span class="num">16</span>Frame upright</li><li data-n="17"><span class="num">17</span>Coil core</li><li data-n="18"><span class="num">18</span>Armature pin</li><li data-n="19"><span class="num">19</span>Armature bar</li><li data-n="20"><span class="num">20</span>Contact point</li><li data-n="21"><span class="num">21</span>Forward</li><li data-n="22"><span class="num">22</span>Back</li><li data-n="23"><span class="num">23</span>Up</li><li data-n="24"><span class="num">24</span>Down</li></ol><p class="score" aria-live="polite"></p></section>
+<section class="card" aria-labelledby="mp-b1"><div class="card-h">Date: <b>4/21/01</b><br>Name: <b id="mp-b1">Seth B. Ciferri</b></div><button type="button" class="show" aria-expanded="false">Show me</button><ol><li data-n="1"><span class="num">1</span>Front binding post</li><li data-n="2"><span class="num">2</span>Contact screw</li><li data-n="3"><span class="num">3</span>Set screw</li><li data-n="4"><span class="num">4</span>Front spring</li><li data-n="5"><span class="num">5</span>Back spring</li><li data-n="6"><span class="num">6</span>Spring shelf</li><li data-n="7"><span class="num">7</span>Rear binding post</li><li data-n="8"><span class="num">8</span>Frame</li><li data-n="9"><span class="num">9</span>Capacitor</li><li data-n="10"><span class="num">10</span>Back coil</li><li data-n="11"><span class="num">11</span>Yoke</li><li data-n="12"><span class="num">12</span>Front coil</li><li data-n="13"><span class="num">13</span>Coil shim</li><li data-n="14"><span class="num">14</span>Coil shelf</li><li data-n="15"><span class="num">15</span>Tube vise</li><li data-n="16"><span class="num">16</span>Upright (frame)</li><li data-n="17"><span class="num">17</span>Coil core</li><li data-n="18"><span class="num">18</span>Nipple</li><li data-n="19"><span class="num">19</span>Armature bar</li><li data-n="20"><span class="num">20</span>Contact point</li><li data-n="21"><span class="num">21</span>Forward</li><li data-n="22"><span class="num">22</span>Back</li><li data-n="23"><span class="num">23</span>Up</li><li data-n="24"><span class="num">24</span>Down</li></ol><p class="score" aria-live="polite"></p></section>
+<section class="card" aria-labelledby="mp-b2"><div class="card-h">Date: <b>May 2001</b><br>Name: <b id="mp-b2">Chuck Eldridge</b></div><button type="button" class="show" aria-expanded="false">Show me</button><ol><li data-n="1"><span class="num">1</span>Top binding post</li><li data-n="2"><span class="num">2</span>Contact screw</li><li data-n="3"><span class="num">3</span>Set screw</li><li data-n="4"><span class="num">4</span>Front spring</li><li data-n="5"><span class="num">5</span>Back spring</li><li data-n="6"><span class="num">6</span>Spring mount</li><li data-n="7"><span class="num">7</span>Back binding post</li><li data-n="8"><span class="num">8</span>Frame</li><li data-n="9"><span class="num">9</span>Capacitor</li><li data-n="10"><span class="num">10</span>Back coil</li><li data-n="11"><span class="num">11</span>Yoke</li><li data-n="12"><span class="num">12</span>Front coil</li><li data-n="13"><span class="num">13</span>Coil shim</li><li data-n="14"><span class="num">14</span>Frame base</li><li data-n="15"><span class="num">15</span>Tube vise</li><li data-n="16"><span class="num">16</span>Frame upright</li><li data-n="17"><span class="num">17</span>Coil core</li><li data-n="18"><span class="num">18</span>Armature pin</li><li data-n="19"><span class="num">19</span>Armature bar</li><li data-n="20"><span class="num">20</span>Contact point</li><li data-n="21"><span class="num">21</span>Forward</li><li data-n="22"><span class="num">22</span>Back</li><li data-n="23"><span class="num">23</span>Up</li><li data-n="24"><span class="num">24</span>Down</li></ol><p class="score" aria-live="polite"></p></section>
+</div>
+<p class="was">In 2001, readers were asked to fax, mail or email their answers to the magazine in Kingston, Ontario. Here, nothing is sent: your answers stay on your screen.</p>
+</div>

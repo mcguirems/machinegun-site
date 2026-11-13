@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine Parts Layout</title>
+<meta name="robots" content="noindex">
+<style>
+  /* Mockup only (Issue 1, Machine Parts, print pp16–17). Mike's picks: B2 (three-column form,
+     tap a field to flash its callout), C3 (nothing sent: Submit compares with the builders),
+     D (a fast, fun "Thanks!"), E2 (builders' answers open on a tap or after Submit).
+     Nothing here changes the site. Keep out of the live build. */
+  :root { --ink: #141414; --red: #d3302a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f2ec; color: var(--ink); font: 16px/1.5 -apple-system, "Helvetica Neue", sans-serif; }
+  header, .tabs, .about, .devices { max-width: 1500px; margin: 0 auto; padding-inline: 16px; }
+  header { padding-top: 20px; }
+  h1 { margin: 0 0 4px; font: 400 34px/1 Impact, "Anton", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  header p { margin: 0 0 8px; max-width: 100ch; color: #3d3b37; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+  .tabs .lbl { font-weight: 700; margin-right: 4px; min-width: 150px; }
+  .tabs button { font: inherit; font-weight: 600; padding: 7px 12px; border: 2px solid var(--ink); background: #fff; cursor: pointer; border-radius: 0; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .about { padding-top: 12px; }
+  .about a { color: var(--red); font-weight: 600; }
+  .devices { display: flex; flex-wrap: wrap; gap: 24px 20px; align-items: flex-start; padding-top: 16px; padding-bottom: 60px; }
+  figure { margin: 0; }
+  .frame { position: relative; overflow: hidden; border: 6px solid var(--ink); border-radius: 18px; background: #fff; }
+  .frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+  figcaption { margin-top: 6px; font-size: 13px; }
+  figcaption b { display: block; font-size: 14px; }
+  body.full { overflow: hidden; }
+  body.full > *:not(#fullframe) { display: none; }
+  #fullframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Issue 1: Machine Parts</h1>
+  <p><b>Round 4.</b> Submit now plays a pop-art <b>BOOM</b> (original artwork after Mike's reference, no background): a yellow halftone burst, a flickering red spark, a cartoon bomb with a lit fuse, and red halftone BOOM letters with a black 3D shadow. It runs about 2 seconds.</p>
+  <p><b>Round 3.</b> The THANKS! burst stays about 2 seconds. The entry bubble is see-through, so the callout line shows through it. It has <b>Prev</b> and <b>Next</b> buttons. Tapping Date fills in today's date.</p>
+  <p><b>Round 2.</b> <b>Typing stays on the drawing:</b> tap a number on the drawing, or any line in the list, and a small entry bubble opens right at that callout. Its red ring shows only while it's open. The keyboard's Next key moves to the next number, and each answer fills its line in the list as you go. <b>Faster typing:</b> the drawing is now ink on a transparent background, so it no longer needs a blend effect that redraws the paper on every keystroke. Typing is smaller and black, and the number circles have no white fill. <b>Submit</b> closes the keyboard first, then the THANKS! burst plays in the middle of the screen before the answers open. One "Show me" opens all three cards. The coffee ring is now a faint black ink-cup ring.</p>
+  <p><b>Round 1</b> (Mike: B2 with 3 columns, C3, D, E2). The article is rebuilt as one aged-paper sheet, a lighter paper than Machine Measurements has now (that page gets the same lighter paper when this is applied). The instructions sit on top, then the drawing at column width.</p>
+  <p><b>Your answers:</b> three columns of eight numbered lines (1–8, 9–16, 17–24), handwritten-style, with Name and Date. They line up with the three builders' columns below on iPad and desktop. Tap a line and its number flashes on the drawing. On phones it's one column.</p>
+  <p><b>Submit:</b> nothing is sent. A starburst "THANKS!" spins in and out in about a second. Then the three builders' answers open, with a red tick wherever you used the same word, and a score on each card.</p>
+  <p><b>Builders' answers:</b> only the Date and Name show, with a "Show me" button. They open on a tap or after Submit, never on their own.</p>
+</header>
+<nav class="tabs" data-k="look" aria-label="Scroll frames to"><span class="lbl">Scroll frames to:</span></nav>
+<section class="about"><p><a class="openlink" href="#">Open this full-screen on this device →</a></p></section>
+<section class="devices"></section>
+
+<script>
+const OPTS = { look: { top: ['Top'], form: ['Your answers'], answers: ['Builders'] } };
+const DEVICES = [
+  { name: 'iPhone portrait', w: 390, h: 760 },
+  { name: 'iPad portrait', w: 820, h: 1180 },
+  { name: 'iPad landscape', w: 1180, h: 820 },
+  { name: 'Desktop', w: 1440, h: 900 },
+];
+const HERE = '/mockups/issue1-machine-parts/';
+const PAGE = '/issues/01/machine-parts/';
+const FONT = 'https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap';
+const SPOTS = {1: [17.6, 3.8], 2: [22.6, 3.8], 3: [29.4, 3.8], 4: [35.3, 3.8], 5: [46.1, 3.8], 6: [50.9, 47.3], 7: [50.9, 56.6], 8: [50.9, 63.9], 9: [50.9, 72.3], 10: [44.4, 96.3], 11: [39.4, 96.3], 12: [34.5, 96.3], 13: [29.6, 96.3], 14: [20.4, 96.6], 15: [3.4, 73.2], 16: [3.4, 65.1], 17: [3.4, 57.3], 18: [3.4, 45.8], 19: [3.4, 38.9], 20: [3.2, 29.4], 21: [59.6, 81.9], 22: [72.6, 96.0], 23: [93.9, 63.4], 24: [97.1, 3.8]};
+const BUILDERS = [
+  { date: 'April 2001', name: 'Bill Baker', a: ['Top binding post', 'Contact screw', 'Set screw', 'Front spring', 'Back spring', 'Spring saddle', 'Back binding post', 'Frame', 'Capacitor', 'Back coil', 'Yoke', 'Front coil', 'Coil shim', 'Frame base', 'Tube vise', 'Frame upright', 'Coil core', 'Armature pin', 'Armature bar', 'Contact point', 'Forward', 'Back', 'Up', 'Down'] },
+  { date: '4/21/01', name: 'Seth B. Ciferri', a: ['Front binding post', 'Contact screw', 'Set screw', 'Front spring', 'Back spring', 'Spring shelf', 'Rear binding post', 'Frame', 'Capacitor', 'Back coil', 'Yoke', 'Front coil', 'Coil shim', 'Coil shelf', 'Tube vise', 'Upright (frame)', 'Coil core', 'Nipple', 'Armature bar', 'Contact point', 'Forward', 'Back', 'Up', 'Down'] },
+  { date: 'May 2001', name: 'Chuck Eldridge', a: ['Top binding post', 'Contact screw', 'Set screw', 'Front spring', 'Back spring', 'Spring mount', 'Back binding post', 'Frame', 'Capacitor', 'Back coil', 'Yoke', 'Front coil', 'Coil shim', 'Frame base', 'Tube vise', 'Frame upright', 'Coil core', 'Armature pin', 'Armature bar', 'Contact point', 'Forward', 'Back', 'Up', 'Down'] },
+];
+
+const CSS = `
+  .todo { display: none; }
+  /* Lighter paper (round 1): the distressed sheet from Machine Measurements, a step lighter. */
+  .body .prose .mm-sheet.distressed.light::before { background-color: #f7f0dc; }
+  .body .prose .mp .intro { margin: 0 0 18px; font-family: var(--body); font-size: 16px; line-height: 1.45; }
+  .body .prose .mp .fig { position: relative; margin: 0 auto 22px; }
+  .body .prose .mp .fig img { display: block; width: 100%; height: auto; }
+  /* Round 2: keep the paper layer still while typing (its rough-edge filter is costly to redraw). */
+  .body .prose .mm-sheet.distressed::before { will-change: transform; transform: translateZ(0); }
+  .body .prose .mp .spot { position: absolute; width: 4.6%; min-width: 26px; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; padding: 0; border: 0; background: transparent; cursor: pointer; }
+  .body .prose .mp .spot::after { content: ""; position: absolute; inset: -18%; border-radius: 50%; border: 3px solid #c8201b; opacity: 0; }
+  .body .prose .mp .spot.on::after { opacity: 1; animation: mp-pop .35s ease-out; }
+  @keyframes mp-pop { from { transform: scale(.5); } 70% { transform: scale(1.15); } to { transform: none; } }
+  .body .prose .mp .spot:focus-visible { outline: none; }
+
+  /* The reader's form: three columns of eight, like print; one column on phones. */
+  .body .prose .mp form { border-top: 2px dashed color-mix(in srgb, var(--ink) 45%, transparent); padding-top: 16px; }
+  .body .prose .mp .cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(14px, 2.6vw, 30px); }
+  .body .prose .mp .line { display: flex; align-items: flex-end; gap: 8px; margin: 0 0 6px; }
+  .body .prose .mp .num { flex: none; display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border: 1.5px solid var(--ink); border-radius: 50%; font-family: var(--type); font-size: 13px; line-height: 1; background: transparent; }
+  .body .prose .mp input { flex: 1; min-width: 0; padding: 4px 2px 0; border: 0; border-bottom: 1.5px solid var(--ink); background: transparent; font: 16px/1.25 "Permanent Marker", "Marker Felt", "Comic Sans MS", cursive; color: #141414; border-radius: 0; }
+  .body .prose .mp input:focus { outline: none; border-bottom-color: #c8201b; background: rgba(242, 194, 48, .22); }
+  .body .prose .mp .who { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(14px, 2.6vw, 30px); margin-top: 12px; }
+  .body .prose .mp .who label { display: flex; align-items: flex-end; gap: 8px; font-family: var(--type); font-size: 13px; text-transform: uppercase; }
+  .body .prose .mp .actions { display: flex; justify-content: flex-end; margin: 16px 0 6px; }
+  .body .prose .mp .submit { font-family: var(--display); text-transform: uppercase; letter-spacing: .04em; font-size: 20px; padding: 9px 22px 8px; color: #fff; background: #c8201b; border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); cursor: pointer; transform: rotate(-2deg); }
+  .body .prose .mp .submit:active { transform: rotate(-2deg) translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+
+  /* The builders' answers: three cards under the form, the same three columns. */
+  .body .prose .mp h3.ans-h { margin: 26px 0 10px; font-family: var(--slab); font-weight: 400; font-size: clamp(18px, 2.2vw, 22px); text-transform: none; letter-spacing: 0; }
+  .body .prose .mp .card { border: 1.5px solid var(--ink); background: rgba(255,255,255,.35); }
+  .body .prose .mp .card-h { padding: 8px 10px; background: rgba(120, 120, 140, .22); font-family: var(--type); font-size: 12px; line-height: 1.5; text-transform: uppercase; }
+  .body .prose .mp .card-h b { font-family: var(--display); font-weight: 400; font-size: 17px; letter-spacing: .03em; }
+  .body .prose .mp .show { display: block; width: calc(100% - 20px); margin: 10px; font-family: var(--display); text-transform: uppercase; letter-spacing: .04em; font-size: 16px; padding: 7px 10px 6px; color: #fff; background: var(--ink); border: 2px solid var(--ink); box-shadow: 3px 3px 0 #c8201b; cursor: pointer; }
+  .body .prose .mp .card ol { list-style: none; margin: 0; padding: 8px 10px 10px; display: none; }
+  .body .prose .mp .card.open ol { display: block; }
+  .body .prose .mp .card.open .show { display: none; }
+  .body .prose .mp .card li { display: flex; align-items: center; gap: 7px; margin: 0; padding: 3px 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); font-family: var(--display); font-size: 15px; letter-spacing: .02em; text-transform: uppercase; line-height: 1.2; }
+  .body .prose .mp .card li .num { font-size: 11px; width: 1.75em; height: 1.75em; }
+  .body .prose .mp .card li.same { color: #c8201b; }
+  .body .prose .mp .card li.same::after { content: "✓"; margin-left: auto; font-family: var(--body); font-weight: 800; font-size: 18px; color: #c8201b; }
+  .body .prose .mp .score { display: none; margin: 0; padding: 0 10px 10px; font-family: var(--type); font-size: 13px; color: #c8201b; }
+  .body .prose .mp.sent .score { display: block; }
+  .body .prose .mp .card.open { animation: mp-open .45s cubic-bezier(.2,.8,.3,1.2); }
+  @keyframes mp-open { from { transform: translateY(8px) scale(.98); opacity: .2; } to { transform: none; opacity: 1; } }
+
+  @media (max-width: 640px) {
+    .body .prose .mp .cols3 { grid-template-columns: 1fr; }
+    .body .prose .mp .who { grid-template-columns: 1fr; gap: 6px; }
+    .body .prose .mp .actions { justify-content: stretch; }
+    .body .prose .mp .submit { width: 100%; }
+  }
+
+  /* Round 2: the entry bubble, opened at a callout on the drawing. */
+  .body .prose .mp .entry { position: absolute; z-index: 3; display: none; align-items: center; gap: 6px; width: min(74%, 340px); padding: 6px 8px; background: rgba(255, 253, 245, .62); -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px); border: 2px solid var(--ink); box-shadow: 3px 3px 0 rgba(20, 20, 20, .55); }
+  .body .prose .mp .entry.open { display: flex; }
+  .body .prose .mp .entry .num { font-size: 12px; }
+  .body .prose .mp .entry input { font-size: 16px; padding-top: 2px; }
+  .body .prose .mp .entry .prev, .body .prose .mp .entry .next { flex: none; font-family: var(--display); font-size: 14px; text-transform: uppercase; letter-spacing: .03em; padding: 4px 8px 3px; color: #fff; background: var(--ink); border: 0; cursor: pointer; }
+  .body .prose .mp .cols3 input[readonly] { cursor: pointer; }
+  .body .prose .mp .line.on .num { background: #c8201b; color: #fff; border-color: #c8201b; }
+  /* Round 2: a light ink-cup ring instead of the coffee stain. */
+  .body .prose .mm-sheet.distressed.mp::after { width: 74px; height: 74px; right: 7%; bottom: 5%; background: radial-gradient(circle, transparent 60%, rgba(20, 20, 30, .16) 63%, rgba(20, 20, 30, .06) 69%, transparent 73%); transform: rotate(-12deg) scaleX(1.06); }
+
+  /* D (round 4): a pop-art BOOM that spins in, pops its word, holds and spins out (~2 s). */
+  .mp-thanks { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; pointer-events: none; }
+  .mp-thanks .burst { position: relative; width: min(86vw, 500px); aspect-ratio: 1; animation: mp-burst 2s cubic-bezier(.2,.9,.3,1.2) forwards; }
+  .mp-thanks svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .mp-thanks .rays { animation: mp-rays 2s ease-out forwards; transform-origin: 50% 50%; }
+  @keyframes mp-burst {
+    0% { transform: scale(0) rotate(-200deg); }
+    18% { transform: scale(1.12) rotate(8deg); }
+    25% { transform: scale(.94) rotate(-4deg); }
+    32% { transform: scale(1.03) rotate(2deg); }
+    40%, 84% { transform: scale(1) rotate(0deg); opacity: 1; }
+    100% { transform: scale(0) rotate(160deg); opacity: 0; }
+  }
+  .mp-thanks .word { animation: mp-word 2s cubic-bezier(.2,.9,.3,1.4) forwards; transform-box: fill-box; transform-origin: 50% 50%; }
+  .mp-thanks .spark { animation: mp-spark .18s steps(2) infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+  @keyframes mp-word { 0%, 12% { scale: 0; } 24% { scale: 1.25; } 30% { scale: .95; } 36%, 100% { scale: 1; } }
+  @keyframes mp-spark { 50% { scale: 1.12; rotate: 8deg; } }
+  @keyframes mp-rays { 0%, 10% { transform: scale(.3); opacity: 0; } 22% { transform: scale(1.08); opacity: 1; } 30%, 84% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.2); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .mp-thanks .burst { animation: mp-fade 2s forwards; } .mp-thanks .rays, .mp-thanks .word, .mp-thanks .spark { animation: none; } }
+  @keyframes mp-fade { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+`;
+
+const params = new URLSearchParams(location.search);
+const state = {};
+for (const k of Object.keys(OPTS)) state[k] = OPTS[k][params.get(k)] ? params.get(k) : Object.keys(OPTS[k])[0];
+
+function cid(from, el) { for (const at of from.attributes) if (at.name.startsWith('data-astro-cid')) el.setAttribute(at.name, ''); return el; }
+const norm = (s) => s.toLowerCase().replace(/[^a-z]/g, '');
+
+function burstSVG() {
+  // Round 4: an original pop-art "BOOM" (after Mike's reference, no background): a yellow
+  // halftone burst with an orange inner edge, a red spark, a cartoon bomb with a lit fuse,
+  // and red halftone BOOM letters with a black 3D shadow. All SVG, so it stays crisp.
+  const burst = 'M18,92 L58,84 L44,22 L86,62 L104,30 L112,66 L176,18 L132,86 L196,102 L132,116 L156,164 L108,128 L96,186 L82,132 L28,150 L64,110 Z';
+  const spark = 'M138,30 L150,48 L170,40 L162,58 L182,66 L162,74 L170,94 L150,84 L140,102 L134,82 L114,86 L126,70 L110,58 L130,56 Z';
+  return `<svg viewBox="0 0 210 210" aria-hidden="true">
+    <defs>
+      <pattern id="mp-dots-w" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.05" fill="#fff" opacity=".85"/></pattern>
+      <pattern id="mp-dots-r" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#e3261f"/><circle cx="2" cy="2" r=".9" fill="#ffd2c8"/></pattern>
+      <pattern id="mp-dots-b" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#3b4656"/><circle cx="2" cy="2" r="1" fill="#c9d3df"/></pattern>
+    </defs>
+    <g class="rays">
+      <path d="${burst}" fill="#f39a1c" stroke="#141414" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="${burst}" fill="#f7c325" transform="translate(104 102) scale(.9) translate(-104 -102)"/>
+      <path d="${burst}" fill="url(#mp-dots-w)" transform="translate(104 102) scale(.9) translate(-104 -102)"/>
+    </g>
+    <g class="spark"><path d="${spark}" fill="#e3261f" stroke="#141414" stroke-width="2" stroke-linejoin="round"/><circle cx="143" cy="66" r="2.2" fill="#ffd43b"/><circle cx="148" cy="62" r="1.4" fill="#ffd43b"/></g>
+    <g class="bomb">
+      <path d="M118,88 C124,78 132,72 140,66" fill="none" stroke="#141414" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M118,88 C124,78 132,72 140,66" fill="none" stroke="#8a6a4a" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 2"/>
+      <rect x="108" y="84" width="16" height="11" rx="2" transform="rotate(-28 116 90)" fill="#3b4656" stroke="#141414" stroke-width="2.2"/>
+      <circle cx="96" cy="118" r="34" fill="#2e3642" stroke="#141414" stroke-width="2.6"/>
+      <path d="M72,108 A26,26 0 0 1 98,86 A30,30 0 0 0 76,124 Z" fill="url(#mp-dots-b)"/>
+    </g>
+    <g class="word" transform="rotate(-7 105 160)">
+      <text x="106" y="186" text-anchor="middle" font-family="Bangers, Impact, sans-serif" font-size="74" letter-spacing="2" fill="#141414" transform="translate(5 5)">BOOM</text>
+      <text x="106" y="186" text-anchor="middle" font-family="Bangers, Impact, sans-serif" font-size="74" letter-spacing="2" fill="url(#mp-dots-r)" stroke="#141414" stroke-width="2.6" paint-order="stroke fill">BOOM</text>
+    </g>
+  </svg>`;
+}
+
+function apply(f) {
+  const doc = f.contentDocument, win = f.contentWindow;
+  if (!doc || !win.location.pathname.startsWith(PAGE)) return;
+  const s = doc.createElement('style'); s.textContent = CSS; doc.head.appendChild(s);
+  const l = doc.createElement('link'); l.rel = 'stylesheet'; l.href = FONT; doc.head.appendChild(l);
+  const prose = doc.querySelector('.prose');
+  const intro = [...prose.querySelectorAll('p')].find((p) => p.textContent.startsWith('An important part'))?.textContent.trim() ?? '';
+  const alt = prose.querySelector('figure img')?.alt ?? '';
+  const line = (n) => `<label class="line"><span class="num">${n}</span><input type="text" name="p${n}" data-n="${n}" readonly aria-label="Part ${n}: tap to name it on the drawing"></label>`;
+  const col = (from) => `<div>${[...Array(8)].map((_, i) => line(from + i)).join('')}</div>`;
+  const card = (b, i) => `<section class="card" aria-labelledby="mp-b${i}"><div class="card-h">Date: <b>${b.date}</b><br>Name: <b id="mp-b${i}">${b.name}</b></div><button type="button" class="show" aria-expanded="false">Show me</button><ol>${b.a.map((w, k) => `<li data-n="${k + 1}"><span class="num">${k + 1}</span>${w}</li>`).join('')}</ol><p class="score" aria-live="polite"></p></section>`;
+  prose.innerHTML = `
+    <div class="mm-sheet distressed light mp">
+      <svg class="filters" aria-hidden="true" focusable="false"><filter id="mm-rough"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter></svg>
+      <p class="intro">${intro}</p>
+      <div class="fig"><img src="${HERE}mp-diagram-ink.png" width="1600" height="1099" alt="${alt}">${Object.entries(SPOTS).map(([n, [x, y]]) => `<button type="button" class="spot" data-n="${n}" style="left:${x}%;top:${y}%" aria-label="Name part ${n}"></button>`).join('')}<div class="entry" role="group" aria-label="Name this part"><span class="num"></span><input type="text" enterkeyhint="next" autocomplete="off" autocapitalize="words"><button type="button" class="prev" aria-label="Previous part">Prev</button><button type="button" class="next" aria-label="Next part">Next</button></div></div>
+      <form novalidate aria-label="Name the parts">
+        <div class="cols3">${col(1)}${col(9)}${col(17)}</div>
+        <div class="who"><label>Date: <input type="text" name="date" autocomplete="off"></label><label>Name: <input type="text" name="name" autocomplete="off"></label></div>
+        <div class="actions"><button type="submit" class="submit">Submit</button></div>
+      </form>
+      <h3 class="ans-h">How three builders named them in 2001</h3>
+      <div class="cols3 answers">${BUILDERS.map(card).join('')}</div>
+    </div>`;
+  for (const el of prose.querySelectorAll('*')) cid(prose, el);
+  const mp = prose.querySelector('.mp');
+
+  // Round 2: names are typed in a bubble at the callout on the drawing, so the drawing stays in
+  // view with the keyboard up. Tap a number on the drawing or a line in the list to open it;
+  // Next (or the keyboard's Next) moves on; each answer fills its line in the list.
+  const fig = mp.querySelector('.fig'), entry = mp.querySelector('.entry'), ein = entry.querySelector('input');
+  let cur = 0;
+  const lineIn = (n) => mp.querySelector(`.cols3 input[data-n="${n}"]`);
+  const openEntry = (n) => {
+    cur = +n;
+    mp.querySelectorAll('.spot.on, .line.on').forEach((e) => e.classList.remove('on'));
+    const sp = mp.querySelector(`.spot[data-n="${n}"]`); sp.classList.add('on'); lineIn(n).closest('.line').classList.add('on');
+    entry.querySelector('.num').textContent = n; entry.querySelector('.prev').style.visibility = +n > 1 ? '' : 'hidden'; ein.value = lineIn(n).value; ein.setAttribute('aria-label', `Name part ${n}`);
+    const [x, y] = SPOTS[n]; entry.classList.add('open');
+    const w = entry.offsetWidth / fig.offsetWidth * 100, h = entry.offsetHeight / fig.offsetHeight * 100;
+    entry.style.left = Math.min(Math.max(x - w / 2, 0), 100 - w) + '%';
+    entry.style.top = (y > 70 ? y - h - 4 : y + 4) + '%';
+    ein.focus({ preventScroll: true });
+    // Keep the whole drawing in view (it fits above the keyboard on iPad).
+    const r = fig.getBoundingClientRect(); if (r.top < 0 || r.top > win.innerHeight * .3) win.scrollBy({ top: r.top - 12, behavior: 'smooth' });
+  };
+  const closeEntry = () => { entry.classList.remove('open'); mp.querySelectorAll('.spot.on, .line.on').forEach((e) => e.classList.remove('on')); cur = 0; };
+  ein.addEventListener('input', () => { if (cur) lineIn(cur).value = ein.value; });
+  const next = () => (cur < 24 ? openEntry(cur + 1) : (closeEntry(), ein.blur()));
+  ein.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); next(); } if (e.key === 'Escape') { closeEntry(); ein.blur(); } });
+  entry.querySelector('.next').addEventListener('click', next);
+  entry.querySelector('.prev').addEventListener('click', () => openEntry(cur > 1 ? cur - 1 : 1));
+  fig.addEventListener('click', (e) => { const sp = e.target.closest('.spot'); if (sp) openEntry(sp.dataset.n); });
+  mp.querySelectorAll('.cols3 input[data-n]').forEach((i) => i.addEventListener('click', () => openEntry(i.dataset.n)));
+  doc.addEventListener('pointerdown', (e) => { if (cur && !e.target.closest('.entry, .spot, .cols3 .line')) closeEntry(); });
+  // Round 3: tapping Date fills in today's date.
+  const dateIn = mp.querySelector('input[name="date"]');
+  const today = () => { if (!dateIn.value) dateIn.value = new Date().toLocaleDateString('en-CA', { month: 'long', day: 'numeric', year: 'numeric' }); };
+  dateIn.addEventListener('focus', today); dateIn.addEventListener('click', today);
+  // Round 2: one "Show me" opens all three cards.
+  const open = (c) => { c.classList.add('open'); c.querySelector('.show').setAttribute('aria-expanded', 'true'); };
+  mp.querySelectorAll('.card .show').forEach((b) => b.addEventListener('click', () => mp.querySelectorAll('.card').forEach(open)));
+  // C3 + D: submit sends nothing; THANKS!, then the cards open with your matches ticked.
+  mp.querySelector('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    closeEntry(); doc.activeElement?.blur();
+    const t = doc.createElement('div'); t.className = 'mp-thanks'; t.setAttribute('role', 'status');
+    t.innerHTML = `<div class="burst">${burstSVG()}</div>`; t.setAttribute('aria-label', 'Boom! Thanks for playing.');
+    for (const el of [t, ...t.querySelectorAll('*')]) cid(prose, el);
+    setTimeout(() => { doc.documentElement.appendChild(t); setTimeout(() => t.remove(), 2100); }, 80);
+    const yours = [...Array(24)].map((_, i) => norm(mp.querySelector(`input[data-n="${i + 1}"]`).value));
+    mp.classList.add('sent');
+    mp.querySelectorAll('.card').forEach((c, i) => {
+      let same = 0;
+      c.querySelectorAll('li').forEach((li, k) => { const hit = yours[k] && yours[k] === norm(BUILDERS[i].a[k]); li.classList.toggle('same', hit); if (hit) same++; });
+      c.querySelector('.score').textContent = `You and ${BUILDERS[i].name.split(' ')[0]} agree on ${same} of 24.`;
+      setTimeout(() => open(c), 2150 + i * 120);
+    });
+    setTimeout(() => mp.querySelector('.ans-h').scrollIntoView({ behavior: 'smooth', block: 'start' }), 2250);
+  });
+}
+
+function place(f) {
+  const doc = f.contentDocument, w = f.contentWindow; if (!doc) return;
+  if (state.look === 'top') return w.scrollTo(0, 0);
+  const el = doc.querySelector(state.look === 'form' ? '.mp form' : '.mp .ans-h');
+  if (el) w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY - 30);
+}
+
+const qs = () => Object.entries(state).map(([k, v]) => `${k}=${v}`).join('&');
+
+if (params.get('full')) {
+  document.body.classList.add('full');
+  const f = document.createElement('iframe'); f.id = 'fullframe'; f.src = PAGE; f.title = 'Mockup';
+  f.addEventListener('load', () => { apply(f); if (state.look !== 'top') setTimeout(() => place(f), 600); });
+  document.body.appendChild(f);
+} else {
+  for (const nav of document.querySelectorAll('.tabs')) {
+    const k = nav.dataset.k;
+    for (const [v, [label]] of Object.entries(OPTS[k])) {
+      const b = document.createElement('button'); b.textContent = label; b.dataset.v = v;
+      b.addEventListener('click', () => { state[k] = v; scrollAll(); mark(); });
+      nav.appendChild(b);
+    }
+  }
+  const wrap = document.querySelector('.devices');
+  const frames = DEVICES.map((d) => {
+    const fig = document.createElement('figure'); const box = document.createElement('div'); box.className = 'frame';
+    const f = document.createElement('iframe'); f.title = d.name; f.width = d.w; f.height = d.h; box.appendChild(f);
+    const cap = document.createElement('figcaption'); cap.innerHTML = `<b>${d.name} · ${d.w}×${d.h}</b>`;
+    fig.append(box, cap); wrap.appendChild(fig);
+    f.addEventListener('load', () => { apply(f); if (state.look !== 'top') setTimeout(() => place(f), 600); });
+    return { d, f, box };
+  });
+  const layout = () => {
+    const avail = Math.min(window.innerWidth - 32, 1500); const scale = Math.min(1, Math.max(0.25, (avail - 60) / 2450));
+    for (const { d, f, box } of frames) { const s = d.w < 600 ? Math.max(scale * 1.5, 0.5) : scale; f.style.width = d.w + 'px'; f.style.height = d.h + 'px'; f.style.transform = `scale(${s})`; box.style.width = d.w * s + 12 + 'px'; box.style.height = d.h * s + 12 + 'px'; }
+  };
+  function mark() {
+    history.replaceState(null, '', '?' + qs());
+    document.querySelectorAll('.tabs').forEach((nav) => nav.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === state[nav.dataset.k]))));
+    document.querySelector('.openlink').href = '?' + qs() + '&full=1';
+  }
+  function scrollAll() { for (const { f } of frames) place(f); }
+  function show() { for (const { f } of frames) f.src = PAGE + '?r=' + Date.now(); }
+  window.addEventListener('resize', layout); layout(); mark(); show();
+}
+</script>
+</body>
+</html>

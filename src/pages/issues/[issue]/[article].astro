@@ -133,6 +133,114 @@ const showTodo = import.meta.env.DEV && d.todo.length > 0;
 </script>
 
 <script>
+  // Machine Parts form (styles: .mp in article-features.css). Readers name the parts in a
+  // bubble that opens at each callout on the drawing, so the drawing stays in view with the
+  // keyboard up; Prev/Next step through; each answer fills its line in the list. Submit sends
+  // nothing: a pop-art BOOM plays, then the three builders' answers open with matches ticked.
+  const norm = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '');
+  function boomSVG() {
+    // Round 4: an original pop-art "BOOM" (after Mike's reference, no background): a yellow
+    // halftone burst with an orange inner edge, a red spark, a cartoon bomb with a lit fuse,
+    // and red halftone BOOM letters with a black 3D shadow. All SVG, so it stays crisp.
+    const burst = 'M18,92 L58,84 L44,22 L86,62 L104,30 L112,66 L176,18 L132,86 L196,102 L132,116 L156,164 L108,128 L96,186 L82,132 L28,150 L64,110 Z';
+    const spark = 'M138,30 L150,48 L170,40 L162,58 L182,66 L162,74 L170,94 L150,84 L140,102 L134,82 L114,86 L126,70 L110,58 L130,56 Z';
+    return `<svg viewBox="0 0 210 210" aria-hidden="true">
+      <defs>
+        <pattern id="mp-dots-w" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.05" fill="#fff" opacity=".85"/></pattern>
+        <pattern id="mp-dots-r" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#e3261f"/><circle cx="2" cy="2" r=".9" fill="#ffd2c8"/></pattern>
+        <pattern id="mp-dots-b" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#3b4656"/><circle cx="2" cy="2" r="1" fill="#c9d3df"/></pattern>
+      </defs>
+      <g class="rays">
+        <path d="${burst}" fill="#f39a1c" stroke="#141414" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="${burst}" fill="#f7c325" transform="translate(104 102) scale(.9) translate(-104 -102)"/>
+        <path d="${burst}" fill="url(#mp-dots-w)" transform="translate(104 102) scale(.9) translate(-104 -102)"/>
+      </g>
+      <g class="spark"><path d="${spark}" fill="#e3261f" stroke="#141414" stroke-width="2" stroke-linejoin="round"/><circle cx="143" cy="66" r="2.2" fill="#ffd43b"/><circle cx="148" cy="62" r="1.4" fill="#ffd43b"/></g>
+      <g class="bomb">
+        <path d="M118,88 C124,78 132,72 140,66" fill="none" stroke="#141414" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M118,88 C124,78 132,72 140,66" fill="none" stroke="#8a6a4a" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 2"/>
+        <rect x="108" y="84" width="16" height="11" rx="2" transform="rotate(-28 116 90)" fill="#3b4656" stroke="#141414" stroke-width="2.2"/>
+        <circle cx="96" cy="118" r="34" fill="#2e3642" stroke="#141414" stroke-width="2.6"/>
+        <path d="M72,108 A26,26 0 0 1 98,86 A30,30 0 0 0 76,124 Z" fill="url(#mp-dots-b)"/>
+      </g>
+      <g class="word" transform="rotate(-7 105 160)">
+        <text x="106" y="186" text-anchor="middle" font-family="Bangers, Impact, sans-serif" font-size="74" letter-spacing="2" fill="#141414" transform="translate(5 5)">BOOM</text>
+        <text x="106" y="186" text-anchor="middle" font-family="Bangers, Impact, sans-serif" font-size="74" letter-spacing="2" fill="url(#mp-dots-r)" stroke="#141414" stroke-width="2.6" paint-order="stroke fill">BOOM</text>
+      </g>
+    </svg>`;
+  }
+
+  document.querySelectorAll<HTMLElement>('.prose [data-mp]').forEach((mp) => {
+    const fig = mp.querySelector<HTMLElement>('.fig')!, entry = mp.querySelector<HTMLElement>('.entry')!;
+    const ein = entry.querySelector<HTMLInputElement>('input')!, prev = entry.querySelector<HTMLButtonElement>('.prev')!;
+    const lineIn = (n: number) => mp.querySelector<HTMLInputElement>(`.cols3 input[data-n="${n}"]`)!;
+    let cur = 0;
+    const openEntry = (n: number) => {
+      cur = n;
+      mp.querySelectorAll('.spot.on, .line.on').forEach((e) => e.classList.remove('on'));
+      const sp = mp.querySelector<HTMLElement>(`.spot[data-n="${n}"]`)!;
+      sp.classList.add('on'); lineIn(n).closest('.line')!.classList.add('on');
+      entry.querySelector('.num')!.textContent = String(n);
+      prev.style.visibility = n > 1 ? '' : 'hidden';
+      ein.value = lineIn(n).value; ein.setAttribute('aria-label', `Name part ${n}`);
+      entry.classList.add('open');
+      const x = +sp.dataset.x!, y = +sp.dataset.y!;
+      const w = (entry.offsetWidth / fig.offsetWidth) * 100, h = (entry.offsetHeight / fig.offsetHeight) * 100;
+      entry.style.left = Math.min(Math.max(x - w / 2, 0), 100 - w) + '%';
+      entry.style.top = (y > 70 ? y - h - 4 : y + 4) + '%';
+      ein.focus({ preventScroll: true });
+      const r = fig.getBoundingClientRect();
+      if (r.top < 0 || r.top > innerHeight * 0.3) scrollBy({ top: r.top - 12, behavior: 'smooth' });
+    };
+    const closeEntry = () => { entry.classList.remove('open'); mp.querySelectorAll('.spot.on, .line.on').forEach((e) => e.classList.remove('on')); cur = 0; };
+    const next = () => (cur < 24 ? openEntry(cur + 1) : (closeEntry(), ein.blur()));
+    ein.addEventListener('input', () => { if (cur) lineIn(cur).value = ein.value; });
+    ein.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); next(); }
+      if (e.key === 'Escape') { closeEntry(); ein.blur(); }
+    });
+    entry.querySelector('.next')!.addEventListener('click', next);
+    prev.addEventListener('click', () => openEntry(Math.max(1, cur - 1)));
+    fig.addEventListener('click', (e) => { const sp = (e.target as HTMLElement).closest<HTMLElement>('.spot'); if (sp) openEntry(+sp.dataset.n!); });
+    mp.querySelectorAll<HTMLInputElement>('.cols3 input[data-n]').forEach((i) => i.addEventListener('click', () => openEntry(+i.dataset.n!)));
+    document.addEventListener('pointerdown', (e) => { if (cur && !(e.target as HTMLElement).closest('.entry, .spot, .cols3 .line')) closeEntry(); });
+
+    // Tapping Date fills in today's date.
+    const dateIn = mp.querySelector<HTMLInputElement>('input[name="date"]')!;
+    const today = () => { if (!dateIn.value) dateIn.value = new Date().toLocaleDateString('en-CA', { month: 'long', day: 'numeric', year: 'numeric' }); };
+    dateIn.addEventListener('focus', today); dateIn.addEventListener('click', today);
+
+    // One "Show me" opens all three builders' cards.
+    const cards = [...mp.querySelectorAll<HTMLElement>('.card')];
+    const open = (c: HTMLElement) => { c.classList.add('open'); c.querySelector('.show')!.setAttribute('aria-expanded', 'true'); };
+    mp.querySelectorAll('.card .show').forEach((b) => b.addEventListener('click', () => cards.forEach(open)));
+
+    mp.querySelector('form')!.addEventListener('submit', (e) => {
+      e.preventDefault();
+      closeEntry(); (document.activeElement as HTMLElement | null)?.blur();
+      const t = document.createElement('div');
+      t.className = 'mp-thanks'; t.setAttribute('role', 'status'); t.setAttribute('aria-label', 'Boom! Thanks for playing.');
+      t.innerHTML = `<div class="burst">${boomSVG()}</div>`;
+      setTimeout(() => { document.documentElement.appendChild(t); setTimeout(() => t.remove(), 2100); }, 80);
+      const yours = Array.from({ length: 24 }, (_, i) => norm(lineIn(i + 1).value));
+      mp.classList.add('sent');
+      cards.forEach((c, i) => {
+        let same = 0;
+        c.querySelectorAll<HTMLElement>('li').forEach((li, k) => {
+          const word = li.textContent!.replace(/^\d+/, '');
+          const hit = !!yours[k] && yours[k] === norm(word);
+          li.classList.toggle('same', hit); if (hit) same++;
+        });
+        const who = c.querySelector('[id^="mp-b"]')!.textContent!.split(' ')[0];
+        c.querySelector('.score')!.textContent = `You and ${who} agree on ${same} of 24.`;
+        setTimeout(() => open(c), 2150 + i * 120);
+      });
+      setTimeout(() => mp.querySelector('.ans-h')!.scrollIntoView({ behavior: 'smooth', block: 'start' }), 2250);
+    });
+  });
+</script>
+
+<script>
   // Full-page ad overlay (styles in ads.css). An ad with data-overlay="5" opens full page
   // when the article opens, holds that many seconds, then shrinks into its place; its
   // expand button opens it again. Title: the slot's own title, else "Original Issue Ad <year>".

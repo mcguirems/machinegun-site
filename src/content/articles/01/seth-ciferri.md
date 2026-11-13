@@ -213,9 +213,9 @@ contentsRows:
 
 **SC:** There was a reason these guys weren't using hot pink pigment. It was because they didn't have it. So, what happened when I left the first shop... the guy took all my equipment that I had managed to get. I had bought a couple of machines and a bunch of tubes. He knew he was getting rid of me, but I didn't know he knew I had some money saved, and it was like, "hey, you need to get your own place, you need to get a new car, you need to buy this equipment"... so he completely made me exhaust all my savings... and then fired me, changed the locks on the shop, and kept all my stuff.
 
-<aside class="float-note quote" aria-label="Pull quote">A lot of the early inspiration for putting machines together came from Tom Beasley.</aside>
-
 **BB:** It's amazing how they do it. And it's so lame, it's just the same, all the time.
+
+<aside class="float-note quote" aria-label="Pull quote">A lot of the early inspiration for putting machines together came from Tom Beasley.</aside>
 
 **SC:** Yeah, some old school shit. I got lucky and my friend Pee Wee, who also apprenticed at the same place—he had left already—he went to go work at Dragon Moon, with my brother. He gave me a couple of Philadelphia Eddie's machines. Some of the early United stuff, the real shorty machines—he gave me a couple of those to use, and a power supply. Mick Beasley set me up with a job at Tattoos by Lou in Miami. I drove down to South Beach, and Lou took a look at the machines and was like, "what the?? What're you doin? Let me re-spring these." I was, what do you mean re-spring them?
 
