@@ -4,24 +4,19 @@ title: "Readers' Machines"
 section: "Readers' Machines"
 question: What are readers building, collecting and tattooing with?
 order: 5
-printPages: "19-21"
+printPages: "18-21"
 contentsLines:
   - { title: "Bill Baker’s Million Dollar Machine", anchor: bill-bakers-million-dollar-machine }
   - { title: "Craig Driscoll: Lookin’ good doin’ it the right way", anchor: craig-driscoll }
   - { title: "Keith Stewart: 25 years and a lot of machines later", anchor: keith-stewart }
 pdfPages: "16-18"
-pullquote: "Now a \"working\" machine is a lot different from a \"running\" machine. Without proper training and experience anyone will learn this the hard way, on former friends."
-todo:
-  - "Title, label and topic match the print contents page (26 Oct 2026); former title \"Readers' Machines\"."
-  - "Merged from 3 separate reader articles into one Readers' Machines page (Mike, 25 Oct 2026); originals in working/archive/readers-machines-split/01/."
-  - "Bill Baker's Million Dollar Machine: former title \"Bill Baker's Million Dollar Machine\"; question was \"How much tattooing can one liner do?\""
-  - "Craig Driscoll: former title \"Craig Driscoll: Lookin' good doin' it the right way\"; question was \"What's the difference between a working machine and a running one?\""
-  - "Keith Stewart: former title \"Keith Stewart: 25 years and a lot of machines later\"; question was \"Why would a tattooer never touch his own machines?\""
 ---
 
 <nav class="jump" aria-label="Readers on this page"><a href="#bill-bakers-million-dollar-machine">Bill Baker's Million Dollar Machine</a><a href="#craig-driscoll">Craig Driscoll</a><a href="#keith-stewart">Keith Stewart</a></nav>
 
 ## Bill Baker's Million Dollar Machine
+
+<figure class="float-photo"><img src="/issues/01/img/bill-baker-machine-page18.webp" width="1000" height="1605" alt="Print page 18: Bill Baker’s liner, a dechromed Spaulding frame, lying on a spread of twenty-dollar bills, with the quote “In 1997, when we first developed the meter at Eikon, I completely rebuilt this machine…” in white script across the top"></figure>
 
 **It's a Spaulding Supreme that I bought new in 1982.** I've always used it as a liner. In 1988 I replaced the frame with the frame from another Supreme that I had, but wasn't using. The newer frame has a swing-gate tube vise. The tube vise of the original frame had finally become unfixable. I didn't really change much on the machine after that for a long time. Occasionally I'd monkey around with the springs—and I worked on the tube vise, re-drilled and tapped it in the early 90's. Mostly the machine doesn't give me any trouble and I use it every day.
 
@@ -38,6 +33,8 @@ I've been using this machine for almost 20 years and during that time I know I'v
 <figure class="left"><img src="/issues/01/img/craig-driscoll-line-o-graph.jpg" alt="A dechromed Sharpz liner with dark heat-shrunk coils and a rubber band, photographed close up on a steel tabletop" loading="lazy"><figcaption>'95 Sharpz Line-o-graph</figcaption></figure>
 
 **When we asked Craig Driscoll a.k.a. 5/2 Tat2 to send us some photos and support text of the machines he's currently running, we weren't really ready for what's visible past the A to Z of 5/2 Tattooing.** Craig has always been a careful machine builder with a neat and tidy color coordinated style. Still obviously meticulous, he's left the painted frames and matching wires back in the 90's. His machines have always run in a no-nonsense way. Now they've got that no-nonsense look.
+
+<aside class="float-note quote" aria-label="Pull quote">Now a "working" machine is a lot different from a "running" machine. Without proper training and experience anyone will learn this the hard way, on former friends.</aside>
 
 "The first machines I had were Supremes ordered from Spaulding and Rogers as a kit, unassembled. How hard could they be to put together? Once I got down to it I thought it was easy, once done, they worked. Now a 'working' machine is a lot different from a 'running' machine. Without proper training and experience anyone will learn this the hard way, on former friends."
 
