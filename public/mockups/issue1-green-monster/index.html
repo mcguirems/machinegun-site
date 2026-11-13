@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Green Monster Layout</title>
+<meta name="robots" content="noindex">
+<style>
+  /* Mockup only (Issue 1, Project Machine, print pp5–6). Loads the real article and layers on
+     Mike's picks 1C, 2A, 3A, 4A, 5A, 6A. Nothing here changes the site. Keep out of the live build. */
+  :root { --ink: #141414; --red: #d3302a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f2ec; color: var(--ink); font: 16px/1.5 -apple-system, "Helvetica Neue", sans-serif; }
+  header, .tabs, .about, .devices { max-width: 1500px; margin: 0 auto; padding-inline: 16px; }
+  header { padding-top: 20px; }
+  h1 { margin: 0 0 4px; font: 400 34px/1 Impact, "Anton", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  header p { margin: 0 0 12px; max-width: 100ch; color: #3d3b37; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+  .tabs .lbl { font-weight: 700; margin-right: 4px; min-width: 150px; }
+  .tabs button { font: inherit; font-weight: 600; padding: 7px 12px; border: 2px solid var(--ink); background: #fff; cursor: pointer; border-radius: 0; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .about { padding-top: 12px; }
+  .about p { margin: 0 0 4px; max-width: 100ch; }
+  .about a { color: var(--red); font-weight: 600; }
+  .devices { display: flex; flex-wrap: wrap; gap: 24px 20px; align-items: flex-start; padding-top: 16px; padding-bottom: 60px; }
+  figure { margin: 0; }
+  .frame { position: relative; overflow: hidden; border: 6px solid var(--ink); border-radius: 18px; background: #fff; }
+  .frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+  figcaption { margin-top: 6px; font-size: 13px; }
+  figcaption b { display: block; font-size: 14px; }
+  body.full { overflow: hidden; }
+  body.full > *:not(#fullframe) { display: none; }
+  #fullframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Issue 1: The Green Monster</h1>
+  <p><b>Round 4:</b> the quote block keeps its width but sits on the centre line of the column; the text stays left-aligned.</p>
+  <p><b>Round 3:</b> the quote is left-aligned in a narrower column (3/4 of the text width) on every screen. Mike: banner and FYI approved.</p>
+  <p><b>Round 2:</b> the R and O centres are cut out of the banner. It shudders again 7 seconds after load, once the ad has timed out. The FYI floats right inside the column, level with the top of the body, on every screen; on phones it is 3/4 of the body size. On phones the quote takes 3/4 of the column width, centred. The "Preview only" box is gone.</p>
+  <p><b>Round 1</b> (Mike picked 1C, 2A, 3A, 4A, 5A and 6A; ads stay where they are). These are the real article pages with the changes layered on. Pick a view and where to scroll; the frames reload.</p>
+</header>
+<nav class="tabs" data-k="view" aria-label="View"><span class="lbl">View:</span></nav>
+<nav class="tabs" data-k="look" aria-label="Scroll frames to"><span class="lbl">Scroll frames to:</span></nav>
+<section class="about" aria-live="polite">
+  <p><b>1C Banner:</b> the hand-lettered "The Green Monster" from print, cut out and cleaned, with the letters filled green (#38B766), at the top of the column under the yellow header. It gives one small engine shudder when it comes into view. Readers with reduced motion turned on see no movement.</p>
+  <p><b>2A + 3A FYI:</b> bold dark grey with no box. It floats right inside the column at the top of the body, and the text wraps around it (round 2: all screens).</p>
+  <p><b>4A Quote:</b> "Consider this…" breaks paragraph 3 after "…slow the machine", like print. It keeps the red bold style, now sized between the body and the heading, with no quote marks, rule or box. The paragraph picks up again with "down."</p>
+  <p><b>5A + 6A Diagram:</b> moved after "In the next issue". The print line "As distances increase…" is the heading, with the numbered list on the left and the diagram on the right. On phones the list sits above the diagram. The diagram is cropped to its rounded outline, the scan's grey is cleaned to white, and the four number markers are redrawn crisp.</p>
+  <p><a class="openlink" href="#">Open this full-screen on this device →</a></p>
+</section>
+<section class="devices"></section>
+
+<script>
+const OPTS = {
+  view: { new: ['Round 1'], now: ['Now (site today)'] },
+  look: { top: ['Top'], fyi: ['FYI'], quote: ['Quote'], diagram: ['Diagram'] },
+};
+const DEVICES = [
+  { name: 'iPhone portrait', w: 390, h: 760 },
+  { name: 'iPad portrait', w: 820, h: 1180 },
+  { name: 'iPad landscape', w: 1180, h: 820 },
+  { name: 'Desktop', w: 1440, h: 900 },
+];
+const HERE = '/mockups/issue1-green-monster/';
+const PAGE = '/issues/01/green-monster/';
+
+const CSS = `
+  /* ---------- 1C: banner ---------- */
+  .gm-banner { display: block; width: 100%; height: auto; margin: 0 0 22px; }
+  .prose .gm-banner + h2 { margin-top: 0; }
+  .gm-banner.go { animation: gm-shudder .7s ease-in-out 1; transform-origin: 50% 80%; }
+  @keyframes gm-shudder {
+    0%, 100% { transform: none; }
+    10% { transform: translate(-2px, 1px) rotate(-.6deg); }
+    22% { transform: translate(3px, -1px) rotate(.5deg); }
+    34% { transform: translate(-3px, 0) rotate(-.4deg); }
+    46% { transform: translate(2px, 1px) rotate(.3deg); }
+    60% { transform: translate(-1px, 0) rotate(-.15deg); }
+    75% { transform: translate(1px, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) { .gm-banner.go { animation: none; } }
+
+  /* ---------- 2A + 3A: FYI ---------- */
+  .fyi { margin: 0; font-family: var(--body); font-weight: 700; font-size: 19px; line-height: 1.4; color: #3b3935; }
+  .fyi .fh { display: block; font-family: var(--body); font-weight: 800; font-size: 26px; line-height: 1; color: var(--ink); margin-bottom: 6px; }
+  /* Round 2: every screen floats it right inside the column, level with the top of the body,
+     and the text wraps around it. */
+  .fyi { float: right; width: 44%; max-width: 300px; margin: 6px 0 12px 26px; font-size: 18px; }
+  /* Phones: the FYI at 3/4 of the body size. */
+  @media (max-width: 640px) {
+    .fyi { width: 50%; margin: 4px 0 8px 16px; font-size: 13.5px; }
+    .fyi .fh { font-size: 19.5px; margin-bottom: 4px; }
+  }
+  /* Round 2: the Preview only box goes once a page has been reviewed. */
+  .todo { display: none; }
+
+  /* ---------- 4A: the quote breaks paragraph 3 ---------- */
+  .wrap.body > .pull { display: none; }
+  .prose blockquote.pq { margin: 1em 0 1.1em; padding: 0; background: none; border: 0; font-family: var(--slab); font-size: clamp(21px, 2.3vw, 25px); line-height: 1.2; color: var(--issue-pull, var(--issue-accent)); -webkit-text-stroke: .35px var(--issue-ink); }
+  .prose blockquote.pq p { margin: 0; }
+  .prose p.split-a { margin-bottom: 0; }
+  /* Round 3, all screens: the quote is a narrower column (3/4 width), left-aligned. */
+  .prose blockquote.pq { width: 75%; text-align: left; }
+  /* Round 4: the same narrow block, centred in the column (text still left-aligned). */
+  .prose blockquote.pq { margin-inline: auto; }
+
+  /* ---------- 5A + 6A: diagram after the text ---------- */
+  .gmd { margin: 2em 0 0; padding: 22px 22px 24px; background: color-mix(in srgb, var(--ink) 7%, var(--paper)); }
+  .gmd h3.gmd-h { margin: 0 0 18px; font-family: var(--slab); font-weight: 400; font-size: clamp(17px, 1.9vw, 20px); line-height: 1.3; text-transform: none; letter-spacing: 0; }
+  .gmd h3.gmd-h em { font-style: italic; }
+  .gmd .row { display: grid; grid-template-columns: minmax(0, 30%) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .gmd ol { margin: 0; padding-left: 1.4em; font-weight: 700; font-size: 15.5px; line-height: 1.25; }
+  .gmd ol li { margin: 0 0 10px; padding-left: 2px; }
+  .gmd img { display: block; width: 100%; height: auto; margin: 0; }
+  @media (max-width: 640px) {
+    .gmd { padding: 18px 16px 18px; margin-inline: -4px; }
+    .gmd .row { grid-template-columns: 1fr; }
+  }
+`;
+
+const params = new URLSearchParams(location.search);
+const state = {};
+for (const k of Object.keys(OPTS)) state[k] = OPTS[k][params.get(k)] ? params.get(k) : Object.keys(OPTS[k])[0];
+
+function cid(from, el) { for (const at of from.attributes) if (at.name.startsWith('data-astro-cid')) el.setAttribute(at.name, ''); return el; }
+
+function apply(f) {
+  const doc = f.contentDocument, win = f.contentWindow;
+  if (!doc || !win.location.pathname.startsWith(PAGE)) return;
+  if (state.view === 'now') return;
+  const s = doc.createElement('style'); s.textContent = CSS; doc.head.appendChild(s);
+  const body = doc.querySelector('.wrap.body'), prose = doc.querySelector('.prose');
+  const ps = [...prose.children].filter((e) => e.tagName === 'P');
+  const p1 = ps[0];
+
+  // Where the old sticky quote sat: the empty right-hand column on wide screens.
+  const pull = body.querySelector('.pull');
+
+  // 1C: the banner, at the top of the column.
+  const ban = cid(prose, doc.createElement('img'));
+  ban.className = 'gm-banner'; ban.src = HERE + 'green-monster-banner.png'; ban.width = 1400; ban.height = 328;
+  ban.alt = 'The Green Monster';
+  prose.prepend(ban);
+  const shudder = () => { ban.classList.remove('go'); void ban.offsetWidth; ban.classList.add('go'); };
+  new win.IntersectionObserver((es, o) => { if (es[0].isIntersecting) { setTimeout(shudder, 250); o.disconnect(); } }, { threshold: .6 }).observe(ban);
+  // Round 2: again after 7 seconds, once the ad that opens over it has timed out.
+  setTimeout(shudder, 7000);
+
+  // 2A + 3A: the FYI, out of its box.
+  const bq = prose.querySelector('blockquote');
+  const fyiHTML = '<span class="fh">FYI</span>In the late 1950’s, Walt Arfons came up with the idea of building a car powered by a military surplus jet engine. In 1960 his jet car, The Green Monster, ran 342 mph at Bonneville. The Green Monster also set records for 1/4 mile top speed from a standing start in 1961 and 1963.';
+  bq.remove();
+  const fyi = cid(prose, doc.createElement('aside')); fyi.className = 'fyi'; fyi.setAttribute('aria-label', 'FYI'); fyi.innerHTML = fyiHTML;
+  p1.before(fyi);
+
+  // 4A: the quote breaks paragraph 3 after "…slow the machine".
+  const p3 = ps.find((p) => p.textContent.startsWith('Consider this'));
+  if (p3) {
+    const html = p3.innerHTML, cut = html.indexOf('slow the machine') + 'slow the machine'.length;
+    const a = cid(p3, doc.createElement('p')); a.className = 'split-a'; a.innerHTML = html.slice(0, cut).trim();
+    const b = cid(p3, doc.createElement('p')); b.innerHTML = html.slice(cut).trim();
+    const q = cid(prose, doc.createElement('blockquote')); q.className = 'pq';
+    q.innerHTML = '<p>' + (pull ? pull.textContent.trim() : '') + '</p>';
+    p3.replaceWith(a, q, b);
+  }
+
+  // 5A + 6A: the diagram block moves after all the text.
+  prose.querySelector('h3#diagram')?.remove();
+  prose.querySelector('figure')?.remove();
+  const ol = prose.querySelector('ol');
+  const sec = cid(prose, doc.createElement('section')); sec.className = 'gmd'; sec.setAttribute('aria-label', 'Diagram');
+  sec.innerHTML = '<h3 class="gmd-h">As distances <em>increase</em> from the fulcrum point, <em>length of working stroke increases while size of air gap remains the same.</em></h3><div class="row"></div>';
+  const img = doc.createElement('img'); img.src = HERE + 'green-monster-stroke-diagram.png'; img.width = 1400; img.height = 1172;
+  img.alt = 'Side-view line drawing of a tattoo machine frame with the armature bar resting over two coils; numbered lines mark 1 the fulcrum at the back spring, 2 the air gap over the front coil, and 3 and 4 the working stroke at the conventional and the moved-forward tube vise positions, with the extended frame base drawn in grey';
+  sec.querySelector('.row').append(ol, img);
+  for (const el of sec.querySelectorAll('*')) cid(prose, el);
+  prose.append(sec);
+
+}
+
+function place(f) {
+  const doc = f.contentDocument, w = f.contentWindow; if (!doc) return;
+  const pick = { top: null, fyi: '.fyi, .prose blockquote', quote: '.pq, .prose p:nth-of-type(3)', diagram: '.gmd, .prose figure' }[state.look];
+  if (!pick) return w.scrollTo(0, 0);
+  const el = [...doc.querySelectorAll(pick)].find((e) => e.getClientRects().length);
+  if (el) w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY - 120);
+}
+
+const qs = () => Object.entries(state).map(([k, v]) => `${k}=${v}`).join('&');
+
+if (params.get('full')) {
+  document.body.classList.add('full');
+  const f = document.createElement('iframe'); f.id = 'fullframe'; f.src = PAGE; f.title = 'Mockup';
+  f.addEventListener('load', () => { apply(f); /* Pages load at the top (Mike, 11 Nov 2026); the scroll buttons still work. */ });
+  document.body.appendChild(f);
+} else {
+  for (const nav of document.querySelectorAll('.tabs')) {
+    const k = nav.dataset.k;
+    for (const [v, [label]] of Object.entries(OPTS[k])) {
+      const b = document.createElement('button'); b.textContent = label; b.dataset.v = v;
+      b.addEventListener('click', () => { state[k] = v; k === 'look' ? scrollAll() : show(); mark(); });
+      nav.appendChild(b);
+    }
+  }
+  const wrap = document.querySelector('.devices');
+  const frames = DEVICES.map((d) => {
+    const fig = document.createElement('figure'); const box = document.createElement('div'); box.className = 'frame';
+    const f = document.createElement('iframe'); f.title = d.name; f.width = d.w; f.height = d.h; box.appendChild(f);
+    const cap = document.createElement('figcaption'); cap.innerHTML = `<b>${d.name} · ${d.w}×${d.h}</b>`;
+    fig.append(box, cap); wrap.appendChild(fig);
+    f.addEventListener('load', () => { apply(f); /* Pages load at the top (Mike, 11 Nov 2026); the scroll buttons still work. */ });
+    return { d, f, box };
+  });
+  const layout = () => {
+    const avail = Math.min(window.innerWidth - 32, 1500); const scale = Math.min(1, Math.max(0.25, (avail - 60) / 2450));
+    for (const { d, f, box } of frames) { const s = d.w < 600 ? Math.max(scale * 1.5, 0.5) : scale; f.style.width = d.w + 'px'; f.style.height = d.h + 'px'; f.style.transform = `scale(${s})`; box.style.width = d.w * s + 12 + 'px'; box.style.height = d.h * s + 12 + 'px'; }
+  };
+  function mark() {
+    history.replaceState(null, '', '?' + qs());
+    document.querySelectorAll('.tabs').forEach((nav) => nav.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === state[nav.dataset.k]))));
+    document.querySelector('.openlink').href = '?' + qs() + '&full=1';
+  }
+  function scrollAll() { for (const { f } of frames) place(f); }
+  function show() { for (const { f } of frames) f.src = PAGE + '?r=' + Date.now(); }
+  window.addEventListener('resize', layout); layout(); mark(); show();
+}
+</script>
+</body>
+</html>

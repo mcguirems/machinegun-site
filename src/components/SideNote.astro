@@ -1,0 +1,109 @@
+---
+// The small print sidebar beside an editorial (Issue 1, p2: the letters policy and the
+// "Tattooing is done with a…" tick-box quiz). The issue page places it twice:
+//   place="margin"   iPad landscape and desktop: quiz then text, small and right-aligned,
+//                    in the left margin beside the Editorial, like print.
+//   place="portrait" iPad portrait: text on the left, quiz on the right (full size), above
+//                    the contents; the text size is fitted to the quiz box's height.
+// Phones show neither.
+interface Props {
+  place: 'margin' | 'portrait';
+  text: string;
+  quiz?: { question: string; options: { label: string; reply: string }[]; hand?: string };
+}
+const { place, text, quiz } = Astro.props;
+---
+<aside class:list={['snote', place]} aria-label="About this magazine" data-snote={place}>
+  {quiz && (
+    <div class="quiz" role="group" aria-label={quiz.question} data-quiz>
+      <p class="qh">{quiz.question}</p>
+      {quiz.options.map((o) => (
+        <button type="button" class="qo" aria-pressed="false" data-reply={o.reply}>
+          <span class="bx"><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l6 7L22 1" /></svg></span>{o.label}
+        </button>
+      ))}
+      {quiz.hand && <img class="qhand" src={quiz.hand} alt="" width="140" height="180" />}
+      <p class="qr" aria-live="polite"></p>
+    </div>
+  )}
+  <p class="txt">{text}</p>
+</aside>
+
+<script>
+  // Tap an answer: a red tick draws in, the hand wags, and a reply appears.
+  document.querySelectorAll<HTMLElement>('[data-quiz]').forEach((q) => {
+    q.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('.qo');
+      if (!b) return;
+      q.querySelectorAll('.qo').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      q.querySelector('.qr')!.textContent = b.dataset.reply ?? '';
+      q.classList.remove('wag');
+      void q.offsetWidth;
+      q.classList.add('wag');
+    });
+  });
+  // iPad portrait: the largest text size whose block is no taller than the quiz box.
+  document.querySelectorAll<HTMLElement>('[data-snote="portrait"]').forEach((n) => {
+    const t = n.querySelector<HTMLElement>('.txt')!;
+    const q = n.querySelector<HTMLElement>('.quiz');
+    if (!q) return;
+    const fit = () => {
+      if (getComputedStyle(n).display === 'none') return;
+      const h = q.getBoundingClientRect().height;
+      let lo = 5, hi = 24;
+      for (let i = 0; i < 18; i++) {
+        const m = (lo + hi) / 2;
+        t.style.fontSize = m + 'px';
+        if (t.getBoundingClientRect().height <= h) lo = m; else hi = m;
+      }
+      t.style.fontSize = lo + 'px';
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+    n.querySelector('img')?.addEventListener('load', fit);
+    addEventListener('resize', fit);
+  });
+</script>
+
+<style>
+  .snote { display: none; font-family: var(--body); color: color-mix(in srgb, var(--ink) 82%, transparent); }
+  .txt { margin: 0; hyphens: auto; -webkit-hyphens: auto; }
+
+  /* Beside the Editorial (the .letter-wrap is the positioning box), like print p2. */
+  @media (min-width: 1100px) {
+    .margin { display: block; position: absolute; top: 76px; right: calc(50% + 360px + 26px); width: min(210px, calc(50% - 360px - 44px)); font-size: 12.5px; line-height: 1.45; text-align: right; }
+    .margin .quiz { margin: 0 0 18px auto; }
+  }
+  /* Above the contents, filling its column. */
+  @media (min-width: 641px) and (max-width: 1099px) {
+    .portrait { display: flex; flex-direction: row-reverse; gap: 14px; align-items: flex-start; max-width: calc(680px + 2 * clamp(16px, 5vw, 56px)); margin: 48px auto -16px; padding: 0 clamp(16px, 5vw, 56px); font-size: 7px; line-height: 1.4; }
+    .portrait .txt { flex: 1; text-align: justify; }
+    /* 75% of the margin quiz on iPad landscape and desktop, same proportions (Mike, 11 Nov 2026).
+       Every size is scaled by hand: CSS zoom reflows the type in iPad Safari. */
+    .portrait .quiz { flex: none; width: 126px; padding: 9px 9px 7.5px; border-width: 1.2px; }
+    .portrait .qh { margin-bottom: 4.5px; font-size: 9.75px; }
+    .portrait .qo { gap: 5px; padding: 2.25px 0; font-size: 11.25px; }
+    .portrait .bx { width: 9.75px; height: 9.75px; border-width: 1.2px; }
+    .portrait .ck { left: -1.5px; top: -8.25px; width: 18px; height: 18px; }
+    .portrait .qhand { width: 49.5px; margin-top: 6px; }
+    .portrait .qr { margin-top: 4.5px; font-size: 9.75px; }
+  }
+
+  /* The quiz box, rebuilt from print. */
+  .quiz { width: 168px; padding: 12px 12px 10px; background: #d9d6ce; border: 1.5px solid var(--ink); text-align: left; position: relative; }
+  .qh { margin: 0 0 6px; font: 700 13px/1.15 var(--type); text-transform: uppercase; letter-spacing: .02em; color: var(--ink); max-width: 9em; }
+  .qo { display: flex; align-items: center; gap: 7px; width: 100%; padding: 3px 0; background: none; border: 0; cursor: pointer; color: var(--ink); font: 15px/1.2 Georgia, var(--slab), serif; text-align: left; }
+  .bx { position: relative; flex: none; width: 13px; height: 13px; border: 1.5px solid var(--ink); background: #f3f0e8; }
+  .ck { position: absolute; left: -2px; top: -11px; width: 24px; height: 24px; overflow: visible; fill: none; stroke: #c8201b; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40; stroke-dashoffset: 40; }
+  .qo[aria-pressed="true"] .ck { animation: draw .35s ease-out forwards; }
+  .qo:focus-visible { outline: 2px solid var(--issue-accent); outline-offset: 2px; }
+  .qhand { display: block; width: 66px; height: auto; margin: 8px auto 0; transform-origin: 50% 95%; }
+  .wag .qhand { animation: wag .6s ease-in-out 2; }
+  .qr { min-height: 2.6em; margin: 6px 0 0; font: 13px/1.25 var(--type); text-transform: uppercase; color: #c8201b; text-align: center; transform: rotate(-3deg); }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes wag { 0%, 100% { rotate: 0deg; } 25% { rotate: -14deg; } 75% { rotate: 12deg; } }
+  @media (prefers-reduced-motion: reduce) {
+    .qo[aria-pressed="true"] .ck { animation: none; stroke-dashoffset: 0; }
+    .wag .qhand { animation: none; }
+  }
+</style>

@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
 import '../../../styles/ads.css';
+import '../../../styles/article-features.css';
 import { slugFor, isReleased, articlesFor, articleSlug, roman, fullTitle } from '../../../lib/issues';
 
 export async function getStaticPaths() {
@@ -67,7 +68,8 @@ const showTodo = import.meta.env.DEV && d.todo.length > 0;
           </div>
         )}
 
-        <div class="prose" data-section={d.section} data-lead={d.lead ? "1" : undefined}><Content /></div>
+        <!-- End mark as printed: "MM" in No. 1, "MGM" from No. 2 on (styles: article-features.css). -->
+        <div class="prose" data-section={d.section} data-lead={d.lead ? "1" : undefined} style={`--end-mark: "${n === 1 ? 'MM' : 'MGM'}"`}><Content /></div>
 
         {d.pullquote && <p class="pull" aria-hidden="true">{d.pullquote}</p>}
       </div>
@@ -88,6 +90,46 @@ const showTodo = import.meta.env.DEV && d.todo.length > 0;
     }, { threshold: 0.35 });
     document.querySelectorAll('.ad-reveal').forEach((el) => io.observe(el));
   }
+</script>
+
+<script>
+  // Article features (styles in article-features.css).
+  // Banner art with .shudder: one shudder when it comes into view, and another 7 s after
+  // the page opens, once the full-page ad has closed.
+  document.querySelectorAll<HTMLElement>('.prose .art-banner.shudder').forEach((b) => {
+    const go = () => { b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); };
+    const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { setTimeout(go, 250); io.disconnect(); } }, { threshold: 0.6 });
+    io.observe(b);
+    setTimeout(go, 7000);
+  });
+
+  // Machine Measurements sheet: tap a list number or a numbered callout and the pair
+  // flash red; number 8 also flashes the "Back Spring Angle of Deflection" panel.
+  document.querySelectorAll<HTMLElement>('.prose .mm-sheet').forEach((mm) => {
+    let t = 0;
+    const flash = (n: string) => {
+      mm.querySelectorAll('.hit').forEach((e) => e.classList.remove('hit'));
+      void mm.offsetWidth;
+      mm.querySelector(`.spot[data-n="${n}"]`)?.classList.add('hit');
+      mm.querySelector(`li[data-n="${n}"]`)?.classList.add('hit');
+      if (n === '8') mm.querySelector('.panel')?.classList.add('hit');
+      clearTimeout(t);
+      t = window.setTimeout(() => mm.querySelectorAll('.hit').forEach((e) => e.classList.remove('hit')), 1600);
+    };
+    mm.addEventListener('click', (e) => {
+      const el = (e.target as HTMLElement).closest<HTMLElement>('.spot, li[data-n]');
+      if (!el?.dataset.n) return;
+      flash(el.dataset.n);
+      // From the list, bring the callout into view if it is off screen (phones).
+      if (el.matches('li')) {
+        const r = mm.querySelector(`.spot[data-n="${el.dataset.n}"]`)!.getBoundingClientRect();
+        if (r.top < 0 || r.bottom > innerHeight) mm.querySelector('.fig')!.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+    mm.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).matches('.tap')) { e.preventDefault(); (e.target as HTMLElement).click(); }
+    });
+  });
 </script>
 
 <script>

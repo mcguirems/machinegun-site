@@ -13,8 +13,12 @@ interface Props {
   stories: CollectionEntry<'articles'>[];
   // Coming-soon page: the date to stamp on stories that aren't readable yet.
   comingOut?: string;
+  // Art from the print contents page, above the list at a little under half its width,
+  // with "In this issue" at its bottom right and the tagline in a black bar under it.
+  art?: { src: string; alt: string; width: number; height: number };
+  tagline?: string;
 }
-const { issue, stories, comingOut } = Astro.props;
+const { issue, stories, comingOut, art, tagline } = Astro.props;
 const base = `/issues/${slugFor(issue)}`;
 
 const PHRASES = [
@@ -26,14 +30,24 @@ const PHRASES = [
 const fallback = (i: number) => PHRASES[(i * 7 + issue * 3) % PHRASES.length];
 ---
 <section class="iti" aria-labelledby={`iti-h-${issue}`} data-iti data-phrases={JSON.stringify(PHRASES)}>
-  <h2 id={`iti-h-${issue}`}>In this issue</h2>
+  {art
+    ? (
+      <figure class="cart">
+        <div class="pic">
+          <img src={art.src} alt={art.alt} width={art.width} height={art.height} loading="lazy" />
+          <h2 id={`iti-h-${issue}`}>In this issue</h2>
+        </div>
+        {tagline && <p class="bar">{tagline}</p>}
+      </figure>
+    )
+    : <h2 id={`iti-h-${issue}`}>In this issue</h2>}
   <ol>
     {stories.map((a, i) => {
       const open = !comingOut || a.data.teaser;
       const body = (
         <>
           <span class="n">{roman(i + 1)}</span>
-          <span class="tt"><span class="t">{a.data.title}</span>{a.data.subtitle && <span class="s">{a.data.subtitle}</span>}</span>
+          <span class="tt"><span class="t">{a.data.title}</span>{a.data.subtitle && <span class="s">{a.data.subtitle}</span>}{a.data.contentsLines && <span class="subs">{a.data.contentsLines.map((l) => <span class="sub" data-to={l.anchor}>{l.title}</span>)}</span>}</span>
         </>
       );
       return (
@@ -41,6 +55,9 @@ const fallback = (i: number) => PHRASES[(i * 7 + issue * 3) % PHRASES.length];
           {open
             ? <a href={`${base}/${articleSlug(a)}/`}>{body}{comingOut ? <span class="cta">Read now</span> : <span class="cta" data-cta>{fallback(i)}</span>}</a>
             : <span class="locked">{body}<span class="stamp">{comingOut}</span></span>}
+          {open && a.data.contentsRows?.map((r) => (
+            <a class="xrow" href={`${base}/${articleSlug(a)}/#${r.anchor}`}><span class="n" aria-hidden="true"></span><span class="tt"><span class="t">{r.title}</span></span><span class="cta">{r.cta ?? 'Show me'}</span></a>
+          ))}
         </li>
       );
     })}
@@ -64,6 +81,14 @@ const fallback = (i: number) => PHRASES[(i * 7 + issue * 3) % PHRASES.length];
       el.textContent = last = p;
     }
   });
+  // Print's extra contents lines (Readers' Machines): each jumps to its heading. They sit
+  // inside the row's link, so a click on one goes to the same page at that heading.
+  document.querySelectorAll<HTMLElement>('[data-iti] a .sub[data-to]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      location.href = `${el.closest('a')!.getAttribute('href')}#${el.dataset.to}`;
+    });
+  });
 </script>
 
 <style>
@@ -74,6 +99,27 @@ const fallback = (i: number) => PHRASES[(i * 7 + issue * 3) % PHRASES.length];
     font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(24px, 3vw, 32px); line-height: 1;
   }
   ol { list-style: none; margin: 0; padding: 0; }
+
+  /* Contents art (Issue 1: the boy from print p3). */
+  .cart { margin: 0 0 6px; container-type: inline-size; }
+  .pic { position: relative; }
+  .pic img { display: block; width: 46%; height: auto; }
+  .pic h2 { position: absolute; right: 0; bottom: 4px; margin: 0; font-size: clamp(26px, 4.4vw, 40px); line-height: .9; text-align: right; }
+  /* The tagline on one line, sized to the art's width (the line is about 58em long). */
+  .bar {
+    margin: 0; padding: 7px 10px; background: var(--ink); color: var(--paper); text-align: center;
+    font-family: var(--type); text-transform: uppercase; letter-spacing: .02em; line-height: 1.35;
+    white-space: nowrap; overflow: hidden; font-size: calc((100cqi - 20px) / 61);
+  }
+  /* Phones: one line would be too small to read, so two balanced lines. */
+  @media (max-width: 640px) { .bar { white-space: normal; text-wrap: balance; font-size: calc((100cqi - 20px) / 32); } }
+  .subs { display: block; margin-top: 4px; }
+  .sub { display: block; margin-top: 2px; font-family: var(--body); font-style: italic; font-size: clamp(15px, 1.7vw, 18px); line-height: 1.3; }
+  a .sub:hover { color: var(--issue-accent); text-decoration: underline; }
+  /* A secondary row under a story (frontmatter contentsRows), e.g. Issue 1's forum pages:
+     no numeral, bold dark grey, its own stamp. Not a main topic (Mike, 13 Nov 2026). */
+  a.xrow { padding-top: 0; }
+  a.xrow .t { font-family: var(--body); font-weight: 700; font-size: clamp(16px, 1.8vw, 19px); line-height: 1.25; color: #3b3935; }
   a, .locked {
     display: grid; grid-template-columns: 3.2em minmax(0, 1fr) auto; gap: 4px 18px; align-items: start;
     padding: 16px 2px; border-bottom: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); color: var(--ink); text-decoration: none;

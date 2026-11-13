@@ -33,7 +33,12 @@ const soonNo = activeNo ?? issues.find((i) => !i.data.released)?.data.number ?? 
         <p class="which">No. {currentNo} · {current?.data.season}</p>
         <ul>
           <li><a href={`${base}/`}>Home</a></li>
-          {stories.map((a) => <li><a href={`${base}/${articleSlug(a)}/`}>{fullTitle(a)}</a></li>)}
+          {stories.map((a) => (
+            <>
+              <li><a href={`${base}/${articleSlug(a)}/`}>{fullTitle(a)}</a></li>
+              {a.data.contentsRows?.map((r) => <li class="xrow"><a href={`${base}/${articleSlug(a)}/#${r.anchor}`}>{r.title}</a></li>)}
+            </>
+          ))}
         </ul>
       </div>
     </details>
@@ -121,6 +126,8 @@ const soonNo = activeNo ?? issues.find((i) => !i.data.released)?.data.number ?? 
   .group summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
   .caret { font-size: .45em; color: var(--ink); transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
   .reveal { overflow: hidden; }
+  /* A secondary line under a story (frontmatter contentsRows), e.g. Issue 1's forum. */
+  .reveal li.xrow a { padding-left: 1.2em; font-size: .86em; font-weight: 700; opacity: .85; }
   .group[open] .caret { transform: rotate(180deg); }
   .which { margin: 12px 0 0; font-family: var(--type); font-size: 15px; }
   /* Single column: long article titles each get their own line. */

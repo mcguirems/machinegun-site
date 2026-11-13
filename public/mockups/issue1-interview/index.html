@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview Layout</title>
+<meta name="robots" content="noindex">
+<style>
+  /* Mockup only (Issue 1, Interview, print pp8–13). Loads the real article and layers on the
+     print-style banner and the floating quote from print p9. Nothing here changes the site. */
+  :root { --ink: #141414; --red: #d3302a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f2ec; color: var(--ink); font: 16px/1.5 -apple-system, "Helvetica Neue", sans-serif; }
+  header, .tabs, .about, .devices { max-width: 1500px; margin: 0 auto; padding-inline: 16px; }
+  header { padding-top: 20px; }
+  h1 { margin: 0 0 4px; font: 400 34px/1 Impact, "Anton", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  header p { margin: 0 0 12px; max-width: 100ch; color: #3d3b37; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+  .tabs .lbl { font-weight: 700; margin-right: 4px; min-width: 150px; }
+  .tabs button { font: inherit; font-weight: 600; padding: 7px 12px; border: 2px solid var(--ink); background: #fff; cursor: pointer; border-radius: 0; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .about { padding-top: 12px; }
+  .about p { margin: 0 0 4px; max-width: 100ch; }
+  .about a { color: var(--red); font-weight: 600; }
+  .devices { display: flex; flex-wrap: wrap; gap: 24px 20px; align-items: flex-start; padding-top: 16px; padding-bottom: 60px; }
+  figure { margin: 0; }
+  .frame { position: relative; overflow: hidden; border: 6px solid var(--ink); border-radius: 18px; background: #fff; }
+  .frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+  figcaption { margin-top: 6px; font-size: 13px; }
+  figcaption b { display: block; font-size: 14px; }
+  body.full { overflow: hidden; }
+  body.full > *:not(#fullframe) { display: none; }
+  #fullframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Issue 1: Interview</h1>
+  <p><b>Round 3</b> (Mike picked A Issue colours and red quotes). Pages load at the top. Quote 1 now starts level with the top of the paragraph "So when he says this is…". Quote 2 from print page 11, "A lot of the early inspiration…Tom Beasley", replaces the old red quote in the right margin. It floats the same way, level with the top of "It's amazing how they…".</p>
+  <p><b>Round 2.</b> <b>Banner colour</b> options A–D. Every option is native: the triangle is a CSS shape and the words are live text in the site's Anton font, not a scan. A: cream panel, red triangle, ink type, the small words in red. B: Issue 1 header yellow, black triangle and type, subline in a black strip. C: dark green-black panel, red triangle, cream type, small words in yellow. D: the print greys with a red triangle. <b>Floating quote</b> now in the same style as the Green Monster FYI (bold body type, same float and sizes, smaller on phones), in red, with dark grey as a switch.</p>
+  <p><b>Round 1.</b> <b>Banner:</b> rebuilt from print page 8 in live type, so it stays crisp and fits every screen. It has the dark triangle on the left and the grey panel, with "SETH CIFERRI discusses MACHINES and BEING a TATTOOER" in big and small caps and the grey "In this March 2001 interview with Bill Baker" line under it. The padding above and below is tighter than print. <b>Floating quote:</b> quote 1 from print page 9, in big grey slab type like print. It floats right inside the column, starting on the line with "You wouldn't believe…", and the text wraps around it, the same way as the Green Monster FYI. It's a little smaller on phones. The "Preview only" box is gone.</p>
+</header>
+<nav class="tabs" data-k="colour" aria-label="Banner colour"><span class="lbl">Banner colour:</span></nav>
+<nav class="tabs" data-k="quote" aria-label="Quote colour"><span class="lbl">Quote colour:</span></nav>
+<nav class="tabs" data-k="look" aria-label="Scroll frames to"><span class="lbl">Scroll frames to:</span></nav>
+<nav class="tabs" data-k="view" aria-label="View"><span class="lbl">View:</span></nav>
+<section class="about"><p><a class="openlink" href="#">Open this full-screen on this device →</a></p></section>
+<section class="devices"></section>
+
+<script>
+const OPTS = {
+  colour: { a: ['A Issue colours'], b: ['B Bold block'], c: ['C Two-tone poster'], d: ['D Print + red'], print: ['Round 1 (print greys)'] },
+  quote: { red: ['Red'], grey: ['Dark grey (as FYI)'] },
+  look: { top: ['Top'], quote: ['Quote 1'], quote2: ['Quote 2'] },
+  view: { new: ['Round 3'], now: ['Now (site today)'] },
+};
+const DEVICES = [
+  { name: 'iPhone portrait', w: 390, h: 760 },
+  { name: 'iPad portrait', w: 820, h: 1180 },
+  { name: 'iPad landscape', w: 1180, h: 820 },
+  { name: 'Desktop', w: 1440, h: 900 },
+];
+const PAGE = '/issues/01/seth-ciferri/';
+const QUOTE = 'Right, all you have to do to register is click register or log in, you’ll pick a screen name and a password, then you hit enter.';
+
+const QUOTE2 = 'A lot of the early inspiration for putting machines together came from Tom Beasley.';
+const CSS = `
+  .todo { display: none; }
+  /* ---------- Banner, after print p8 ---------- */
+  /* Round 2: colour options, all native (CSS shapes + live type). */
+  .ivb { --bg: #e4e4e6; --tri: #2a312d; --big: #2a312d; --small: #2a312d; --sub: #9a9ca0; --subbg: transparent; }
+  .c-a .ivb { --bg: #f3ecdb; --tri: #d3302a; --big: #141414; --small: #d3302a; --sub: #6d665a; }
+  .c-b .ivb { --bg: #f2c230; --tri: #141414; --big: #141414; --small: #141414; --sub: #f2c230; --subbg: #141414; }
+  .c-c .ivb { --bg: #1f2a24; --tri: #d3302a; --big: #f3ecdb; --small: #f2c230; --sub: #a9b3ab; }
+  .c-d .ivb { --tri: #d3302a; }
+  .ivb { position: relative; display: block; margin: 0 0 26px; padding: clamp(18px, 3.4cqi, 30px) clamp(14px, 3cqi, 26px) clamp(16px, 3cqi, 26px) clamp(84px, 24cqi, 190px); background: var(--bg); color: var(--big); overflow: hidden; container-type: inline-size; }
+  .ivb .t .sm, .ivb .t .xs { color: var(--small); }
+  .ivb .sub { color: var(--sub) !important; background: var(--subbg); }
+  .c-b .ivb .sub { display: inline-block !important; padding: .2em .45em .15em; }
+  .ivb-wrap { container-type: inline-size; }
+  .ivb::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: clamp(64px, 19cqi, 150px); background: var(--tri); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  .ivb .t { display: block; margin: 0; font-family: var(--display); font-weight: 400; text-transform: uppercase; line-height: .98; letter-spacing: .005em; font-size: 8.8cqi; }
+  .ivb .t .sm { font-size: .56em; vertical-align: baseline; }
+  .ivb .t .xs { font-size: .42em; }
+  .ivb .t .ln { display: block; white-space: nowrap; }
+  .ivb .sub { display: block; white-space: nowrap; margin-top: .55em; font-family: var(--display); text-transform: uppercase; font-size: 5.2cqi; line-height: 1.1; color: #9a9ca0; letter-spacing: .01em; }
+  .prose > .ivb-wrap + p { margin-top: 0; }
+
+  /* ---------- Floating quote from print p9 ---------- */
+  /* Round 2: the same style as the Green Monster FYI (bold body type, same float and sizes), in red. */
+  .iq { display: block; float: right; width: 44%; max-width: 300px; margin: 3px 0 12px 26px; font-family: var(--body); font-style: normal; font-weight: 700; font-size: 18px; line-height: 1.4; color: var(--q, #d3302a); }
+  .q-grey .iq { --q: #3b3935; }
+  @media (max-width: 640px) { .iq { width: 50%; margin: 4px 0 8px 16px; font-size: 13.5px; } }
+`;
+
+const params = new URLSearchParams(location.search);
+const state = {};
+for (const k of Object.keys(OPTS)) state[k] = OPTS[k][params.get(k)] ? params.get(k) : Object.keys(OPTS[k])[0];
+
+function cid(from, el) { for (const at of from.attributes) if (at.name.startsWith('data-astro-cid')) el.setAttribute(at.name, ''); return el; }
+
+function apply(f) {
+  const doc = f.contentDocument, win = f.contentWindow;
+  if (!doc || !win.location.pathname.startsWith(PAGE) || state.view === 'now') return;
+  const s = doc.createElement('style'); s.textContent = CSS; doc.head.appendChild(s);
+  doc.documentElement.classList.add('c-' + state.colour, 'q-' + state.quote);
+  const prose = doc.querySelector('.prose');
+
+  // Banner (decorative for screen readers: the page title already says it).
+  const wrap = cid(prose, doc.createElement('div')); wrap.className = 'ivb-wrap';
+  wrap.innerHTML = `<div class="ivb" role="img" aria-label="Seth Ciferri discusses machines and being a tattooer, in this March 2001 interview with Bill Baker">
+      <p class="t" aria-hidden="true"><span class="ln">Seth Ciferri <span class="sm">discusses</span></span><span class="ln">Machines <span class="xs">and</span> Being <span class="xs">a</span> Tattooer</span></p>
+      <span class="sub" aria-hidden="true">In this March 2001 interview with Bill Baker</span>
+    </div>`;
+  for (const el of wrap.querySelectorAll('*')) cid(prose, el);
+  prose.prepend(wrap);
+
+  // Round 3: each floating quote starts level with the top of its paragraph.
+  //   Quote 1 (print p9): the paragraph "So when he says this is…".
+  //   Quote 2 (print p11): the paragraph "It's amazing how they…"; it replaces the old sticky margin quote.
+  const float = (starts, text) => {
+    const p = [...prose.querySelectorAll('p')].find((e) => e.textContent.replace(/^(SC|BB):\s*/, '').startsWith(starts));
+    if (!p) return;
+    const q = cid(prose, doc.createElement('span')); q.className = 'iq'; q.setAttribute('role', 'note'); q.textContent = text;
+    p.prepend(q);
+  };
+  float('So when he says this is', QUOTE);
+  float('It’s amazing how they', QUOTE2);
+  doc.querySelector('.wrap.body > .pull')?.remove();
+}
+
+function place(f) {
+  const doc = f.contentDocument, w = f.contentWindow; if (!doc) return;
+  if (state.look === 'top') return w.scrollTo(0, 0);
+  const el = doc.querySelectorAll('.iq')[state.look === 'quote2' ? 1 : 0];
+  if (el) w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY - 200);
+}
+
+const qs = () => Object.entries(state).map(([k, v]) => `${k}=${v}`).join('&');
+
+if (params.get('full')) {
+  document.body.classList.add('full');
+  const f = document.createElement('iframe'); f.id = 'fullframe'; f.src = PAGE; f.title = 'Mockup';
+  f.addEventListener('load', () => { apply(f); /* Pages load at the top (Mike, 11 Nov 2026); the scroll buttons still work. */ });
+  document.body.appendChild(f);
+} else {
+  for (const nav of document.querySelectorAll('.tabs')) {
+    const k = nav.dataset.k;
+    for (const [v, [label]] of Object.entries(OPTS[k])) {
+      const b = document.createElement('button'); b.textContent = label; b.dataset.v = v;
+      b.addEventListener('click', () => { state[k] = v; k === 'look' ? scrollAll() : show(); mark(); });
+      nav.appendChild(b);
+    }
+  }
+  const wrap = document.querySelector('.devices');
+  const frames = DEVICES.map((d) => {
+    const fig = document.createElement('figure'); const box = document.createElement('div'); box.className = 'frame';
+    const f = document.createElement('iframe'); f.title = d.name; f.width = d.w; f.height = d.h; box.appendChild(f);
+    const cap = document.createElement('figcaption'); cap.innerHTML = `<b>${d.name} · ${d.w}×${d.h}</b>`;
+    fig.append(box, cap); wrap.appendChild(fig);
+    f.addEventListener('load', () => { apply(f); /* Pages load at the top (Mike, 11 Nov 2026); the scroll buttons still work. */ });
+    return { d, f, box };
+  });
+  const layout = () => {
+    const avail = Math.min(window.innerWidth - 32, 1500); const scale = Math.min(1, Math.max(0.25, (avail - 60) / 2450));
+    for (const { d, f, box } of frames) { const s = d.w < 600 ? Math.max(scale * 1.5, 0.5) : scale; f.style.width = d.w + 'px'; f.style.height = d.h + 'px'; f.style.transform = `scale(${s})`; box.style.width = d.w * s + 12 + 'px'; box.style.height = d.h * s + 12 + 'px'; }
+  };
+  function mark() {
+    history.replaceState(null, '', '?' + qs());
+    document.querySelectorAll('.tabs').forEach((nav) => nav.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === state[nav.dataset.k]))));
+    document.querySelector('.openlink').href = '?' + qs() + '&full=1';
+  }
+  function scrollAll() { for (const { f } of frames) place(f); }
+  function show() { for (const { f } of frames) f.src = PAGE + '?r=' + Date.now(); }
+  window.addEventListener('resize', layout); layout(); mark(); show();
+}
+</script>
+</body>
+</html>

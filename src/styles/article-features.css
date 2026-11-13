@@ -1,0 +1,176 @@
+/* Article pieces rebuilt from print in the Nov 2026 article pass (Issue 1 onwards).
+   Written as raw HTML in an article's Markdown; behaviour lives in [article].astro.
+   Design history: working/design-history/2026-11-11-issue1-*.
+
+   .art-banner        hand-lettered title art cut from print (img); add .shudder for one
+                      engine shudder on view and again after 7 s (once the ad has closed).
+   .float-note        a note floated right inside the column, level with the top of the
+                      paragraph that follows it; text wraps around it. .fyi = dark grey
+                      with an "FYI" head (.fh); .quote = a red pull quote.
+   .pull-inline       a pull quote that breaks a paragraph: 3/4 of the column, centred.
+   .diagram-panel     a tinted panel: heading, then numbered list left and diagram right.
+   .iv-banner         an interview banner in live type: triangle, panel, big + small caps.
+   .mm-sheet          Machine Measurements as the print sheet; .distressed = aged paper.
+   .rs-forum          a web forum thread shown in a 2001 browser window (Issue 1, pp14–15).
+   End mark           "MM" after the last paragraph of every article, like print. */
+
+/* ---------- Banner art ---------- */
+.body .prose .art-banner { display: block; width: 100%; height: auto; margin: 0 0 22px; }
+.body .prose .art-banner + h2 { margin-top: 0; }
+.body .prose .art-banner.go { animation: art-shudder .7s ease-in-out 1; transform-origin: 50% 80%; }
+@keyframes art-shudder {
+  0%, 100% { transform: none; }
+  10% { transform: translate(-2px, 1px) rotate(-.6deg); }
+  22% { transform: translate(3px, -1px) rotate(.5deg); }
+  34% { transform: translate(-3px, 0) rotate(-.4deg); }
+  46% { transform: translate(2px, 1px) rotate(.3deg); }
+  60% { transform: translate(-1px, 0) rotate(-.15deg); }
+  75% { transform: translate(1px, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .body .prose .art-banner.go { animation: none; } }
+
+/* ---------- Floating notes and quotes ---------- */
+.body .prose .float-note { float: right; clear: right; width: 44%; max-width: 300px; margin: 3px 0 12px 26px; font-family: var(--body); font-weight: 700; font-size: 18px; line-height: 1.4; color: #3b3935; }
+.body .prose .float-note p { margin: 0; }
+.body .prose .float-note .fh { display: block; font-weight: 800; font-size: 26px; line-height: 1; color: var(--ink); margin-bottom: 6px; }
+.body .prose .float-note.quote { color: var(--issue-accent); }
+/* Phones: 3/4 of the body size. */
+@media (max-width: 640px) {
+  .body .prose .float-note { width: 50%; margin: 4px 0 8px 16px; font-size: 13.5px; }
+  .body .prose .float-note .fh { font-size: 19.5px; margin-bottom: 4px; }
+}
+
+/* ---------- Pull quote breaking a paragraph ---------- */
+.body .prose blockquote.pull-inline { width: 75%; margin: 1em auto 1.1em; padding: 0; background: none; border: 0; font-family: var(--slab); font-size: clamp(21px, 2.3vw, 25px); line-height: 1.2; text-align: left; color: var(--issue-pull, var(--issue-accent)); -webkit-text-stroke: .35px var(--issue-ink); }
+.body .prose blockquote.pull-inline p { margin: 0; }
+
+/* ---------- Diagram panel (heading, list left, diagram right) ---------- */
+.body .prose .diagram-panel { clear: both; margin: 2em 0 0; padding: 22px 22px 24px; background: color-mix(in srgb, var(--ink) 7%, var(--paper)); }
+.body .prose .diagram-panel h3 { margin: 0 0 18px; font-family: var(--slab); font-weight: 400; font-size: clamp(17px, 1.9vw, 20px); line-height: 1.3; text-transform: none; letter-spacing: 0; }
+.body .prose .diagram-panel .row { display: grid; grid-template-columns: minmax(0, 30%) minmax(0, 1fr); gap: 18px; align-items: start; }
+.body .prose .diagram-panel ol { margin: 0; padding-left: 1.4em; font-weight: 700; font-size: 15.5px; line-height: 1.25; }
+.body .prose .diagram-panel ol li { margin: 0 0 10px; padding-left: 2px; }
+.body .prose .diagram-panel img { display: block; width: 100%; height: auto; }
+@media (max-width: 640px) {
+  .body .prose .diagram-panel { padding: 18px 16px; margin-inline: -4px; }
+  .body .prose .diagram-panel .row { grid-template-columns: 1fr; }
+}
+
+/* ---------- Interview banner (live type) ---------- */
+.body .prose .iv-banner-wrap { container-type: inline-size; margin: 0 0 26px; }
+/* Proportions from Mike's mockup (13 Nov 2026): every size is a share of the banner's width
+   (cqi of .iv-banner-wrap), so it scales as one piece. Small triangle, tight lines. */
+.body .prose .iv-banner { --bg: #f9f5ec; --tri: var(--issue-accent); --big: var(--ink); --small: var(--issue-accent); --sub: #77736b;
+  position: relative; overflow: hidden; background: var(--bg); color: var(--big);
+  padding: 3.4cqi 2cqi 3.6cqi 22.9cqi; }
+.body .prose .iv-banner::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 11.5cqi; background: var(--tri); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.body .prose .iv-banner .t { margin: 0 0 .32em; font-family: var(--display); font-weight: 400; text-transform: uppercase; line-height: .96; letter-spacing: .005em; font-size: 5.9cqi; }
+.body .prose .iv-banner .ln { display: block; white-space: nowrap; }
+.body .prose .iv-banner .sm { font-size: .62em; color: var(--small); }
+.body .prose .iv-banner .xs { font-size: .36em; color: var(--small); }
+.body .prose .iv-banner .sub { display: block; margin: 0; white-space: nowrap; font-family: var(--display); text-transform: uppercase; font-size: 3.45cqi; line-height: 1; letter-spacing: .01em; color: var(--sub); }
+
+/* ---------- Machine Measurements sheet ---------- */
+@media (min-width: 901px) { .wrap.body:has(.mm-sheet) > .prose { grid-column: 1 / -1; max-width: 900px; } }
+.body .prose .mm-sheet { position: relative; margin: 8px 0 0; padding: clamp(14px, 3.4vw, 36px); background: #fff; border: 1.5px solid var(--ink); box-shadow: 0 10px 28px rgba(40, 30, 10, .16); color: #1d1c1a; }
+.body .prose .mm-sheet .fig { position: relative; margin: 0 0 clamp(16px, 3vw, 30px); }
+.body .prose .mm-sheet .fig img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
+.body .prose .mm-sheet .spot { position: absolute; width: 5.2%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; border: 0; padding: 0; background: transparent; cursor: pointer; }
+.body .prose .mm-sheet .spot::after { content: ""; position: absolute; inset: -12%; border-radius: 50%; border: 3px solid #c8201b; opacity: 0; }
+.body .prose .mm-sheet .spot.hit::after, .body .prose .mm-sheet .spot:focus-visible::after { opacity: 1; animation: mm-ring 1.4s ease-out; }
+.body .prose .mm-sheet .spot:focus-visible { outline: none; }
+.body .prose .mm-sheet .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 34px); align-items: start; }
+.body .prose .mm-sheet h3.bar { margin: 0 0 12px; padding: 8px 14px; background: rgba(120, 120, 140, .16); font-family: var(--slab); font-weight: 400; font-size: clamp(15px, 1.7vw, 18px); letter-spacing: .03em; text-transform: uppercase; line-height: 1.2; }
+.body .prose .mm-sheet ol { margin: 0 0 22px; padding: 0 0 0 2.4em; font-size: 17px; line-height: 1.35; }
+.body .prose .mm-sheet ol li { margin: 0; padding: 2px 0; }
+.body .prose .mm-sheet ol li::marker { color: #555; }
+.body .prose .mm-sheet .tap { cursor: pointer; border-radius: 3px; padding: 0 3px; margin: 0 -3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.body .prose .mm-sheet .tap:hover { color: #c8201b; }
+.body .prose .mm-sheet .tap:focus-visible { outline: none; box-shadow: 0 0 0 2px #c8201b; }
+.body .prose .mm-sheet li.hit .tap { background: #c8201b; color: #fff; }
+.body .prose .mm-sheet .see { color: #666; }
+.body .prose .mm-sheet li.hit .see { color: inherit; }
+.body .prose .mm-sheet .sb { display: none; }
+.body .prose .mm-sheet ul.el { list-style: none; margin: 0; padding: 0 0 0 2.4em; font-size: 17px; line-height: 1.35; }
+.body .prose .mm-sheet ul.el li { margin: 0; }
+.body .prose .mm-sheet .panel { padding: 14px 16px 16px; border: 1.5px solid var(--ink); background: rgba(120, 120, 140, .12); }
+.body .prose .mm-sheet .panel.hit { animation: mm-panel 1.4s ease-out; }
+.body .prose .mm-sheet .panel h3 { margin: 0 0 10px; font-family: var(--body); font-weight: 800; font-size: clamp(17px, 1.9vw, 21px); line-height: 1.2; text-transform: none; letter-spacing: 0; }
+.body .prose .mm-sheet .panel img { display: block; width: 78%; height: auto; margin: 0 auto 12px; mix-blend-mode: multiply; }
+.body .prose .mm-sheet .panel p { margin: 0 0 10px; font-family: "Arial Narrow", "Roboto Condensed", var(--body); font-stretch: condensed; font-weight: 600; font-size: 15px; line-height: 1.3; }
+.body .prose .mm-sheet .panel p:last-child { margin: 18px 0 0; }
+.body .prose .mm-sheet .panel .ab { display: block; margin-top: 7px; padding-left: 1.4em; text-indent: -1.4em; }
+.body .prose .mm-sheet .panel .ab b { font-family: var(--body); font-weight: 800; font-size: 17px; }
+@keyframes mm-ring { 0% { transform: scale(.6); opacity: 1; } 70% { opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
+@keyframes mm-panel { 0%, 60% { box-shadow: 0 0 0 4px #c8201b; } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) {
+  .body .prose .mm-sheet .spot.hit::after { animation: none; }
+  .body .prose .mm-sheet .panel.hit { animation: none; outline: 4px solid #c8201b; }
+}
+/* iPad and desktop: the #8 panel runs down to line up with the bottom of the lists. */
+@media (min-width: 641px) { .body .prose .mm-sheet .cols { align-items: stretch; } }
+@media (max-width: 640px) {
+  .body .prose .mm-sheet .cols { grid-template-columns: 1fr; }
+  .body .prose .mm-sheet ol, .body .prose .mm-sheet ul.el { font-size: 16px; padding-left: 2.1em; }
+  .body .prose .mm-sheet .spot { width: 8%; }
+  .body .prose .mm-sheet .sr { display: none; }
+  .body .prose .mm-sheet .sb { display: inline; }
+}
+/* Distressed: aged paper with rough edges (SVG filter #mm-rough), a slight tilt and a coffee ring. */
+.body .prose .mm-sheet.distressed { background: none; border: 0; box-shadow: none; transform: rotate(-.8deg); isolation: isolate; }
+.body .prose .mm-sheet.distressed::before { content: ""; position: absolute; inset: 0; z-index: -1; background-color: #eddcb2;
+  background-image: radial-gradient(ellipse at 30% 20%, transparent 50%, rgba(140, 95, 30, .28) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .12 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  filter: url(#mm-rough) drop-shadow(0 8px 16px rgba(60, 40, 10, .25)); }
+.body .prose .mm-sheet.distressed::after { content: ""; position: absolute; right: 9%; bottom: 7%; width: 150px; height: 150px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, transparent 58%, rgba(120, 70, 20, .22) 61%, rgba(120, 70, 20, .08) 66%, transparent 70%); transform: rotate(20deg) scaleX(1.08); }
+.body .prose .mm-sheet.distressed .panel { background: rgba(110, 90, 50, .12); }
+.body .prose .mm-sheet .filters { position: absolute; width: 0; height: 0; }
+
+/* ---------- End mark after the last paragraph of every article, as printed: "MM" in No. 1, "MGM" after (set per issue as --end-mark in [article].astro) ---------- */
+.body .prose > p:last-of-type::after { content: var(--end-mark, "MM"); display: inline-block; margin-left: .45em; font-family: var(--display); font-size: .78em; line-height: 1; letter-spacing: .04em; color: color-mix(in srgb, var(--ink) 38%, transparent); vertical-align: baseline; }
+
+/* ---------- A web forum thread in a 2001 browser window (Issue 1, print pp14–15) ---------- */
+.body .prose .rs-forum { clear: both; margin: 3em 0 0; padding-top: 28px; border-top: 3px solid var(--ink); }
+@media (min-width: 1100px) { .body .prose .rs-forum .rs-window, .body .prose .rs-forum .rs-head { width: calc(100% + 280px); } }
+/* Banner: solid Bungee in Issue 1 yellow, a black outline and a stepped black 3D shadow. */
+.body .prose .rs-forum .rs-head { margin: 0 0 .5em; font-family: "Bungee", var(--display); font-weight: 400; font-size: clamp(19px, 3.2vw, 34px); line-height: 1.22; text-transform: uppercase; letter-spacing: .02em;
+  color: #f2c230; -webkit-text-stroke: .055em var(--ink); paint-order: stroke fill;
+  text-shadow: .03em .03em 0 var(--ink), .06em .06em 0 var(--ink), .09em .09em 0 var(--ink), .12em .12em 0 var(--ink); }
+.body .prose .rs-forum .rs-head .url { overflow-wrap: anywhere; }
+.body .prose .rs-forum .rs-intro { margin: 0 0 1.6em 1.6em; font-family: var(--display); font-size: clamp(17px, 2vw, 22px); line-height: 1.2; letter-spacing: .01em; }
+.body .prose .rs-window { background: #c3c3c3; border: 2px solid; border-color: #fff #404040 #404040 #fff; box-shadow: 1px 1px 0 #000, 8px 10px 0 rgba(20, 20, 20, .14); padding: 3px; font-family: Tahoma, Verdana, "Segoe UI", sans-serif; }
+.body .prose .rs-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 3px 4px 3px 8px; background: linear-gradient(90deg, #00007c, #1084d0); color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; }
+.body .prose .rs-title span { overflow: hidden; text-overflow: ellipsis; }
+.body .prose .rs-title i { display: flex; gap: 2px; font-style: normal; color: #000; }
+.body .prose .rs-title i b { width: 18px; height: 16px; background: #c3c3c3; border: 1px solid; border-color: #fff #404040 #404040 #fff; font: 700 11px/13px Tahoma, sans-serif; text-align: center; }
+.body .prose .rs-bar { display: flex; gap: 6px; padding: 5px 4px; font-size: 12px; color: #000; border-bottom: 1px solid #808080; }
+.body .prose .rs-bar span { padding: 2px 8px; border: 1px solid; border-color: #fff #808080 #808080 #fff; }
+.body .prose .rs-loc { display: flex; align-items: center; gap: 6px; padding: 5px 4px 6px; font-size: 12px; color: #000; }
+.body .prose .rs-loc code { flex: 1; padding: 2px 6px; background: #fff; border: 2px solid; border-color: #808080 #fff #fff #808080; font: 12px/1.3 Tahoma, Verdana, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.body .prose .rs-page { background: #fff; border: 2px solid; border-color: #808080 #fff #fff #808080; padding: clamp(12px, 2.4vw, 22px); }
+.body .prose .rs-page h3 { margin: 0 0 10px; font-family: var(--slab); font-weight: 400; text-transform: uppercase; letter-spacing: .01em; font-size: clamp(18px, 2.6vw, 28px); line-height: 1.1; color: var(--ink); }
+.body .prose .rs-th { display: grid; grid-template-columns: 170px 1fr; background: var(--ink); color: #fff; font-family: var(--slab); font-size: 15px; padding: 6px 14px; }
+.body .prose .rs-post { display: grid; grid-template-columns: 170px 1fr; gap: 0 14px; padding: 12px 14px 14px; background: #fff; }
+.body .prose .rs-post:nth-child(odd) { background: #cfd0d4; }
+.body .prose .rs-who { font-family: Georgia, "Times New Roman", serif; line-height: 1.2; color: #111; }
+.body .prose .rs-who b { display: block; font-size: 18px; }
+.body .prose .rs-who i, .body .prose .rs-who span { display: block; font-size: 13px; color: #111; }
+.body .prose .rs-who span { font-style: italic; }
+.body .prose .rs-post p { margin: 0; font-family: "Times New Roman", Times, Georgia, serif; font-size: 16px; line-height: 1.38; color: #111; font-weight: 400; }
+.body .prose .rs-post .ed { color: #444; }
+.body .prose .rs-post .sig { display: block; margin-top: 4px; text-align: center; }
+.body .prose .rs-note { margin: 26px 0 0; font-family: var(--type); font-size: 13px; color: #55534e; }
+@media (max-width: 640px) {
+  .body .prose .rs-bar { display: none; }
+  .body .prose .rs-title { font-size: 12px; }
+  .body .prose .rs-th { grid-template-columns: 1fr; }
+  .body .prose .rs-th span:last-child { display: none; }
+  .body .prose .rs-post { grid-template-columns: 1fr; padding: 10px 10px 12px; }
+  .body .prose .rs-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-bottom: 6px; }
+  .body .prose .rs-who b { font-size: 17px; }
+  .body .prose .rs-who i, .body .prose .rs-who span { display: inline; font-size: 12px; }
+  .body .prose .rs-post p { font-size: 15px; }
+  .body .prose .rs-forum .rs-intro { margin-left: 0; }
+  .body .prose .rs-page { padding: 10px; }
+}

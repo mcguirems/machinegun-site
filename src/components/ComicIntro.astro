@@ -15,7 +15,38 @@
 <div class="ci" data-comic-intro hidden>
   <div class="gate">
     <div class="gw"><div class="mark"><span class="word">Machinegun</span><span class="script">Magazine</span></div></div>
-    <button type="button" class="go" data-go>[ Show me ]</button>
+    <button type="button" class="go" data-go>[ <svg class="spk" viewBox="430 535 1190 965" aria-hidden="true"><use href="#spk-left" x="430" y="535" width="1190" height="965"/></svg> Show me <svg class="spk" viewBox="430 535 1190 965" aria-hidden="true"><use href="#spk-right" x="430" y="535" width="1190" height="965"/></svg> ]</button>
+    {/* Speakers with musical notes, facing outward: Mike's own drawings
+        (../speaker-left.svg, ../speaker-right.svg, 11 Nov 2026), in the button red.
+        Two symbols, not one mirrored, so the notes stay upright on both sides. */}
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <symbol id="spk-left" viewBox="430 535 1190 965">
+          <g transform="translate(2050 0) scale(-1 1)" fill="currentColor">
+            <path d="M574 791Q581 783 589 796C555 855 539 945 540 1041C541 1148 566 1238 612 1299Q619 1307 607 1315C541 1273 497 1170 494 1050C490 938 521 841 574 791Z"/>
+            <path d="M597 843L733 769C757 668 804 591 858 582C799 634 760 774 753 917C742 1124 775 1352 879 1447C829 1430 789 1376 762 1301L613 1253C574 1163 565 982 597 843Z"/>
+            <path fill-rule="evenodd" d="M956 564C1067 563 1159 768 1161 1021C1164 1265 1091 1469 986 1468C875 1467 784 1246 785 981C785 745 862 565 956 564Z M977 603C902 601 847 752 847 961C846 1204 908 1408 1000 1409C1075 1410 1133 1234 1131 1021C1129 795 1060 604 977 603Z"/>
+            <path d="M896 842C945 882 979 947 981 1026C984 1104 956 1169 913 1208C888 1117 883 944 896 842Z"/>
+          </g>
+          <g fill="currentColor">
+            <path transform="translate(738 1209) scale(3.0)" d="M-16 1C-19-5-12-12-4-15C0-17 5-18 9-17V-61Q9-64 12-64H16C16-53 36-46 36-28Q36-17 29-10C33-23 30-32 16-40V-10C16-2 7 6-3 8C-9 9-14 6-16 1Z"/>
+            <path transform="translate(525 943) scale(4.5)" d="M-16 1C-19-5-12-12-4-15C0-17 5-18 9-17V-61Q9-64 12-64H16C16-53 36-46 36-28Q36-17 29-10C33-23 30-32 16-40V-10C16-2 7 6-3 8C-9 9-14 6-16 1Z"/>
+          </g>
+        </symbol>
+        <symbol id="spk-right" viewBox="430 535 1190 965">
+          <g fill="currentColor">
+            <path d="M574 791Q581 783 589 796C555 855 539 945 540 1041C541 1148 566 1238 612 1299Q619 1307 607 1315C541 1273 497 1170 494 1050C490 938 521 841 574 791Z"/>
+            <path d="M597 843L733 769C757 668 804 591 858 582C799 634 760 774 753 917C742 1124 775 1352 879 1447C829 1430 789 1376 762 1301L613 1253C574 1163 565 982 597 843Z"/>
+            <path fill-rule="evenodd" d="M956 564C1067 563 1159 768 1161 1021C1164 1265 1091 1469 986 1468C875 1467 784 1246 785 981C785 745 862 565 956 564Z M977 603C902 601 847 752 847 961C846 1204 908 1408 1000 1409C1075 1410 1133 1234 1131 1021C1129 795 1060 604 977 603Z"/>
+            <path d="M896 842C945 882 979 947 981 1026C984 1104 956 1169 913 1208C888 1117 883 944 896 842Z"/>
+          </g>
+          <g fill="currentColor">
+            <path transform="translate(1255 1209) scale(3.0)" d="M-16 1C-19-5-12-12-4-15C0-17 5-18 9-17V-61Q9-64 12-64H16C16-53 36-46 36-28Q36-17 29-10C33-23 30-32 16-40V-10C16-2 7 6-3 8C-9 9-14 6-16 1Z"/>
+            <path transform="translate(1390 943) scale(4.5)" d="M-16 1C-19-5-12-12-4-15C0-17 5-18 9-17V-61Q9-64 12-64H16C16-53 36-46 36-28Q36-17 29-10C33-23 30-32 16-40V-10C16-2 7 6-3 8C-9 9-14 6-16 1Z"/>
+          </g>
+        </symbol>
+      </defs>
+    </svg>
   </div>
   <div class="comic" aria-hidden="true"></div>
   <div class="logo" aria-hidden="true"><div class="lw"><div class="mark"><span class="word">Machinegun</span><span class="script">Magazine</span></div></div></div>
@@ -226,7 +257,10 @@
   .go {
     font: clamp(20px, 3.4vw, 34px)/1 var(--type); color: var(--issue-accent, #d3302a); background: none; border: 0;
     padding: 12px 18px; cursor: pointer; animation: pulse 2.4s ease-in-out infinite;
+    display: inline-flex; align-items: center; gap: .45em; white-space: nowrap;
   }
+  /* Speakers with musical notes either side of "Show me": the tap turns the sound on. */
+  .go .spk { height: 1.3em; width: 1.6em; display: block; }
   .go:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
   @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.96); } }
 

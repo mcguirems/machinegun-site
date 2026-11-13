@@ -20,6 +20,9 @@ const issues = defineCollection({
     insideBack: z.object({ src: z.string(), alt: z.string() }).optional(),
     backCover: z.object({ src: z.string(), alt: z.string(), who: z.string() }).optional(),
     credits: z.array(z.object({ role: z.string(), names: z.string() })).default([]),
+    // Art over the "In this issue" list, from the print contents page (Issue 1: the boy
+    // from p3). With it, the tagline moves from the header into a black bar under the art.
+    contentsArt: z.object({ src: z.string(), alt: z.string(), width: z.number(), height: z.number() }).optional(),
     todo: z.array(z.string()).default([]),
   }),
 });
@@ -53,6 +56,22 @@ const articles = defineCollection({
     teaserLabel: z.string().optional(),
     // Print set the opening paragraph larger and bold: echo it (+12%, bold).
     lead: z.boolean().default(false),
+    // Extra contents lines under the title, as print lists them (Readers' Machines:
+    // one line per machine). Each jumps to its heading on the article page.
+    contentsLines: z.array(z.object({ title: z.string(), anchor: z.string() })).optional(),
+    // Extra rows under this story in the contents and the menu, each linking to a section
+    // of the article (Issue 1: the forum pages at the end of the Interview).
+    contentsRows: z.array(z.object({ title: z.string(), anchor: z.string(), cta: z.string().optional() })).optional(),
+    // Editorial only: the small print sidebar beside the editorial (Issue 1: the letters
+    // policy) and an optional tick-box quiz from the same sidebar.
+    sidenote: z.object({
+      text: z.string(),
+      quiz: z.object({
+        question: z.string(),
+        options: z.array(z.object({ label: z.string(), reply: z.string() })),
+        hand: z.string().optional(),
+      }).optional(),
+    }).optional(),
   }),
 });
 

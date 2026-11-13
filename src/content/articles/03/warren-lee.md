@@ -89,4 +89,4 @@ todo:
 
 **SD:** What is your perspective on tattooing and its machines today?
 
-**WL:** Well... I was real lucky when I started. I got hold of good information from some of the old Tattoo Archives. Some of the Tattoo News booklets by Lyle Tuttle, I think. It kinda struck a chord with me... I'll never take somebody else's idea and copy it, because there's enough people doing that already. I'll use the tried and true ideas but make it my own as well. *MGM*
+**WL:** Well... I was real lucky when I started. I got hold of good information from some of the old Tattoo Archives. Some of the Tattoo News booklets by Lyle Tuttle, I think. It kinda struck a chord with me... I'll never take somebody else's idea and copy it, because there's enough people doing that already. I'll use the tried and true ideas but make it my own as well.

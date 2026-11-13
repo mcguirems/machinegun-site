@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine Measurements Layout</title>
+<meta name="robots" content="noindex">
+<style>
+  /* Mockup only (Issue 1, Machine Measurements, print p7). Loads the real article and rebuilds
+     it as the print sheet: Mike's picks 1A (print layout), frames 2A/2B/2C, extra 3A (tap a number).
+     Nothing here changes the site. Keep out of the live build. */
+  :root { --ink: #141414; --red: #d3302a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f2ec; color: var(--ink); font: 16px/1.5 -apple-system, "Helvetica Neue", sans-serif; }
+  header, .tabs, .about, .devices { max-width: 1500px; margin: 0 auto; padding-inline: 16px; }
+  header { padding-top: 20px; }
+  h1 { margin: 0 0 4px; font: 400 34px/1 Impact, "Anton", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  header p { margin: 0 0 12px; max-width: 100ch; color: #3d3b37; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+  .tabs .lbl { font-weight: 700; margin-right: 4px; min-width: 150px; }
+  .tabs button { font: inherit; font-weight: 600; padding: 7px 12px; border: 2px solid var(--ink); background: #fff; cursor: pointer; border-radius: 0; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .about { padding-top: 12px; }
+  .about p { margin: 0 0 4px; max-width: 100ch; }
+  .about a { color: var(--red); font-weight: 600; }
+  .devices { display: flex; flex-wrap: wrap; gap: 24px 20px; align-items: flex-start; padding-top: 16px; padding-bottom: 60px; }
+  figure { margin: 0; }
+  .frame { position: relative; overflow: hidden; border: 6px solid var(--ink); border-radius: 18px; background: #fff; }
+  .frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+  figcaption { margin-top: 6px; font-size: 13px; }
+  figcaption b { display: block; font-size: 14px; }
+  body.full { overflow: hidden; }
+  body.full > *:not(#fullframe) { display: none; }
+  #fullframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Issue 1: Machine Measurements</h1>
+  <p><b>Round 3:</b> Mike picked C Distressed; the tape is gone.</p>
+  <p><b>Round 2:</b> on iPad and desktop the #8 panel runs down to line up with the bottom of the lists. There is more space between A., B. and the last note on every screen.</p>
+  <p><b>Round 1</b> (Mike: layout 1A, show frames A, B and C, extra A). The real article rebuilt as the print sheet. The big diagram is on top. Under it, on the left, are the two measurement lists under grey bars. On the right is the "8. Back Spring Angle of Deflection" panel. On phones it all stacks. <b>Tap a number</b> in the list, or a numbered callout on the diagram, and the pair flash red. Item 8 also flashes the deflection panel. The "Preview only" box is gone.</p>
+</header>
+<nav class="tabs" data-k="frame" aria-label="Frame"><span class="lbl">Frame:</span></nav>
+<nav class="tabs" data-k="look" aria-label="Scroll frames to"><span class="lbl">Scroll frames to:</span></nav>
+<section class="about" aria-live="polite"><p class="d1"></p><p><a class="openlink" href="#">Open this full-screen on this device →</a></p></section>
+<section class="devices"></section>
+
+<script>
+const OPTS = {
+  frame: {
+    worn: ['C Distressed', 'C Distressed: yellowed, with rough worn edges, a slight tilt and a coffee ring.'],
+    clean: ['A Clean', 'A Clean: a white sheet with a thin black rule, like print, lifted off the page by a soft shadow.'],
+    yellow: ['B Yellowed', 'B Yellowed: the same sheet in a warm aged-paper tone, with a faint grain and slightly darker edges. Clean, not damaged.'],
+    now: ['Now (site today)', 'Now: the article as it is on the site today.'],
+  },
+  look: { top: ['Sheet'], lists: ['Lists + panel'] },
+};
+const DEVICES = [
+  { name: 'iPhone portrait', w: 390, h: 760 },
+  { name: 'iPad portrait', w: 820, h: 1180 },
+  { name: 'iPad landscape', w: 1180, h: 820 },
+  { name: 'Desktop', w: 1440, h: 900 },
+];
+const HERE = '/mockups/issue1-machine-measurements/';
+const PAGE = '/issues/01/machine-measurements/';
+// Callout centres on the diagram, in % of its width and height (measured from the scan).
+const SPOTS = { 1: [5.8, 65.2], 2: [5.8, 57.5], 3: [5.8, 41.6], 4: [5.8, 33.7], 5: [47.7, 32.9], 6: [83.0, 26.6], 7: [96.4, 47.1], 8: [96.4, 61.6], 9: [96.4, 74.0], 10: [50.7, 94.5], 11: [27.9, 94.5] };
+const PHYS = ['back spring pressure', 'weight of armature bar', 'front spring gauge', 'point gap', 'front spring length', 'back spring width', 'back spring gauge', 'back spring angle of deflection <span class="see">(see diagram <span class="sr">to right</span><span class="sb">below</span>)</span>', 'back spring length', 'front spring angle of deflection', 'air gap'];
+
+// Paper grain, as a tiny SVG noise tile.
+const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .12 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")`;
+
+const CSS = `
+  .todo { display: none; }
+  /* The sheet can use the empty right-hand column on wide screens. */
+  @media (min-width: 901px) { .wrap.body > .prose { grid-column: 1 / -1; max-width: 900px; } }
+
+  .mm { position: relative; margin: 8px 0 0; padding: clamp(14px, 3.4vw, 36px); background: #fff; border: 1.5px solid var(--ink); box-shadow: 0 10px 28px rgba(40, 30, 10, .16); color: #1d1c1a; }
+  .mm .fig { position: relative; margin: 0 0 clamp(16px, 3vw, 30px); }
+  .mm .fig img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
+  .mm .spot { position: absolute; width: 5.2%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; border: 0; padding: 0; background: transparent; cursor: pointer; }
+  .mm .spot::after { content: ""; position: absolute; inset: -12%; border-radius: 50%; border: 3px solid #c8201b; opacity: 0; }
+  .mm .spot.hit::after, .mm .spot:focus-visible::after { opacity: 1; animation: mm-ring 1.4s ease-out; }
+  .mm .spot:focus-visible { outline: none; }
+
+  .mm .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 34px); align-items: start; }
+  .mm h3.bar { margin: 0 0 12px; padding: 8px 14px; background: rgba(120, 120, 140, .16); font-family: var(--slab); font-weight: 400; font-size: clamp(15px, 1.7vw, 18px); letter-spacing: .03em; text-transform: uppercase; line-height: 1.2; }
+  .mm ol { margin: 0 0 22px; padding: 0 0 0 2.4em; font-size: 17px; line-height: 1.35; }
+  .mm ol li { padding: 2px 0; }
+  .mm ol li .tap { cursor: pointer; border-radius: 3px; padding: 0 3px; margin: 0 -3px; }
+  .mm ol li .tap:hover { color: #c8201b; }
+  .mm ol li .tap:focus-visible { outline: none; box-shadow: 0 0 0 2px #c8201b; }
+  .mm ol li.hit .tap { -webkit-box-decoration-break: clone; box-decoration-break: clone;  background: #c8201b; color: #fff; }
+  .mm ol li::marker { color: #555; }
+  .mm .see { color: #666; }
+  .mm li.hit .see { color: inherit; }
+  .mm .sb { display: none; }
+  @media (max-width: 640px) { .mm .sr { display: none; } .mm .sb { display: inline; } }
+  .mm ul.el { list-style: none; margin: 0; padding: 0 0 0 2.4em; font-size: 17px; line-height: 1.35; }
+  .mm .panel { padding: 14px 16px 16px; border: 1.5px solid var(--ink); background: rgba(120, 120, 140, .12); }
+  .mm .panel.hit { animation: mm-panel 1.4s ease-out; }
+  .mm .panel h3 { margin: 0 0 10px; font-family: var(--body); font-weight: 800; font-size: clamp(17px, 1.9vw, 21px); line-height: 1.2; text-transform: none; letter-spacing: 0; }
+  .mm .panel img { display: block; width: 78%; height: auto; margin: 0 auto 12px; mix-blend-mode: multiply; }
+  .mm .panel p { margin: 0 0 10px; font-family: "Arial Narrow", "Roboto Condensed", var(--body); font-stretch: condensed; font-weight: 600; font-size: 15px; line-height: 1.3; }
+  .mm .panel p:last-child { margin: 0; }
+  .mm .panel .ab { display: block; padding-left: 1.4em; text-indent: -1.4em; }
+  /* Round 2: more air between A., B. and the last note. */
+  .mm .panel .ab { margin-top: 7px; }
+  .mm .panel p:last-child { margin-top: 18px; }
+  /* Round 2, iPad and desktop: the #8 panel runs down to line up with the bottom of the lists. */
+  @media (min-width: 641px) { .mm .cols { align-items: stretch; } .mm .cols > div:first-child ul.el { margin-bottom: 0; } }
+  .mm .panel .ab b { font-family: var(--body); font-weight: 800; font-size: 17px; }
+  @keyframes mm-ring { 0% { transform: scale(.6); opacity: 1; } 70% { opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
+  @keyframes mm-panel { 0%, 60% { box-shadow: 0 0 0 4px #c8201b; } 100% { box-shadow: 0 0 0 0 transparent; } }
+  @media (prefers-reduced-motion: reduce) { .mm .spot.hit::after { animation: none; } .mm .panel.hit { animation: none; outline: 4px solid #c8201b; } }
+  @media (max-width: 640px) {
+    .mm .cols { grid-template-columns: 1fr; }
+    .mm ol, .mm ul.el { font-size: 16px; padding-left: 2.1em; }
+    .mm .spot { width: 8%; }
+  }
+
+  /* B Yellowed */
+  .f-yellow .mm, .f-worn .mm { background-color: #f1e6c8; background-image: radial-gradient(ellipse at center, transparent 55%, rgba(150, 110, 40, .22) 100%), ${GRAIN}; border-color: #3a3326; }
+  /* C Distressed: rough edges (SVG filter on a layer behind), tilt, coffee ring, tape. */
+  .f-worn .mm { background: none; border: 0; box-shadow: none; transform: rotate(-.8deg); isolation: isolate; }
+  .f-worn .mm::before { content: ""; position: absolute; inset: 0; z-index: -1; background-color: #eddcb2; background-image: radial-gradient(ellipse at 30% 20%, transparent 50%, rgba(140, 95, 30, .28) 100%), ${GRAIN}; filter: url(#mm-rough) drop-shadow(0 8px 16px rgba(60, 40, 10, .25)); }
+  .f-worn .mm::after { content: ""; position: absolute; right: 9%; bottom: 7%; width: 150px; height: 150px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, transparent 58%, rgba(120, 70, 20, .22) 61%, rgba(120, 70, 20, .08) 66%, transparent 70%); transform: rotate(20deg) scaleX(1.08); }
+  .f-worn .mm .tape { position: absolute; width: 120px; height: 30px; background: rgba(245, 238, 200, .7); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); z-index: 2; }
+  .f-worn .mm .tape.t1 { top: -12px; left: 8%; transform: rotate(-6deg); }
+  .f-worn .mm .tape.t2 { top: -10px; right: 10%; transform: rotate(5deg); }
+  .mm .tape { display: none; }
+  /* Round 3: no tape (Mike: distracting). */
+  .f-worn .mm .tape { display: none; }
+  .f-worn .mm .panel { background: rgba(110, 90, 50, .12); }
+`;
+
+const params = new URLSearchParams(location.search);
+const state = {};
+for (const k of Object.keys(OPTS)) state[k] = OPTS[k][params.get(k)] ? params.get(k) : Object.keys(OPTS[k])[0];
+
+function cid(from, el) { for (const at of from.attributes) if (at.name.startsWith('data-astro-cid')) el.setAttribute(at.name, ''); return el; }
+
+function apply(f) {
+  const doc = f.contentDocument, win = f.contentWindow;
+  if (!doc || !win.location.pathname.startsWith(PAGE) || state.frame === 'now') return;
+  const s = doc.createElement('style'); s.textContent = CSS; doc.head.appendChild(s);
+  doc.documentElement.classList.add('f-' + state.frame);
+  doc.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="mm-rough"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter></svg>');
+
+  const prose = doc.querySelector('.prose');
+  const alt = prose.querySelector('figure img')?.alt ?? '';
+  const altD = prose.querySelector('figure.right img')?.alt ?? '';
+  prose.innerHTML = `
+    <div class="mm">
+      <span class="tape t1" aria-hidden="true"></span><span class="tape t2" aria-hidden="true"></span>
+      <div class="fig"><img src="${HERE}mm-diagram.png" width="1600" height="920" alt="${alt}">
+        ${Object.entries(SPOTS).map(([n, [x, y]]) => `<button type="button" class="spot" data-n="${n}" style="left:${x}%;top:${y}%" aria-label="Callout ${n}: ${PHYS[n - 1].replace(/<[^>]+>/g, '')}"></button>`).join('')}
+      </div>
+      <div class="cols">
+        <div>
+          <h3 class="bar" id="physical-measurements">Physical measurements</h3>
+          <ol>${PHYS.map((t, i) => `<li data-n="${i + 1}"><span class="tap" role="button" tabindex="0">${t}</span></li>`).join('')}</ol>
+          <h3 class="bar" id="electronic-measurements">Electronic measurements</h3>
+          <ul class="el"><li>speed</li><li>duty cycle</li><li>follow through</li><li>voltage</li></ul>
+        </div>
+        <section class="panel" id="deflection" aria-labelledby="mm-8">
+          <h3 id="mm-8">8. Back Spring Angle of Deflection</h3>
+          <img src="${HERE}mm-deflection.png" width="700" height="708" alt="${altD}">
+          <p>Back spring angle of deflection must be measured <b><i>without</i></b> front spring on machine.</p>
+          <p>Angle of deflection may be measured<span class="ab"><b>A.</b> as an angle in relation to machine frame</span><span class="ab"><b>B.</b> or as a distance between centre of front coil and armature</span></p>
+          <p>Once front spring is mounted on armature, the measurement between front coil core and armature is the <b>air gap</b>.</p>
+        </section>
+      </div>
+    </div>`;
+  for (const el of prose.querySelectorAll('*')) cid(prose, el);
+
+  // 3A: tap a number in the list or a callout, and the pair flash; 8 also flashes the panel.
+  const mm = prose.querySelector('.mm');
+  const flash = (n) => {
+    mm.querySelectorAll('.hit').forEach((e) => e.classList.remove('hit'));
+    void mm.offsetWidth;
+    mm.querySelector(`.spot[data-n="${n}"]`)?.classList.add('hit');
+    mm.querySelector(`li[data-n="${n}"]`)?.classList.add('hit');
+    if (n === '8') mm.querySelector('.panel').classList.add('hit');
+    clearTimeout(mm._t); mm._t = setTimeout(() => mm.querySelectorAll('.hit').forEach((e) => e.classList.remove('hit')), 1600);
+  };
+  mm.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".tap")) { e.preventDefault(); e.target.click(); } });
+  mm.addEventListener('click', (e) => {
+    const t = e.target.closest('.spot, li[data-n]'); if (!t) return;
+    flash(t.dataset.n);
+    // From the list, bring the callout into view if it's off screen (phones).
+    if (t.matches('li')) { const sp = mm.querySelector(`.spot[data-n="${t.dataset.n}"]`).getBoundingClientRect(); if (sp.top < 0 || sp.bottom > win.innerHeight) mm.querySelector('.fig').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  });
+}
+
+function place(f) {
+  const doc = f.contentDocument, w = f.contentWindow; if (!doc) return;
+  const el = state.look === 'lists' ? doc.querySelector('.mm .cols, .prose h3') : doc.querySelector('.mm, .prose');
+  if (el) w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY - 30);
+}
+
+const qs = () => Object.entries(state).map(([k, v]) => `${k}=${v}`).join('&');
+
+if (params.get('full')) {
+  document.body.classList.add('full');
+  const f = document.createElement('iframe'); f.id = 'fullframe'; f.src = PAGE; f.title = 'Mockup';
+  f.addEventListener('load', () => { apply(f); /* Pages load at the top (Mike, 11 Nov 2026); the scroll buttons still work. */ });
+  document.body.appendChild(f);
+} else {
+  for (const nav of document.querySelectorAll('.tabs')) {
+    const k = nav.dataset.k;
+    for (const [v, [label]] of Object.entries(OPTS[k])) {
+      const b = document.createElement('button'); b.textContent = label; b.dataset.v = v;
+      b.addEventListener('click', () => { state[k] = v; k === 'look' ? scrollAll() : show(); mark(); });
+      nav.appendChild(b);
+    }
+  }
+  const wrap = document.querySelector('.devices');
+  const frames = DEVICES.map((d) => {
+    const fig = document.createElement('figure'); const box = document.createElement('div'); box.className = 'frame';
+    const f = document.createElement('iframe'); f.title = d.name; f.width = d.w; f.height = d.h; box.appendChild(f);
+    const cap = document.createElement('figcaption'); cap.innerHTML = `<b>${d.name} · ${d.w}×${d.h}</b>`;
+    fig.append(box, cap); wrap.appendChild(fig);
+    f.addEventListener('load', () => { apply(f); /* Pages load at the top (Mike, 11 Nov 2026); the scroll buttons still work. */ });
+    return { d, f, box };
+  });
+  const layout = () => {
+    const avail = Math.min(window.innerWidth - 32, 1500); const scale = Math.min(1, Math.max(0.25, (avail - 60) / 2450));
+    for (const { d, f, box } of frames) { const s = d.w < 600 ? Math.max(scale * 1.5, 0.5) : scale; f.style.width = d.w + 'px'; f.style.height = d.h + 'px'; f.style.transform = `scale(${s})`; box.style.width = d.w * s + 12 + 'px'; box.style.height = d.h * s + 12 + 'px'; }
+  };
+  function mark() {
+    history.replaceState(null, '', '?' + qs());
+    document.querySelectorAll('.tabs').forEach((nav) => nav.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === state[nav.dataset.k]))));
+    document.querySelector('.d1').textContent = OPTS.frame[state.frame][1];
+    document.querySelector('.openlink').href = '?' + qs() + '&full=1';
+  }
+  function scrollAll() { for (const { f } of frames) place(f); }
+  function show() { for (const { f } of frames) f.src = PAGE + '?r=' + Date.now(); }
+  window.addEventListener('resize', layout); layout(); mark(); show();
+}
+</script>
+</body>
+</html>

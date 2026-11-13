@@ -5,6 +5,7 @@ import SponsorBreak from '../../../components/SponsorBreak.astro';
 import Skull from '../../../components/Skull.astro';
 import CoverCarousel from '../../../components/CoverCarousel.astro';
 import InThisIssue from '../../../components/InThisIssue.astro';
+import SideNote from '../../../components/SideNote.astro';
 import '../../../styles/ads.css';
 import { slugFor, isReleased, articlesFor } from '../../../lib/issues';
 
@@ -20,6 +21,8 @@ const editorial = articles.find((a) => a.data.section === 'Editorial');
 const stories = articles.filter((a) => a !== editorial);
 const Editorial = editorial ? (await render(editorial)).Content : null;
 const cover = issue.data.cover ?? `/covers/${slugFor(n)}.jpg`;
+const art = issue.data.contentsArt;
+const sidenote = editorial?.data.sidenote;
 
 // The original advertiser named in the page's sponsor slot until a sponsor books it
 // (from docs/ads.md: the first ad in each issue, third party where there is one).
@@ -54,7 +57,8 @@ const year = issue.data.season.split(' ').pop();
         <div class="title-block">
           <p class="season">{issue.data.season}</p>
           <h1>{issue.data.title}</h1>
-          {issue.data.tagline && <p class="tagline">{issue.data.tagline}</p>}
+          {/* With contents art, the tagline moves to the bar under the art. */}
+          {issue.data.tagline && !art && <p class="tagline">{issue.data.tagline}</p>}
         </div>
       </div>
     </div>
@@ -97,10 +101,13 @@ const year = issue.data.season.split(' ').pop();
             box.addEventListener('toggle', () => { if (box.open) teaser(); });
           })();
         </script>
+        {/* After the script above, which reads the box just before it. */}
+        {sidenote && <SideNote place="margin" {...sidenote} />}
       </section>
     )}
 
-    {stories.length > 0 && <InThisIssue issue={n} stories={stories} />}
+    {sidenote && <SideNote place="portrait" {...sidenote} />}
+    {stories.length > 0 && <InThisIssue issue={n} stories={stories} art={art} tagline={issue.data.tagline} />}
 
     <CoverCarousel covers={[
       { label: 'Cover', src: cover, alt: `Cover of Machinegun Magazine No. ${n}` },

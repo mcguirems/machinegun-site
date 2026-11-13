@@ -5,6 +5,10 @@ section: "Readers' Machines"
 question: What are readers building, collecting and tattooing with?
 order: 5
 printPages: "19-21"
+contentsLines:
+  - { title: "Bill Baker’s Million Dollar Machine", anchor: bill-bakers-million-dollar-machine }
+  - { title: "Craig Driscoll: Lookin’ good doin’ it the right way", anchor: craig-driscoll }
+  - { title: "Keith Stewart: 25 years and a lot of machines later", anchor: keith-stewart }
 pdfPages: "16-18"
 pullquote: "Now a \"working\" machine is a lot different from a \"running\" machine. Without proper training and experience anyone will learn this the hard way, on former friends."
 todo:

@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forum Pages Layout</title>
+<meta name="robots" content="noindex">
+<style>
+  /* Mockup only (Issue 1, print pp14–15: the readstreettattoo.com discussion forum).
+     Mike's picks 1B (end of the Interview page), 2C (Bungee Shade banner), 3B (a 2001 browser
+     window), plus a contents sub-line under Interview. Nothing here changes the site. */
+  :root { --ink: #141414; --red: #d3302a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f2ec; color: var(--ink); font: 16px/1.5 -apple-system, "Helvetica Neue", sans-serif; }
+  header, .tabs, .about, .devices { max-width: 1500px; margin: 0 auto; padding-inline: 16px; }
+  header { padding-top: 20px; }
+  h1 { margin: 0 0 4px; font: 400 34px/1 Impact, "Anton", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  header p { margin: 0 0 12px; max-width: 100ch; color: #3d3b37; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+  .tabs .lbl { font-weight: 700; margin-right: 4px; min-width: 150px; }
+  .tabs button { font: inherit; font-weight: 600; padding: 7px 12px; border: 2px solid var(--ink); background: #fff; cursor: pointer; border-radius: 0; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .about { padding-top: 12px; }
+  .about p { margin: 0 0 4px; max-width: 100ch; }
+  .about a { color: var(--red); font-weight: 600; }
+  .devices { display: flex; flex-wrap: wrap; gap: 24px 20px; align-items: flex-start; padding-top: 16px; padding-bottom: 60px; }
+  figure { margin: 0; }
+  .frame { position: relative; overflow: hidden; border: 6px solid var(--ink); border-radius: 18px; background: #fff; }
+  .frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+  figcaption { margin-top: 6px; font-size: 13px; }
+  figcaption b { display: block; font-size: 14px; }
+  body.full { overflow: hidden; }
+  body.full > *:not(#fullframe) { display: none; }
+  #fullframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Issue 1: The Forum (pp14–15)</h1>
+  <p><b>Round 2:</b> an "MM" end mark after the last paragraph (Interview; also try Project Machine). The banner is filled with Issue 1 yellow (solid Bungee with a black outline and 3D shadow). There is more space above the note. Contents: the forum is its own bold row under Interview with a "Log in" button, and the menu has a matching line.</p>
+  <p><b>Round 1</b> (Mike: 1B, 2C, 3B, plus a contents entry that isn't a main topic). The two missing pages are added at the end of the Interview page as "From the forum".
+  <br><b>Banner:</b> live text in Bungee Shade, a 3D shaded Google font close to the print lettering. The bold "Here's a small sample…" line sits under it.
+  <br><b>Thread:</b> "Things we do not buy from street people", all 15 posts, inside a 2001 browser window: a grey frame, a blue title bar and the address readstreettattoo.com. The black Author/Comment header and alternating grey rows follow print. On phones the window is simpler and each author sits above their post.
+  <br><b>Contents:</b> an italic sub-line under Interview, "From the forum: Things we do not buy from street people", like the Readers' Machines sub-lines. It jumps to the forum.
+  <br><b>Text:</b> the posts are transcribed as printed, typos included, with a "Reproduced as printed" note. Sean Ozz's email address is left out.</p>
+</header>
+<nav class="tabs" data-k="page" aria-label="Page"><span class="lbl">Page:</span></nav>
+<nav class="tabs" data-k="look" aria-label="Scroll frames to"><span class="lbl">Scroll frames to:</span></nav>
+<section class="about"><p><a class="openlink" href="#">Open this full-screen on this device →</a></p></section>
+<section class="devices"></section>
+
+<script src="/mockups/issue1-forum/posts.js"></script>
+<script>
+const OPTS = {
+  page: { iv: ['Interview (forum at the end)'], toc: ['Contents'], gm: ['Project Machine (end mark)'] },
+  look: { top: ['Top'], forum: ['Forum'] },
+};
+const DEVICES = [
+  { name: 'iPhone portrait', w: 390, h: 760 },
+  { name: 'iPad portrait', w: 820, h: 1180 },
+  { name: 'iPad landscape', w: 1180, h: 820 },
+  { name: 'Desktop', w: 1440, h: 900 },
+];
+const PAGES = { iv: '/issues/01/seth-ciferri/', toc: '/issues/01/', gm: '/issues/01/green-monster/' };
+const FONT = 'https://fonts.googleapis.com/css2?family=Bungee&family=Bungee+Shade&display=swap';
+
+const CSS = `
+  /* ---------- Round 2: the "MM" end mark, like print, after the last paragraph of every article ---------- */
+  .body .prose > p:last-of-type::after { content: "MM"; display: inline-block; margin-left: .45em; font-family: var(--display); font-size: .78em; line-height: 1; letter-spacing: .04em; color: color-mix(in srgb, var(--ink) 38%, transparent); vertical-align: baseline; }
+
+  /* ---------- Round 2: the banner filled with Issue 1 yellow. Bungee (solid) sits behind
+     Bungee Shade (outline + shadow); the two are made to stack letter for letter. ---------- */
+  /* (Layering solid Bungee under Bungee Shade drifted: the two have different letter widths.
+     So: solid Bungee in yellow, a black outline, and a stepped black 3D shadow.) */
+  .body .prose .rs-forum .rs-head { font-family: "Bungee", var(--display); color: #f2c230; -webkit-text-stroke: .055em var(--ink); paint-order: stroke fill; letter-spacing: .02em;
+    text-shadow: .03em .03em 0 var(--ink), .06em .06em 0 var(--ink), .09em .09em 0 var(--ink), .12em .12em 0 var(--ink); line-height: 1.22; }
+  /* Round 2: more space above the note. */
+  .body .prose .rs-forum .rs-note { margin-top: 26px; }
+
+  /* ---------- Round 2: the forum as its own row under Interview in the contents ---------- */
+  .iti li > a.rs-row { padding-top: 0; border-top: 0; }
+  .iti li > a.rs-row .t { font-family: var(--body); font-weight: 700; font-style: normal; font-size: clamp(16px, 1.8vw, 19px); line-height: 1.25; color: #3b3935; }
+  .iti li > a.rs-row .n { visibility: hidden; }
+  /* ...and in the menu. */
+  .reveal li.rs-menu a { padding-left: 1.2em; font-size: .86em; font-weight: 700; opacity: .85; }
+`;
+const CSS_R1 = `
+  /* ---------- The forum section ---------- */
+  .body .prose .rs-forum { clear: both; margin: 3em 0 0; padding-top: 28px; border-top: 3px solid var(--ink); }
+  @media (min-width: 1100px) { .body .prose .rs-forum .rs-window, .body .prose .rs-forum .rs-head { width: calc(100% + 280px); } }
+  .body .prose .rs-forum .rs-head { margin: 0 0 .5em; font-family: "Bungee Shade", var(--display); font-weight: 400; font-size: clamp(19px, 3.2vw, 34px); line-height: 1.12; text-transform: uppercase; letter-spacing: 0; color: var(--ink); }
+  .body .prose .rs-forum .rs-head .url { overflow-wrap: anywhere; }
+  .body .prose .rs-forum .rs-intro { margin: 0 0 1.6em 1.6em; font-family: var(--display); font-size: clamp(17px, 2vw, 22px); line-height: 1.2; letter-spacing: .01em; }
+
+  /* The browser window, circa 2001. */
+  .body .prose .rs-window { background: #c3c3c3; border: 2px solid; border-color: #fff #404040 #404040 #fff; box-shadow: 1px 1px 0 #000, 8px 10px 0 rgba(20, 20, 20, .14); padding: 3px; font-family: Tahoma, Verdana, "Segoe UI", sans-serif; }
+  .body .prose .rs-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 3px 4px 3px 8px; background: linear-gradient(90deg, #00007c, #1084d0); color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; }
+  .body .prose .rs-title span { overflow: hidden; text-overflow: ellipsis; }
+  .body .prose .rs-title i { display: flex; gap: 2px; font-style: normal; }
+  .body .prose .rs-title i b { width: 18px; height: 16px; background: #c3c3c3; border: 1px solid; border-color: #fff #404040 #404040 #fff; color: #000; font: 700 11px/13px Tahoma, sans-serif; text-align: center; }
+  .body .prose .rs-bar { display: flex; gap: 6px; padding: 5px 4px; font-size: 12px; color: #000; border-bottom: 1px solid #808080; }
+  .body .prose .rs-bar span { padding: 2px 8px; border: 1px solid; border-color: #fff #808080 #808080 #fff; }
+  .body .prose .rs-loc { display: flex; align-items: center; gap: 6px; padding: 5px 4px 6px; font-size: 12px; color: #000; }
+  .body .prose .rs-loc code { flex: 1; padding: 2px 6px; background: #fff; border: 2px solid; border-color: #808080 #fff #fff #808080; font: 12px/1.3 Tahoma, Verdana, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .body .prose .rs-page { background: #fff; border: 2px solid; border-color: #808080 #fff #fff #808080; padding: clamp(12px, 2.4vw, 22px); }
+  .body .prose .rs-page h3 { margin: 0 0 10px; font-family: var(--slab); font-weight: 400; text-transform: uppercase; letter-spacing: .01em; font-size: clamp(18px, 2.6vw, 28px); line-height: 1.1; color: var(--ink); }
+  .body .prose .rs-thread { border-top: 0; }
+  .body .prose .rs-th { display: grid; grid-template-columns: 170px 1fr; background: var(--ink); color: #fff; font-family: var(--slab); font-size: 15px; padding: 6px 14px; }
+  .body .prose .rs-post { display: grid; grid-template-columns: 170px 1fr; gap: 0 14px; padding: 12px 14px 14px; background: #fff; }
+  .body .prose .rs-post:nth-child(odd) { background: #cfd0d4; }
+  .body .prose .rs-who { font-family: Georgia, "Times New Roman", serif; line-height: 1.2; color: #111; }
+  .body .prose .rs-who b { display: block; font-size: 18px; }
+  .body .prose .rs-who i, .rs-who span { display: block; font-size: 13px; }
+  .body .prose .rs-who span { font-style: italic; }
+  .body .prose .rs-post p { margin: 0; font-family: "Times New Roman", Times, Georgia, serif; font-size: 16px; line-height: 1.38; color: #111; font-weight: 400; }
+  .body .prose .rs-post .ed { display: inline; color: #444; }
+  .body .prose .rs-post .sig { display: block; margin-top: 4px; text-align: center; }
+  .body .prose .rs-note { margin: 10px 0 0; font-family: var(--type); font-size: 13px; color: #55534e; }
+  @media (max-width: 640px) {
+    .body .prose .rs-bar { display: none; }
+    .body .prose .rs-title { font-size: 12px; }
+    .body .prose .rs-th { grid-template-columns: 1fr; }
+    .body .prose .rs-th span:last-child { display: none; }
+    .body .prose .rs-post { grid-template-columns: 1fr; padding: 10px 10px 12px; }
+    .body .prose .rs-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-bottom: 6px; }
+    .body .prose .rs-who b { font-size: 17px; }
+    .body .prose .rs-who i, .rs-who span { display: inline; font-size: 12px; }
+    .body .prose .rs-post p { font-size: 15px; }
+    .body .prose .rs-forum .rs-intro { margin-left: 0; }
+    .body .prose .rs-page { padding: 10px; }
+  }
+
+  /* ---------- Contents sub-line ---------- */
+  .iti .subs { display: block; margin-top: 4px; }
+  .iti .sub { display: block; font-family: var(--body); font-style: italic; font-size: clamp(15px, 1.7vw, 18px); line-height: 1.3; margin-top: 2px; }
+`;
+
+const params = new URLSearchParams(location.search);
+const state = {};
+for (const k of Object.keys(OPTS)) state[k] = OPTS[k][params.get(k)] ? params.get(k) : Object.keys(OPTS[k])[0];
+
+function cid(from, el) { for (const at of from.attributes) if (at.name.startsWith('data-astro-cid')) el.setAttribute(at.name, ''); return el; }
+const esc = (s) => s.replace(/&(?!\w+;)/g, '&amp;');
+
+function apply(f) {
+  const doc = f.contentDocument, win = f.contentWindow; if (!doc) return;
+  const path = win.location.pathname;
+  const s = doc.createElement('style'); s.textContent = CSS_R1 + CSS; doc.head.appendChild(s);
+  const l = doc.createElement('link'); l.rel = 'stylesheet'; l.href = FONT; doc.head.appendChild(l);
+
+  if (path.startsWith(PAGES.iv)) {
+    const prose = doc.querySelector('.prose');
+    const sec = doc.createElement('section'); sec.className = 'rs-forum'; sec.id = 'from-the-forum'; sec.setAttribute('aria-labelledby', 'rs-forum-h');
+    const posts = window.FORUM_POSTS.map((p) => `<div class="rs-post" role="row"><div class="rs-who" role="cell"><b>${p.a}</b><i>${p.r}</i><span>posts: ${p.n}</span><span>(${p.t})</span></div><p role="cell">${esc(p.c)}</p></div>`).join('');
+    sec.innerHTML = `
+      <h2 class="rs-head" id="rs-forum-h">The discussion forum on Seth Ciferri’s website <span class="url">www.readstreettattoo.com</span> is a virtual clubhouse to hang out in and learn about equipment, machines, and being a tattooer.</h2>
+      <p class="rs-intro">Here’s a small sample of the fine info-tainment enjoyed daily at www.readstreettattoo.com</p>
+      <div class="rs-window">
+        <div class="rs-title" aria-hidden="true"><span>Read Street Tattoo · Discussion Forum - Netscape</span><i><b>_</b><b>□</b><b>×</b></i></div>
+        <div class="rs-bar" aria-hidden="true"><span>Back</span><span>Forward</span><span>Reload</span><span>Home</span><span>Search</span><span>Print</span></div>
+        <div class="rs-loc" aria-hidden="true">Location: <code>http://www.readstreettattoo.com/forum/</code></div>
+        <div class="rs-page">
+          <h3>Things we do not buy from street people</h3>
+          <div class="rs-thread" role="table" aria-label="Forum thread: Things we do not buy from street people">
+            <div class="rs-th" role="row"><span role="columnheader">Author</span><span role="columnheader">Comment</span></div>
+            <div role="rowgroup">${posts}</div>
+          </div>
+        </div>
+      </div>
+      <p class="rs-note">Reproduced as printed in Machinegun No. 1, pages 14–15, spelling and all.</p>`;
+    for (const el of [sec, ...sec.querySelectorAll('*')]) cid(prose, el);
+    prose.append(sec);
+  }
+
+  // Banner fill (round 2): the solid Bungee layer reads its text from data-fill.
+  const head = doc.querySelector('.rs-head');
+  if (head) head.dataset.fill = head.textContent;
+
+  // Round 2: the forum gets its own row under Interview, with its own "Show me" box.
+  if (path === PAGES.toc) {
+    const row = doc.querySelector('.iti a[href$="/seth-ciferri/"]');
+    if (row && !row.parentElement.querySelector('.rs-row')) {
+      const a = row.cloneNode(true); a.classList.add('rs-row');
+      a.setAttribute('href', row.getAttribute('href') + '#from-the-forum');
+      a.querySelector('.t').textContent = 'From the forum: Things we do not buy from street people';
+      a.querySelector('.s')?.remove();
+      const cta = a.querySelector('.cta'); if (cta) { cta.textContent = 'Log in'; cta.removeAttribute('data-cta'); }
+      row.after(a);
+    }
+  }
+  // ...and a line under Interview in the menu, on every page.
+  const mi = [...doc.querySelectorAll('.reveal a[href$="/seth-ciferri/"]')][0];
+  if (mi && !doc.querySelector('.rs-menu')) {
+    const li = mi.parentElement.cloneNode(true); li.classList.add('rs-menu');
+    const a = li.querySelector('a'); a.setAttribute('href', mi.getAttribute('href') + '#from-the-forum'); a.textContent = 'From the forum: Things we do not buy from street people';
+    mi.parentElement.after(li);
+  }
+}
+
+function place(f) {
+  const doc = f.contentDocument, w = f.contentWindow; if (!doc) return;
+  if (state.look === 'top') return w.scrollTo(0, 0);
+  const el = doc.querySelector('.rs-forum') || doc.querySelector('.iti a[href$="/seth-ciferri/"]');
+  if (el) w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY - 30);
+}
+
+const qs = () => Object.entries(state).map(([k, v]) => `${k}=${v}`).join('&');
+
+if (params.get('full')) {
+  document.body.classList.add('full');
+  const f = document.createElement('iframe'); f.id = 'fullframe'; f.src = PAGES[state.page]; f.title = 'Mockup';
+  f.addEventListener('load', () => { apply(f); if (state.look !== 'top') setTimeout(() => place(f), 600); });
+  document.body.appendChild(f);
+} else {
+  for (const nav of document.querySelectorAll('.tabs')) {
+    const k = nav.dataset.k;
+    for (const [v, [label]] of Object.entries(OPTS[k])) {
+      const b = document.createElement('button'); b.textContent = label; b.dataset.v = v;
+      b.addEventListener('click', () => { state[k] = v; k === 'look' ? scrollAll() : show(); mark(); });
+      nav.appendChild(b);
+    }
+  }
+  const wrap = document.querySelector('.devices');
+  const frames = DEVICES.map((d) => {
+    const fig = document.createElement('figure'); const box = document.createElement('div'); box.className = 'frame';
+    const f = document.createElement('iframe'); f.title = d.name; f.width = d.w; f.height = d.h; box.appendChild(f);
+    const cap = document.createElement('figcaption'); cap.innerHTML = `<b>${d.name} · ${d.w}×${d.h}</b>`;
+    fig.append(box, cap); wrap.appendChild(fig);
+    f.addEventListener('load', () => { apply(f); if (state.look !== 'top') setTimeout(() => place(f), 600); });
+    return { d, f, box };
+  });
+  const layout = () => {
+    const avail = Math.min(window.innerWidth - 32, 1500); const scale = Math.min(1, Math.max(0.25, (avail - 60) / 2450));
+    for (const { d, f, box } of frames) { const s = d.w < 600 ? Math.max(scale * 1.5, 0.5) : scale; f.style.width = d.w + 'px'; f.style.height = d.h + 'px'; f.style.transform = `scale(${s})`; box.style.width = d.w * s + 12 + 'px'; box.style.height = d.h * s + 12 + 'px'; }
+  };
+  function mark() {
+    history.replaceState(null, '', '?' + qs());
+    document.querySelectorAll('.tabs').forEach((nav) => nav.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === state[nav.dataset.k]))));
+    document.querySelector('.openlink').href = '?' + qs() + '&full=1';
+  }
+  function scrollAll() { for (const { f } of frames) place(f); }
+  function show() { for (const { f } of frames) f.src = PAGES[state.page] + '?r=' + Date.now(); }
+  window.addEventListener('resize', layout); layout(); mark(); show();
+}
+</script>
+</body>
+</html>
