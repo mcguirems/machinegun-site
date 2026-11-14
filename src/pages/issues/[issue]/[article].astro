@@ -241,6 +241,23 @@ const showTodo = import.meta.env.DEV && d.todo.length > 0;
 </script>
 
 <script>
+  // Shop Space work station (Issue 1): hover, tap or focus a list item or a numbered circle
+  // on the drawing and both turn red.
+  document.querySelectorAll<HTMLElement>('.prose .ws').forEach((ws) => {
+    const on = (n?: string) => {
+      ws.querySelectorAll('.on').forEach((e) => e.classList.remove('on'));
+      if (!n) return;
+      ws.querySelectorAll(`[data-n="${n}"]`).forEach((e) => e.classList.add('on'));
+    };
+    const pick = (e: Event) => { const t = (e.target as HTMLElement).closest<HTMLElement>('li[data-n], .spot'); if (t) on(t.dataset.n); };
+    ws.addEventListener('mouseover', pick);
+    ws.addEventListener('click', pick);
+    ws.addEventListener('focusin', pick);
+    ws.addEventListener('mouseleave', () => on());
+  });
+</script>
+
+<script>
   // How To steps (e.g. Issue 1 Cutting Springs): tap a step number to jump to its photo,
   // or a photo's printed number to jump back to the step; the target flashes.
   document.querySelectorAll<HTMLElement>('.prose ol.cs-steps').forEach(() => {

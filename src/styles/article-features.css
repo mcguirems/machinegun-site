@@ -72,7 +72,12 @@
 .body .prose .iv-banner .sub { display: block; margin: 0; white-space: nowrap; font-family: var(--display); text-transform: uppercase; font-size: 3.45cqi; line-height: 1; letter-spacing: .01em; color: var(--sub); }
 
 /* ---------- Machine Measurements sheet ---------- */
-@media (min-width: 901px) { .wrap.body:has(.mm-sheet:not(.cs-sheet)) > .prose { grid-column: 1 / -1; max-width: 900px; } }
+/* Wide text column (900px) on iPad landscape and desktop for sheet pages and banner-strip pages;
+   the Note box above the text matches it. */
+@media (min-width: 901px) {
+  .wrap.body:has(.mm-sheet:not(.cs-sheet)) > .prose, .wrap.body:has(.wh-banner) > .prose { grid-column: 1 / -1; max-width: 900px; }
+  .wrap.body:has(.mm-sheet:not(.cs-sheet)) > .note, .wrap.body:has(.wh-banner) > .note { grid-column: 1 / -1; max-width: 900px; box-sizing: border-box; }
+}
 .body .prose .mm-sheet { position: relative; margin: 8px 0 0; padding: clamp(14px, 3.4vw, 36px); background: #fff; border: 1.5px solid var(--ink); box-shadow: 0 10px 28px rgba(40, 30, 10, .16); color: #1d1c1a; }
 .body .prose .mm-sheet .fig { position: relative; margin: 0 0 clamp(16px, 3vw, 30px); }
 .body .prose .mm-sheet .fig img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
@@ -311,3 +316,60 @@
 @keyframes cs-flash { 0%, 55% { box-shadow: 0 0 0 5px var(--issue-accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
 @keyframes cs-hit { 0%, 55% { background: color-mix(in srgb, var(--issue-accent) 18%, transparent); } 100% { background: transparent; } }
 @media (prefers-reduced-motion: reduce) { .body .prose figure.ph.hit img, .body .prose ol.cs-steps li.hit { animation: none; outline: 4px solid var(--issue-accent); } }
+
+/* ---------- Shop Space (Issue 1, Prevention of Cross-Contamination) ---------- */
+/* Small skulls behind the text, XX section heads, the work station sheet (list and drawing linked), small endnotes. */
+.body .prose[data-section="Shop Space"] { position: relative; isolation: isolate; }
+.body .prose .bg-skull { position: absolute; z-index: -1; height: auto; opacity: .8; pointer-events: none; }
+@media (max-width: 640px) { .body .prose .bg-skull { opacity: .6; } }
+/* Print section heads, "XX ZONES XX". */
+.body .prose[data-section="Shop Space"] > h3 { clear: both; margin: 2em 0 .8em; text-align: center; font-family: var(--slab); font-weight: 400; font-size: clamp(17px, 1.9vw, 20px); letter-spacing: .08em; text-transform: uppercase; }
+.body .prose[data-section="Shop Space"] > h3::before, .body .prose[data-section="Shop Space"] > h3::after { content: "XX"; margin: 0 .6em; font-family: var(--slab); font-weight: 400; font-size: .8em; letter-spacing: .05em; color: color-mix(in srgb, var(--ink) 35%, transparent); vertical-align: .15em; }
+
+/* Phones keep every heading on one line. */
+@media (max-width: 640px) {
+  .body .prose[data-section="Shop Space"] > h3 { white-space: nowrap; font-size: min(17px, 3.4vw); letter-spacing: .03em; }
+  .body .prose[data-section="Shop Space"] > h3::before, .body .prose[data-section="Shop Space"] > h3::after { margin: 0 .4em; }
+}
+
+/* The work station on paper: list on top, drawing below; list and callouts linked. */
+/* No ink-cup ring here: it sat beside callout 5 and read as a callout. */
+.body .prose .ws.distressed::after { content: none; }
+.body .prose .ws { clear: both; margin: 1.6em 0 2em; padding: clamp(14px, 3vw, 28px); }
+.body .prose .ws ol { list-style: none; margin: 0 0 14px; padding: 0 0 14px; border-bottom: 1.5px dashed color-mix(in srgb, var(--ink) 40%, transparent); font-family: var(--type); font-size: clamp(14px, 1.6vw, 16px); line-height: 1.35; }
+.body .prose .ws li { display: flex; gap: .6em; padding: 3px 4px; margin: 0; cursor: pointer; border-radius: 3px; }
+.body .prose .ws li b { flex: none; min-width: 1.4em; font-weight: 400; }
+.body .prose .ws li:hover, .body .prose .ws li.on { color: #c8201b; }
+.body .prose .ws li:focus-visible { outline: 2px solid #c8201b; }
+.body .prose .ws .fig { position: relative; }
+.body .prose .ws .fig img { display: block; width: 100%; height: auto; }
+.body .prose .ws .spot { position: absolute; transform: translate(-50%, -50%); width: 4.7%; aspect-ratio: 1; border-radius: 50%; border: 0; padding: 0; background: transparent; cursor: pointer; }
+/* A bigger invisible tap area than the ring. */
+.body .prose .ws .spot::before { content: ""; position: absolute; inset: -60%; border-radius: 50%; }
+.body .prose .ws .spot::after { content: ""; position: absolute; inset: -2%; border-radius: 50%; border: 3px solid #c8201b; opacity: 0; transition: opacity .15s; }
+.body .prose .ws .spot.on::after, .body .prose .ws .spot:hover::after { opacity: 1; }
+.body .prose .ws .spot.on::after { animation: mp-pop .35s ease-out; }
+.body .prose .ws .spot:focus-visible { outline: none; }
+
+/* Endnotes and bibliography, small, under a rule. */
+.body .prose .refs { clear: both; margin: 2.4em 0 0; padding-top: 14px; border-top: 2px solid color-mix(in srgb, var(--ink) 55%, transparent); font-size: 13px; line-height: 1.45; color: #4a4843; }
+.body .prose .refs h3 { margin: 1em 0 .4em; text-align: left; font-family: var(--display); font-size: 14px; letter-spacing: .08em; }
+.body .prose .refs h3::before, .body .prose .refs h3::after { content: none; }
+.body .prose .refs ol, .body .prose .refs ul { margin: 0 0 .8em; padding-left: 1.4em; }
+.body .prose .refs li { margin-bottom: .25em; }
+
+/* ---------- Tattooing, What Happened? (Issue 1) ---------- */
+/* Banner strip with the title set over it, lower left as in print. */
+.body .prose .wh-banner { position: relative; margin: 0 0 24px; container-type: inline-size; }
+.body .prose .wh-banner img { display: block; width: 100%; height: auto; margin: 0; }
+.body .prose .wh-banner .t { position: absolute; left: 13%; bottom: 5%; display: flex; align-items: flex-end; gap: .9cqw; margin: 0; font-family: var(--display); font-weight: 400; text-transform: uppercase; line-height: .86; color: #26302c; }
+.body .prose .wh-banner .t b { display: block; font-weight: 400; font-size: 13cqw; letter-spacing: -.005em; }
+.body .prose .wh-banner .t span { display: block; margin-bottom: .1em; font-size: 5.4cqw; line-height: .9; }
+
+/* History of Needlemaking box. */
+.body .prose .wh-box { clear: both; margin: 2.2em 0; padding: 22px 24px 18px; }
+.body .prose .wh-box h3 { margin: 0 0 14px; font-family: var(--slab); font-weight: 400; font-size: clamp(19px, 2.4vw, 26px); letter-spacing: .05em; text-transform: uppercase; line-height: 1.15; }
+.body .prose .wh-box p { margin: 0; font-family: var(--type); font-size: clamp(14px, 1.55vw, 16px); line-height: 1.5; hyphens: auto; }
+@media (min-width: 901px) { .body .prose .wh-box p { columns: 2; column-gap: 32px; } }
+.body .prose .wh-box.ink { background: #26302c; color: #efe6cc; box-shadow: 6px 6px 0 color-mix(in srgb, #26302c 30%, transparent); }
+.body .prose .wh-box.ink h3 { color: #f1c232; }

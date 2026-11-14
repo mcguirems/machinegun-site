@@ -7,12 +7,12 @@ question: Is your autoclave enough?
 order: 9
 printPages: "28-33"
 pdfPages: "25-30"
-pullquote: "If correct procedures are established and maintained, the possibility of disease transmission can be minimized."
 note: "Published in 2001 and reproduced as a historical document. Health and safety standards have changed since then. For current guidance, follow your local health authority's rules for tattoo and body art premises."
-todo:
-  - "Ads placed (26 Oct 2026): machinegunmagazine-com-strip.jpg."
-  - "Title, label and topic match the print contents page (26 Oct 2026); former title Prevention of Cross-Contamination in Tattooing."
 ---
+
+<!-- Rebuilt after print pp28-33 and Mike's notes (Nov 2026). Styles: "Shop Space" block in src/styles/article-features.css; work-station linking in [article].astro. -->
+<img class="bg-skull" src="/issues/01/img/cross-contamination-skull.webp" alt="" aria-hidden="true" style="top:24%;left:63%;width:13%;rotate:-11deg"><img class="bg-skull" src="/issues/01/img/cross-contamination-skull.webp" alt="" aria-hidden="true" style="top:57%;left:4%;width:9%;rotate:8deg"><img class="bg-skull" src="/issues/01/img/cross-contamination-skull.webp" alt="" aria-hidden="true" style="top:82%;left:68%;width:11%;rotate:-4deg">
+<img class="art-banner" src="/issues/01/img/cross-contamination-banner.webp" width="1200" height="468" alt="Prevention of cross-contamination in tattooing, under a stencilled skull and crossbones">
 
 **Tattooing can be a serious health risk to the tattooer, the client, as well as every person who enters a tattoo shop.** Tattooists have an ethical, if not legal responsibility to see that proper procedures are in place that ensure exposure to health risks are minimized. Many individuals carry blood borne infections, without displaying recognizable symptoms of illness. Any tattoo shop is open to contact with a variety of viral and bacterial infections. The application of protective, preventive procedures is needed at all times, for every client, without exception.
 
@@ -23,6 +23,8 @@ Hepatitis viruses can remain active on a surface for a period of days to weeks, 
 ### Zones
 
 Infection control requires that a shop environment is considered in terms of separate areas or zones. The zones are established by usage: reception area, work area, cleaning area, and washroom. The zones should be designated as clean or contaminated. The integrity of these zones, once established, must not be compromised.
+
+<aside class="float-note quote" aria-label="Pull quote">Tattooists have an ethical, if not legal responsibility to see that proper procedures are in place that ensure exposure to health risks are minimized.</aside>
 
 A contaminated zone is an area in which there has been any exposure of bodily fluids, especially blood. Overspray created during the tattooing procedure may contain micro-organisms which can settle and survive on surfaces, establishing an area as contaminated. Any person entering an area which is potentially contaminated must be aware of this fact or access to this area should be restricted.
 
@@ -44,8 +46,6 @@ Disposable items should be used wherever possible. Disposable caps should be use
 
 Items that are not disposable, and cannot be sterilized must be covered with a disposable plastic barrier, to prevent contamination from reaching surfaces. Anything that will be touched by the tattooer during the tattooing procedure must be covered with plastic bags, such as spray bottles, clip cords, and tattoo machines. Plastic backed napkins should be used to create a disposable work surface. When removing plastic barriers, care must be taken not to contaminate the area it was covering.
 
-<figure><img src="/issues/01/img/cross-contamination-work-area.jpg" alt="Line drawing of a prepared tattoo work surface with numbered callouts: a disinfectant spray bottle, a bagged wash bottle marked autoclavable, a bagged machine and clipcord, a dental bib, pigment caps, sterilization pouches and a power supply with a plastic barrier" loading="lazy"><figcaption>1. Surface disinfectant. 2. Wash bottle bag. 3. Wash bottle; reduces aerosol associated with spray bottle. 4. 1/2 tack surface barrier, for any surface. 5. Sterilization pouch with indicator, dated, with one instrument in each pouch. 6. Disposable pigment cap. 7. Clipcord bag. 8. Dental bib, disposable surface barrier. 9. Machine bag.</figcaption></figure>
-
 ### Surfaces and objects
 
 Objects and surfaces in the tattooing work area that are either not disposed of, sterilized after one use, or have not been covered, must be brought to a high level of disinfection. Efficient chemical disinfection requires exposure to the disinfectant for a significant amount of time; for many products it is as much as twenty minutes. This is difficult in a busy shop environment, where clients are seen consecutively in the same work area. Extensive use of disposable plastic barriers, such as dental bibs, will reduce the need for chemical disinfection of the work area between clients. Counters and tabletops that have not been covered have been exposed to airborne particles which may contain contaminants. These areas must be wiped down with detergent germicide, and left to air dry between appointments.
@@ -60,7 +60,15 @@ The task of choosing an appropriate product for cleaning and disinfection of ite
 
 Ask for documentation on products. If a sales representative is unable to provide technical information about their product, speak to someone who can. If the supplier seems incapable of providing substantial data, look elsewhere for another product.
 
+<aside class="float-note quote" aria-label="Pull quote">If correct procedures are established and maintained, the possibility of disease transmission can be minimized.</aside>
+
 New products for cleaning and disinfection appear on the market constantly. However, the active ingredient used in these products is generally the same as contained in many older products. It should be an active antimicrobial agent. If you are uncertain about a disinfection product, or process, consult the municipal health department. Health department personnel have access to information that makes them a valuable source of assistance. They should not be regarded with fear or suspicion.
+
+<section class="mm-sheet distressed ws" aria-label="A prepared work station">
+<svg class="filters" aria-hidden="true" focusable="false"><filter id="mm-rough"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter></svg>
+<ol><li data-n="1" tabindex="0"><b>1.</b><span>Surface Disinfectant</span></li><li data-n="2" tabindex="0"><b>2.</b><span>Wash Bottle Bag</span></li><li data-n="3" tabindex="0"><b>3.</b><span>Wash Bottle. Reduces aerosol associated with spray bottle.</span></li><li data-n="4" tabindex="0"><b>4.</b><span>1/2 Tack Surface Barrier. For any surface.</span></li><li data-n="5" tabindex="0"><b>5.</b><span>Sterilization Pouch with indicator. Dated with one instrument in each pouch.</span></li><li data-n="6" tabindex="0"><b>6.</b><span>Disposable Pigment Cap</span></li><li data-n="7" tabindex="0"><b>7.</b><span>Clipcord Bag</span></li><li data-n="8" tabindex="0"><b>8.</b><span>Dental Bib. Disposable surface barrier.</span></li><li data-n="9" tabindex="0"><b>9.</b><span>Machine Bag.</span></li></ol>
+<div class="fig"><img src="/issues/01/img/cross-contamination-workstation.webp" width="1315" height="1029" alt="Line drawing of a prepared tattoo work surface with numbered callouts: a disinfectant spray bottle, a bagged wash bottle marked autoclavable, a bagged machine and clipcord, a dental bib, pigment caps, sterilization pouches and a power supply with a plastic barrier" loading="lazy"><button type="button" class="spot" data-n="1" style="left:18.05%;top:7.08%" aria-label="Surface Disinfectant"></button><button type="button" class="spot" data-n="2" style="left:84.56%;top:7.08%" aria-label="Wash Bottle Bag"></button><button type="button" class="spot" data-n="3" style="left:81.81%;top:32.48%" aria-label="Wash Bottle. Reduces aerosol associated with spray bottle."></button><button type="button" class="spot" data-n="4" style="left:93.31%;top:81.57%" aria-label="1/2 Tack Surface Barrier. For any surface."></button><button type="button" class="spot" data-n="5" style="left:86.66%;top:95.47%" aria-label="Sterilization Pouch with indicator. Dated with one instrument in each pouch."></button><button type="button" class="spot" data-n="6" style="left:13.1%;top:94.67%" aria-label="Disposable Pigment Cap"></button><button type="button" class="spot" data-n="7" style="left:6.45%;top:69.97%" aria-label="Clipcord Bag"></button><button type="button" class="spot" data-n="8" style="left:12.55%;top:57.57%" aria-label="Dental Bib. Disposable surface barrier."></button><button type="button" class="spot" data-n="9" style="left:5.4%;top:19.75%" aria-label="Machine Bag."></button></div>
+</section>
 
 ### Cleaning before sterilization
 
@@ -72,12 +80,9 @@ Items should be packaged and sealed in autoclave bags, and dated prior to steril
 
 ### Hand washing
 
-The use of gloves is not a substitute for hand washing. Hand washing remains one of the simplest, and most important means of preventing cross-contamination. Hands should be washed with soap and water as soon as gloves are removed.
+<aside class="float-note quote" aria-label="Pull quote">Hand washing remains one of the simplest, and most important means of preventing cross-contamination.</aside>
 
-<aside class="ad ad-wrap" aria-label="Advertisement">
-<p class="ad-label"><span>Advertisement</span><span>Machinegun Magazine · No. 1, 2001</span></p>
-<img src="/issues/01/ads/machinegunmagazine-com-strip.jpg" alt="Tall vertical strip ad reading WWW.MACHINEGUNMAGAZINE.COM down its length" loading="lazy">
-</aside>
+The use of gloves is not a substitute for hand washing. Hand washing remains one of the simplest, and most important means of preventing cross-contamination. Hands should be washed with soap and water as soon as gloves are removed.
 
 ### Means of sterilization
 
@@ -123,6 +128,8 @@ Although waste produced during the tattooing process should be considered contam
 
 To ensure that everyone involved in the tattooing process is safe from exposure to infection through cross-contamination, it is important to follow proper methods of cleaning, disinfection and sterilization. Adequate levels of cleaning, disinfection, and sterilization can be achieved quite efficiently and cost-effectively.
 
+<div class="refs">
+
 ### Endnotes
 
 1. Elizabeth Henderson, PhD, and Thomas Louie, MD, FRCPC, "Sterilization and Disinfection: Helpful Hints in Office Practice." *The Canadian Journal of CME* (1993), p. 80.
@@ -143,3 +150,5 @@ To ensure that everyone involved in the tattooing process is safe from exposure 
 - Long, David. *Description of Proper Methods Used in the Tattooing Process* (1993).
 - *Occupational Exposure to Bloodborne Pathogens; Final Rule.* Department of Labor, Occupational Safety and Health Administration, Part II, Federal Register Vol. 56, No. 235 (1991).
 - Sims, Michael, and Dakota, Erik. *Infection Control: Clinical Procedures.* The Association of Professional Piercers.
+
+</div>

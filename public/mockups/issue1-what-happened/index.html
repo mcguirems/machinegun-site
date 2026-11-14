@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Happened Layout</title>
+<meta name="robots" content="noindex">
+<style>
+  /* Mockup only (Issue 1, Tattooing, What Happened? (cutback machines), print pp34–35). */
+  :root { --ink: #141414; --red: #d3302a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f2ec; color: var(--ink); font: 16px/1.5 -apple-system, "Helvetica Neue", sans-serif; }
+  header, .tabs, .about, .devices { max-width: 1500px; margin: 0 auto; padding-inline: 16px; }
+  header { padding-top: 20px; }
+  h1 { margin: 0 0 4px; font: 400 34px/1 Impact, "Anton", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  header p { margin: 0 0 8px; max-width: 100ch; color: #3d3b37; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+  .tabs .lbl { font-weight: 700; margin-right: 4px; min-width: 150px; }
+  .tabs button { font: inherit; font-weight: 600; padding: 7px 12px; border: 2px solid var(--ink); background: #fff; cursor: pointer; border-radius: 0; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .about { padding-top: 12px; }
+  .about a { color: var(--red); font-weight: 600; }
+  .devices { display: flex; flex-wrap: wrap; gap: 24px 20px; align-items: flex-start; padding-top: 16px; padding-bottom: 60px; }
+  figure { margin: 0; }
+  .frame { position: relative; overflow: hidden; border: 6px solid var(--ink); border-radius: 18px; background: #fff; }
+  .frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+  figcaption { margin-top: 6px; font-size: 13px; }
+  figcaption b { display: block; font-size: 14px; }
+  body.full { overflow: hidden; }
+  body.full > *:not(#fullframe) { display: none; }
+  #fullframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Issue 1: Tattooing, What Happened?</h1>
+  <p><b>Picked: A + C.</b></p>
+  <p><b>Round 1</b> (Mike's three notes). Pick a banner and a box below; every frame updates.</p>
+  <p>1. <b>Ads removed</b> (the Terminal City / Eikon spread and the Stigmata slot). The Preview only box is gone.</p>
+  <p>2. <b>Banner:</b> Mike's clean scan of the print opener, cut to a short strip like Shop Space's, with the title set over it in live type, lower left as in print: big TATTOOING with WHAT HAPPENED? stacked beside it, so the title sits low and keeps clear of the eyes. The text column is widened to 900px on iPad landscape and desktop, as on Shop Space.</p>
+  <ul>
+    <li><b>A · Print ink:</b> the title in the print's dark slate.</li>
+    <li><b>B · Issue red:</b> the title in the issue red, with a thin dark outline.</li>
+  </ul>
+  <p>3. <b>History of Needlemaking</b> in its own contrasting box, after the two machine drawings. On iPad landscape and desktop the text runs in two columns.</p>
+  <ul>
+    <li><b>C · Ink panel:</b> dark slate box, cream typewriter text, slab heading.</li>
+    <li><b>D · Old paper:</b> the yellowed, distressed paper sheet (as Machine Measurements), dark typewriter text.</li>
+  </ul>
+</header>
+<nav class="tabs" data-k="banner" aria-label="Banner"><span class="lbl">Banner:</span></nav>
+<nav class="tabs" data-k="box" aria-label="Needlemaking box"><span class="lbl">Needlemaking box:</span></nav>
+<nav class="tabs" data-k="look" aria-label="Scroll frames to"><span class="lbl">Scroll frames to:</span></nav>
+<section class="about"><p><a class="openlink" href="#">Open this full-screen on this device →</a></p></section>
+<section class="devices"></section>
+
+<script>
+const OPTS = {
+  banner: { a: ['A · Print ink'], b: ['B · Issue red'] },
+  box: { c: ['C · Ink panel'], d: ['D · Old paper'] },
+  look: { top: ['Top'], box: ['Needlemaking box'] },
+};
+const DEVICES = [
+  { name: 'iPhone portrait', w: 390, h: 760 },
+  { name: 'iPad portrait', w: 820, h: 1180 },
+  { name: 'iPad landscape', w: 1180, h: 820 },
+  { name: 'Desktop', w: 1440, h: 900 },
+];
+const HERE = '/mockups/issue1-what-happened/';
+const PAGE = '/issues/01/cutback-machines/';
+
+const CSS = `
+  .todo { display: none; }
+  /* Same wide text column as Shop Space on iPad landscape and desktop. */
+  @media (min-width: 901px) { .wrap.body:has(.wh-banner) > .prose { grid-column: 1 / -1; max-width: 900px; } }
+  .wrap.body > .pull { display: none; }
+
+  /* 2: banner strip with the title set over it, lower left as in print. */
+  .body .prose .wh-banner { position: relative; margin: 0 0 24px; container-type: inline-size; }
+  .body .prose .wh-banner img { display: block; width: 100%; height: auto; margin: 0; }
+  .body .prose .wh-banner .t { position: absolute; left: 13%; bottom: 5%; display: flex; align-items: flex-end; gap: .9cqw; margin: 0; font-family: var(--display); font-weight: 400; text-transform: uppercase; line-height: .86; color: #26302c; }
+  .body .prose .wh-banner .t b { display: block; font-weight: 400; font-size: 13cqw; letter-spacing: -.005em; }
+  .body .prose .wh-banner .t span { display: block; margin-bottom: .1em; font-size: 5.4cqw; line-height: .9; }
+  .body .prose .wh-banner.red .t { color: var(--issue-accent, #d3302a); -webkit-text-stroke: max(1px, .18cqw) #26302c; paint-order: stroke fill; }
+
+  /* 3: History of Needlemaking box. */
+  .body .prose .wh-box { clear: both; margin: 2.2em 0; padding: 22px 24px 18px; }
+  .body .prose .wh-box h3 { margin: 0 0 14px; font-family: var(--slab); font-weight: 400; font-size: clamp(19px, 2.4vw, 26px); letter-spacing: .05em; text-transform: uppercase; line-height: 1.15; }
+  .body .prose .wh-box p { margin: 0; font-family: var(--type); font-size: clamp(14px, 1.55vw, 16px); line-height: 1.5; hyphens: auto; }
+  @media (min-width: 901px) { .body .prose .wh-box p { columns: 2; column-gap: 32px; } }
+  .body .prose .wh-box.ink { background: #26302c; color: #efe6cc; box-shadow: 6px 6px 0 color-mix(in srgb, #26302c 30%, transparent); }
+  .body .prose .wh-box.ink h3 { color: #f1c232; }
+  .body .prose .wh-box.mm-sheet { color: #1d1b17; }
+  .body .prose .wh-box.mm-sheet h3 { color: #1d1b17; }
+  /* No ink-cup ring: it landed on the text. */
+  .body .prose .wh-box.distressed::after { content: none; }
+`;
+
+
+const params = new URLSearchParams(location.search);
+const state = {};
+for (const k of Object.keys(OPTS)) state[k] = OPTS[k][params.get(k)] ? params.get(k) : Object.keys(OPTS[k])[0];
+
+function cid(from, el) { for (const at of [...from.attributes]) if (at.name.startsWith('data-astro-cid')) el.setAttribute(at.name, ''); return el; }
+
+function apply(f) {
+  const doc = f.contentDocument, win = f.contentWindow;
+  if (!doc || !win.location.pathname.startsWith(PAGE)) return;
+  const s = doc.createElement('style'); s.textContent = CSS; doc.head.appendChild(s);
+  const prose = doc.querySelector('.prose');
+
+  // 1: ads go.
+  prose.querySelectorAll('aside.ad').forEach((a) => a.remove());
+
+  // 2: banner with the title over it.
+  prose.insertAdjacentHTML('afterbegin', `<div class="wh-banner${state.banner === 'b' ? ' red' : ''}"><img src="${HERE}what-happened-banner.webp" width="1200" height="493" alt="A grainy, tinted close-up of an older Elvis Presley looking upward, beside a film strip of Elvis: What Happened? book covers"><p class="t" aria-hidden="true"><b>Tattooing</b><span>What<br>happened?</span></p></div>`);
+
+  // 3: needlemaking into its own box.
+  const h = [...prose.querySelectorAll(':scope > h3')].find((e) => /needlemaking/i.test(e.textContent));
+  if (h) {
+    const box = doc.createElement('section');
+    box.className = state.box === 'd' ? 'wh-box mm-sheet distressed' : 'wh-box ink';
+    box.setAttribute('aria-labelledby', h.id || (h.id = 'history-of-needlemaking'));
+    h.before(box);
+    if (state.box === 'd') box.insertAdjacentHTML('afterbegin', '<svg class="filters" aria-hidden="true" focusable="false"><filter id="mm-rough"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter></svg>');
+    let n = h; while (n) { const nx = n.nextElementSibling; box.append(n); n = nx; }
+  }
+  for (const e of prose.querySelectorAll('*')) cid(prose, e);
+}
+
+function place(f) {
+  const doc = f.contentDocument, w = f.contentWindow; if (!doc) return;
+  if (state.look === 'top') return w.scrollTo(0, 0);
+  const el = doc.querySelector('.wh-box');
+  if (el) w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY - 140);
+}
+const qs = () => Object.entries(state).map(([k, v]) => `${k}=${v}`).join('&');
+
+if (params.get('full')) {
+  document.body.classList.add('full');
+  const f = document.createElement('iframe'); f.id = 'fullframe'; f.src = PAGE; f.title = 'Mockup';
+  f.addEventListener('load', () => { apply(f); if (state.look !== 'top') setTimeout(() => place(f), 600); });
+  document.body.appendChild(f);
+} else {
+  for (const nav of document.querySelectorAll('.tabs')) {
+    const k = nav.dataset.k;
+    for (const [v, [label]] of Object.entries(OPTS[k])) {
+      const b = document.createElement('button'); b.textContent = label; b.dataset.v = v;
+      b.addEventListener('click', () => { state[k] = v; mark(); if (k === 'look') scrollAll(); else show(); });
+      nav.appendChild(b);
+    }
+  }
+  const wrap = document.querySelector('.devices');
+  const frames = DEVICES.map((d) => {
+    const fig = document.createElement('figure'); const box = document.createElement('div'); box.className = 'frame';
+    const f = document.createElement('iframe'); f.title = d.name; f.width = d.w; f.height = d.h; box.appendChild(f);
+    const cap = document.createElement('figcaption'); cap.innerHTML = `<b>${d.name} · ${d.w}×${d.h}</b>`;
+    fig.append(box, cap); wrap.appendChild(fig);
+    f.addEventListener('load', () => { apply(f); if (state.look !== 'top') setTimeout(() => place(f), 600); });
+    return { d, f, box };
+  });
+  const layout = () => {
+    const avail = Math.min(window.innerWidth - 32, 1500); const scale = Math.min(1, Math.max(0.25, (avail - 60) / 2450));
+    for (const { d, f, box } of frames) { const s = d.w < 600 ? Math.max(scale * 1.5, 0.5) : scale; f.style.width = d.w + 'px'; f.style.height = d.h + 'px'; f.style.transform = `scale(${s})`; box.style.width = d.w * s + 12 + 'px'; box.style.height = d.h * s + 12 + 'px'; }
+  };
+  function mark() {
+    history.replaceState(null, '', '?' + qs());
+    document.querySelectorAll('.tabs').forEach((nav) => nav.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === state[nav.dataset.k]))));
+    document.querySelector('.openlink').href = '?' + qs() + '&full=1';
+  }
+  function scrollAll() { for (const { f } of frames) place(f); }
+  function show() { for (const { f } of frames) f.src = PAGE + '?r=' + Date.now(); }
+  window.addEventListener('resize', layout); layout(); mark(); show();
+}
+</script>
+</body>
+</html>

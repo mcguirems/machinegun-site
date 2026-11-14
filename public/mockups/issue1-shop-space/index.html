@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop Space Layout</title>
+<meta name="robots" content="noindex">
+<style>
+  /* Mockup only (Issue 1, Shop Space: Prevention of Cross-Contamination, print pp28–33). */
+  :root { --ink: #141414; --red: #d3302a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f2ec; color: var(--ink); font: 16px/1.5 -apple-system, "Helvetica Neue", sans-serif; }
+  header, .tabs, .about, .devices { max-width: 1500px; margin: 0 auto; padding-inline: 16px; }
+  header { padding-top: 20px; }
+  h1 { margin: 0 0 4px; font: 400 34px/1 Impact, "Anton", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  header p { margin: 0 0 8px; max-width: 100ch; color: #3d3b37; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+  .tabs .lbl { font-weight: 700; margin-right: 4px; min-width: 150px; }
+  .tabs button { font: inherit; font-weight: 600; padding: 7px 12px; border: 2px solid var(--ink); background: #fff; cursor: pointer; border-radius: 0; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .about { padding-top: 12px; }
+  .about a { color: var(--red); font-weight: 600; }
+  .devices { display: flex; flex-wrap: wrap; gap: 24px 20px; align-items: flex-start; padding-top: 16px; padding-bottom: 60px; }
+  figure { margin: 0; }
+  .frame { position: relative; overflow: hidden; border: 6px solid var(--ink); border-radius: 18px; background: #fff; }
+  .frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+  figcaption { margin-top: 6px; font-size: 13px; }
+  figcaption b { display: block; font-size: 14px; }
+  body.full { overflow: hidden; }
+  body.full > *:not(#fullframe) { display: none; }
+  #fullframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Issue 1: Shop Space</h1>
+  <p><b>Round 4.</b> On iPad landscape and desktop the Note box is now the same width as the text column. The banner is back in line with the column (round 3 centred it on the page by mistake).</p>
+  <p><b>Round 3.</b> The heading marks are now real slab-font capital Xs (the ✕ symbol isn't in that font, so it fell back to another). On phones every section heading shrinks to fit on one line.</p>
+  <p><b>Round 2.</b> The skull is 25% smaller and sits behind the title. Three small skulls (9–13% of the column wide, at irregular sizes, places and angles) sit faintly behind the text down the page. The ✕✕ marks now use the heading's slab font. The red rings now sit exactly on the drawing's numbered circles (found by measuring the drawing) and hug them at every width, with a bigger tap area than the ring.</p>
+  <p><b>Round 1</b> (Mike's six notes).</p>
+  <p>1. <b>Banner:</b> the print title, with the skull and crossbones and "Prevention of CROSS-CONTAMINATION in Tattooing", from Mike's clean image. The page is made transparent and the print colours are kept.</p>
+  <p>2. <b>Three floating quotes</b>, in red like the Interview's, each level with the paragraph it sits beside in print:</p>
+  <ul>
+    <li>"Tattooists have an ethical…" beside "A contaminated zone…"</li>
+    <li>"If correct procedures…" beside "New products for cleaning…"</li>
+    <li>"Hand washing remains…" beside "The use of gloves…"</li>
+  </ul>
+  <p>The old margin quote is gone.</p>
+  <p>3. <b>Section headings</b> as print: "✕✕ ZONES ✕✕", centred, with grey ✕✕ marks.</p>
+  <p>4. <b>Work station</b> on the aged paper sheet, with the numbered list on top in typewriter type and the drawing below. Hover or tap a list item and its number on the drawing rings red. Tap a number on the drawing and its list item turns red. It now sits after "Surfaces and objects".</p>
+  <p>5. The vertical ad is removed.</p>
+  <p>6. <b>Endnotes and bibliography</b> in small type under a rule.</p>
+  <p>The Preview only box is gone.</p>
+</header>
+<nav class="tabs" data-k="look" aria-label="Scroll frames to"><span class="lbl">Scroll frames to:</span></nav>
+<section class="about"><p><a class="openlink" href="#">Open this full-screen on this device →</a></p></section>
+<section class="devices"></section>
+
+<script>
+const OPTS = { look: { top: ['Top'], zones: ['Zones + quote'], ws: ['Work station'], refs: ['Endnotes'] } };
+const DEVICES = [
+  { name: 'iPhone portrait', w: 390, h: 760 },
+  { name: 'iPad portrait', w: 820, h: 1180 },
+  { name: 'iPad landscape', w: 1180, h: 820 },
+  { name: 'Desktop', w: 1440, h: 900 },
+];
+const HERE = '/mockups/issue1-shop-space/';
+const PAGE = '/issues/01/cross-contamination/';
+const ITEMS = ['Surface Disinfectant', 'Wash Bottle Bag', 'Wash Bottle. Reduces aerosol associated with spray bottle.', '1/2 Tack Surface Barrier. For any surface.', 'Sterilization Pouch with indicator. Dated with one instrument in each pouch.', 'Disposable Pigment Cap', 'Clipcord Bag', 'Dental Bib. Disposable surface barrier.', 'Machine Bag.'];
+const SPOTS = { 1: [18.05, 7.08], 2: [84.56, 7.08], 3: [81.81, 32.48], 4: [93.31, 81.57], 5: [86.66, 95.47], 6: [13.1, 94.67], 7: [6.45, 69.97], 8: [12.55, 57.57], 9: [5.4, 19.75] };
+const QUOTES = [
+  ['A contaminated zone is', 'Tattooists have an ethical, if not legal responsibility to see that proper procedures are in place that ensure exposure to health risks are minimized.'],
+  ['New products for cleaning', 'If correct procedures are established and maintained, the possibility of disease transmission can be minimized.'],
+  ['The use of gloves', 'Hand washing remains one of the simplest, and most important means of preventing cross-contamination.'],
+];
+
+const CSS = `
+  .todo { display: none; }
+  .wrap.body > .pull { display: none; }
+  /* Round 2: small skulls behind the text. */
+  .body .prose[data-section="Shop Space"] { position: relative; isolation: isolate; }
+  .body .prose .bg-skull { position: absolute; z-index: -1; height: auto; opacity: .8; pointer-events: none; }
+  @media (max-width: 640px) { .body .prose .bg-skull { opacity: .6; } }
+  /* 3: print section heads, "XX ZONES XX". */
+  .body .prose[data-section="Shop Space"] > h3 { clear: both; margin: 2em 0 .8em; text-align: center; font-family: var(--slab); font-weight: 400; font-size: clamp(17px, 1.9vw, 20px); letter-spacing: .08em; text-transform: uppercase; }
+  .body .prose[data-section="Shop Space"] > h3::before, .body .prose[data-section="Shop Space"] > h3::after { content: "XX"; margin: 0 .6em; font-family: var(--slab); font-weight: 400; font-size: .8em; letter-spacing: .05em; color: color-mix(in srgb, var(--ink) 35%, transparent); vertical-align: .15em; }
+
+  /* Round 3: phones keep every heading on one line. */
+  @media (max-width: 640px) {
+    .body .prose[data-section="Shop Space"] > h3 { white-space: nowrap; font-size: min(17px, 3.4vw); letter-spacing: .03em; }
+    .body .prose[data-section="Shop Space"] > h3::before, .body .prose[data-section="Shop Space"] > h3::after { margin: 0 .4em; }
+  }
+  /* Round 4: the Note box runs the full width of the text column (900px) on wide screens.
+     (Round 3's banner centring is undone: "warning banner" meant this Note box.) */
+  @media (min-width: 901px) { .wrap.body:has(.prose[data-section="Shop Space"]) > .note { grid-column: 1 / -1; max-width: 900px; box-sizing: border-box; } }
+
+  /* 4: the work station on paper: list on top, drawing below; list and callouts linked. */
+  /* No ink-cup ring here: it sat beside callout 5 and read as a callout. */
+  .body .prose .ws.distressed::after { content: none; }
+  .body .prose .ws { clear: both; margin: 1.6em 0 2em; padding: clamp(14px, 3vw, 28px); }
+  .body .prose .ws ol { list-style: none; margin: 0 0 14px; padding: 0 0 14px; border-bottom: 1.5px dashed color-mix(in srgb, var(--ink) 40%, transparent); font-family: var(--type); font-size: clamp(14px, 1.6vw, 16px); line-height: 1.35; }
+  .body .prose .ws li { display: flex; gap: .6em; padding: 3px 4px; margin: 0; cursor: pointer; border-radius: 3px; }
+  .body .prose .ws li b { flex: none; min-width: 1.4em; font-weight: 400; }
+  .body .prose .ws li:hover, .body .prose .ws li.on { color: #c8201b; }
+  .body .prose .ws li:focus-visible { outline: 2px solid #c8201b; }
+  .body .prose .ws .fig { position: relative; }
+  .body .prose .ws .fig img { display: block; width: 100%; height: auto; }
+  .body .prose .ws .spot { position: absolute; transform: translate(-50%, -50%); width: 4.7%; aspect-ratio: 1; border-radius: 50%; border: 0; padding: 0; background: transparent; cursor: pointer; }
+  /* A bigger invisible tap area than the ring. */
+  .body .prose .ws .spot::before { content: ""; position: absolute; inset: -60%; border-radius: 50%; }
+  .body .prose .ws .spot::after { content: ""; position: absolute; inset: -2%; border-radius: 50%; border: 3px solid #c8201b; opacity: 0; transition: opacity .15s; }
+  .body .prose .ws .spot.on::after, .body .prose .ws .spot:hover::after { opacity: 1; }
+  .body .prose .ws .spot.on::after { animation: mp-pop .35s ease-out; }
+  .body .prose .ws .spot:focus-visible { outline: none; }
+
+  /* 6: endnotes and bibliography, small, under a rule. */
+  .body .prose .refs { clear: both; margin: 2.4em 0 0; padding-top: 14px; border-top: 2px solid color-mix(in srgb, var(--ink) 55%, transparent); font-size: 13px; line-height: 1.45; color: #4a4843; }
+  .body .prose .refs h3 { margin: 1em 0 .4em; text-align: left; font-family: var(--display); font-size: 14px; letter-spacing: .08em; }
+  .body .prose .refs h3::before, .body .prose .refs h3::after { content: none; }
+  .body .prose .refs ol, .body .prose .refs ul { margin: 0 0 .8em; padding-left: 1.4em; }
+  .body .prose .refs li { margin-bottom: .25em; }
+`;
+
+const params = new URLSearchParams(location.search);
+const state = {};
+for (const k of Object.keys(OPTS)) state[k] = OPTS[k][params.get(k)] ? params.get(k) : Object.keys(OPTS[k])[0];
+
+function cid(from, el) { for (const at of [...from.attributes]) if (at.name.startsWith('data-astro-cid')) el.setAttribute(at.name, ''); return el; }
+
+function apply(f) {
+  const doc = f.contentDocument, win = f.contentWindow;
+  if (!doc || !win.location.pathname.startsWith(PAGE)) return;
+  const s = doc.createElement('style'); s.textContent = CSS; doc.head.appendChild(s);
+  const prose = doc.querySelector('.prose');
+  const ps = () => [...prose.querySelectorAll(':scope > p')];
+
+  // 5: the vertical ad goes.
+  prose.querySelectorAll('aside.ad').forEach((a) => a.remove());
+
+  // 1: banner at the top.
+  prose.insertAdjacentHTML('afterbegin', `<img class="art-banner" src="${HERE}shop-space-banner2.webp" width="1200" height="468" alt="Prevention of cross-contamination in tattooing, under a stencilled skull and crossbones">`);
+
+  // Round 2: three small skulls in the background, down the page (sizes and places fixed, irregular).
+  prose.insertAdjacentHTML('afterbegin', [[24, 63, 13, -11], [57, 4, 9, 8], [82, 68, 11, -4]].map(([t, l, w, r]) => `<img class="bg-skull" src="${HERE}shop-space-skull.webp" alt="" aria-hidden="true" style="top:${t}%;left:${l}%;width:${w}%;rotate:${r}deg">`).join(''));
+
+  // 2: three floating quotes, each level with its paragraph.
+  for (const [starts, q] of QUOTES) {
+    const p = ps().find((e) => e.textContent.trim().startsWith(starts));
+    if (p) p.insertAdjacentHTML('beforebegin', `<aside class="float-note quote" aria-label="Pull quote">${q}</aside>`);
+  }
+
+  // 4: the work station after "Surfaces and objects".
+  const oldFig = [...prose.querySelectorAll(':scope > figure')].find((fg) => /work-area/.test(fg.querySelector('img')?.src ?? ''));
+  const alt = oldFig?.querySelector('img')?.alt ?? '';
+  oldFig?.remove();
+  const hClean = [...prose.querySelectorAll(':scope > h3')].find((h) => /cleaning before/i.test(h.textContent));
+  hClean.insertAdjacentHTML('beforebegin', `
+    <section class="mm-sheet distressed ws" aria-label="A prepared work station">
+      <svg class="filters" aria-hidden="true" focusable="false"><filter id="mm-rough"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter></svg>
+      <ol>${ITEMS.map((t, i) => `<li data-n="${i + 1}" tabindex="0"><b>${i + 1}.</b><span>${t}</span></li>`).join('')}</ol>
+      <div class="fig"><img src="${HERE}shop-space-workstation.webp" width="1315" height="1029" alt="${alt}">${Object.entries(SPOTS).map(([n, [x, y]]) => `<button type="button" class="spot" data-n="${n}" style="left:${x}%;top:${y}%" aria-label="${ITEMS[n - 1]}"></button>`).join('')}</div>
+    </section>`);
+
+  // 6: endnotes and bibliography into a small block under a rule.
+  const hEnd = [...prose.querySelectorAll(':scope > h3')].find((h) => /endnotes/i.test(h.textContent));
+  if (hEnd) {
+    const refs = doc.createElement('div'); refs.className = 'refs'; hEnd.before(refs);
+    let n = hEnd; while (n) { const nx = n.nextElementSibling; refs.append(n); n = nx; }
+  }
+  for (const e of prose.querySelectorAll('*')) cid(prose, e);
+
+  // Link list and callouts.
+  const ws = prose.querySelector('.ws');
+  const on = (n) => { ws.querySelectorAll('.on').forEach((e) => e.classList.remove('on')); if (!n) return; ws.querySelector(`li[data-n="${n}"]`).classList.add('on'); ws.querySelector(`.spot[data-n="${n}"]`).classList.add('on'); };
+  ws.addEventListener('mouseover', (e) => { const t = e.target.closest('li[data-n], .spot'); if (t) on(t.dataset.n); });
+  ws.addEventListener('mouseleave', () => on(null));
+  ws.addEventListener('click', (e) => { const t = e.target.closest('li[data-n], .spot'); if (t) on(t.dataset.n); });
+  ws.addEventListener('focusin', (e) => { const t = e.target.closest('li[data-n], .spot'); if (t) on(t.dataset.n); });
+}
+
+function place(f) {
+  const doc = f.contentDocument, w = f.contentWindow; if (!doc) return;
+  if (state.look === 'top') return w.scrollTo(0, 0);
+  const el = doc.querySelector({ zones: '.float-note.quote', ws: '.ws', refs: '.refs' }[state.look]);
+  if (el) w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY - 140);
+}
+
+const qs = () => Object.entries(state).map(([k, v]) => `${k}=${v}`).join('&');
+
+if (params.get('full')) {
+  document.body.classList.add('full');
+  const f = document.createElement('iframe'); f.id = 'fullframe'; f.src = PAGE; f.title = 'Mockup';
+  f.addEventListener('load', () => { apply(f); if (state.look !== 'top') setTimeout(() => place(f), 600); });
+  document.body.appendChild(f);
+} else {
+  for (const nav of document.querySelectorAll('.tabs')) {
+    const k = nav.dataset.k;
+    for (const [v, [label]] of Object.entries(OPTS[k])) {
+      const b = document.createElement('button'); b.textContent = label; b.dataset.v = v;
+      b.addEventListener('click', () => { state[k] = v; scrollAll(); mark(); });
+      nav.appendChild(b);
+    }
+  }
+  const wrap = document.querySelector('.devices');
+  const frames = DEVICES.map((d) => {
+    const fig = document.createElement('figure'); const box = document.createElement('div'); box.className = 'frame';
+    const f = document.createElement('iframe'); f.title = d.name; f.width = d.w; f.height = d.h; box.appendChild(f);
+    const cap = document.createElement('figcaption'); cap.innerHTML = `<b>${d.name} · ${d.w}×${d.h}</b>`;
+    fig.append(box, cap); wrap.appendChild(fig);
+    f.addEventListener('load', () => { apply(f); if (state.look !== 'top') setTimeout(() => place(f), 600); });
+    return { d, f, box };
+  });
+  const layout = () => {
+    const avail = Math.min(window.innerWidth - 32, 1500); const scale = Math.min(1, Math.max(0.25, (avail - 60) / 2450));
+    for (const { d, f, box } of frames) { const s = d.w < 600 ? Math.max(scale * 1.5, 0.5) : scale; f.style.width = d.w + 'px'; f.style.height = d.h + 'px'; f.style.transform = `scale(${s})`; box.style.width = d.w * s + 12 + 'px'; box.style.height = d.h * s + 12 + 'px'; }
+  };
+  function mark() {
+    history.replaceState(null, '', '?' + qs());
+    document.querySelectorAll('.tabs').forEach((nav) => nav.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === state[nav.dataset.k]))));
+    document.querySelector('.openlink').href = '?' + qs() + '&full=1';
+  }
+  function scrollAll() { for (const { f } of frames) place(f); }
+  function show() { for (const { f } of frames) f.src = PAGE + '?r=' + Date.now(); }
+  window.addEventListener('resize', layout); layout(); mark(); show();
+}
+</script>
+</body>
+</html>
