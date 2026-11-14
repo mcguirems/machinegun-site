@@ -5,15 +5,12 @@ section: "Coloring Contest"
 question: What's on a chimp's mind outside a tattoo shop?
 order: 13
 printPages: "40-41"
-todo:
-  - "Back cover placed (26 Oct 2026): coopstuff-back-cover.jpg."
-  - "Ads placed (26 Oct 2026): machinegun-tshirts.jpg, tattoo-tv.jpg."
-  - "Title, label and topic match the print contents page (26 Oct 2026); former title Coloring Contest."
-  - "Images are from phone photos (2026-10-23); replace with scans."
-  - "Pages restored from phone photos of the print copy (not in the PDF). Check the transcription against a scan when one is made."
 ---
 
-<figure><img src="/issues/01/img/coloring-contest-chimps.jpg" alt="Line drawing to color: two chimps riding a tricycle with “Rosebud” on the frame past a tattoo shop window, one holding a tattoo machine and dreaming of a peeled banana, with a picket fence and a parking meter" loading="lazy"></figure>
+<!-- Rebuilt after Mike's notes (Nov 2026): his redrawn chimps (transparent PNG, downloadable) on aged work paper; rules in marker on worn note paper. Styles: "Coloring Contest" block in src/styles/article-features.css. -->
+<figure class="cc-art mm-sheet distressed"><svg class="filters" aria-hidden="true" focusable="false"><filter id="mm-rough"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter></svg><img src="/issues/01/img/coloring-contest-chimps.webp" width="1064" height="1343" alt="Line drawing to color: two chimps riding a tricycle with “Rosebud” on the frame past a tattoo shop window, one holding a tattoo machine and dreaming of a peeled banana, with a picket fence and a parking meter"><a class="cc-dl" href="/issues/01/img/coloring-contest-chimps.png" download="machinegun-coloring-contest.png" aria-label="Download the drawing to colour (transparent PNG)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg><span>Download to colour</span></a></figure>
+
+<section class="cc-rules marker mm-sheet distressed" aria-labelledby="machinegun-magazine-coloring-contest-rules">
 
 ### Machinegun Magazine coloring contest rules
 
@@ -33,13 +30,6 @@ todo:
 14. Winning entries will be published in the next issue of Machinegun Magazine.
 15. Chances of winning will be determined based on number of complete entries received.
 
-Entries must be mailed to: Machinegun Magazine, Coloring Contest, c/o Eikon Device Inc., 692 McKay Street, Kingston, ON, Canada K7M 7G2.
+<p class="end">Entries must be mailed to: Machinegun Magazine, Coloring Contest, c/o Eikon Device Inc., 692 McKay Street, Kingston, ON, Canada K7M 7G2.</p>
 
-<aside class="ad ad-spread" aria-label="Advertisements">
-<p class="ad-label"><span>Advertisement</span><span>Machinegun Magazine · Tattoo TV · No. 1, 2001</span></p>
-<div class="ad-pair">
-<img src="/issues/01/ads/machinegun-tshirts.jpg" alt="Machinegun Magazine t-shirt ad: five black shirts numbered #1488 Green Monster, #1489 Hiram Maxim, #1490 Machinegun Kid, #1491 Autoclave Cookbook and #1492 Tony Machinegun, with “Check out all of our merchandise at www.machinegunmagazine.com”" loading="lazy">
-<img src="/issues/01/ads/tattoo-tv.jpg" alt="Tattoo TV ad from Tuff City Tattoos: two VHS tapes and “Spanning the globe to bring the best of the tattoo world to your tv,” $19.95 an issue with a free sheet of limited edition flash, a list of future featured artists and convention coverage cities" loading="lazy">
-</div>
-<p class="ad-note">Original ads, reproduced as printed. Prices, phone numbers and addresses are from 2001.</p>
-</aside>
+</section>

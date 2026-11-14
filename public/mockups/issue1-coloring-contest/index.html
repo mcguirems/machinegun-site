@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coloring Contest Layout</title>
+<meta name="robots" content="noindex">
+<style>
+  /* Mockup only (Issue 1, Coloring Contest, print pp40–41). */
+  :root { --ink: #141414; --red: #d3302a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f2ec; color: var(--ink); font: 16px/1.5 -apple-system, "Helvetica Neue", sans-serif; }
+  header, .tabs, .about, .devices { max-width: 1500px; margin: 0 auto; padding-inline: 16px; }
+  header { padding-top: 20px; }
+  h1 { margin: 0 0 4px; font: 400 34px/1 Impact, "Anton", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  header p { margin: 0 0 8px; max-width: 100ch; color: #3d3b37; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+  .tabs .lbl { font-weight: 700; margin-right: 4px; min-width: 150px; }
+  .tabs button { font: inherit; font-weight: 600; padding: 7px 12px; border: 2px solid var(--ink); background: #fff; cursor: pointer; border-radius: 0; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .about { padding-top: 12px; }
+  .about a { color: var(--red); font-weight: 600; }
+  .devices { display: flex; flex-wrap: wrap; gap: 24px 20px; align-items: flex-start; padding-top: 16px; padding-bottom: 60px; }
+  figure { margin: 0; }
+  .frame { position: relative; overflow: hidden; border: 6px solid var(--ink); border-radius: 18px; background: #fff; }
+  .frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+  figcaption { margin-top: 6px; font-size: 13px; }
+  figcaption b { display: block; font-size: 14px; }
+  body.full { overflow: hidden; }
+  body.full > *:not(#fullframe) { display: none; }
+  #fullframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Issue 1: Coloring Contest</h1>
+  <p><b>Round 3.</b> The ads (T-shirts, Tattoo TV) are removed.</p>
+  <p><b>Round 2.</b> Marker only. The ruled rules card is now old, worn note paper: darker yellowed stock with rough torn edges, faded blue rules and red margin, a stain, a ring and a fold across the middle. The drawing now sits on the same aged work paper as Machine Measurements, and is your transparent version, so the paper shows through. The download button saves that transparent PNG (colouring_contest_tr.png, 1064 × 1343).</p>
+  <p><b>Round 1</b> (Mike's three notes).</p>
+  <p>1. <b>Your redrawn chimps</b> replace the phone photo of the print page.</p>
+  <p>2. <b>Download button</b>: a round red button with a download arrow sits on the drawing's bottom edge at the right, clear of the art, labelled "Download to colour". Tap it to save the full-size PNG (1064 × 1334) to the device. On iPhone and iPad, Safari asks to download it first, then it's in Files › Downloads.</p>
+  <p>3. <b>Rules shrunk</b> and set in handwriting, on a ruled note-paper card. On iPad landscape and desktop they run in two columns. The mailing address stays at the end of the card.</p>
+  <ul>
+    <li><b>A · Marker:</b> Permanent Marker, the felt-pen font the site already loads.</li>
+    <li><b>B · Neat hand:</b> Patrick Hand, a lighter, tidier handwriting (a new Google font for the site).</li>
+  </ul>
+  <p>As on the last four articles, the text column is widened on iPad landscape and desktop. The ads stay for now (not in your notes). The Preview only box is gone.</p>
+</header>
+<nav class="tabs" data-k="look" aria-label="Scroll frames to"><span class="lbl">Scroll frames to:</span></nav>
+<section class="about"><p><a class="openlink" href="#">Open this full-screen on this device →</a></p></section>
+<section class="devices"></section>
+
+<script>
+const OPTS = {
+  look: { top: ['Top'], rules: ['Rules'] },
+};
+const DEVICES = [
+  { name: 'iPhone portrait', w: 390, h: 760 },
+  { name: 'iPad portrait', w: 820, h: 1180 },
+  { name: 'iPad landscape', w: 1180, h: 820 },
+  { name: 'Desktop', w: 1440, h: 900 },
+];
+const HERE = '/mockups/issue1-coloring-contest/';
+const PAGE = '/issues/01/coloring-contest/';
+
+const CSS = `
+  .todo { display: none; }
+  /* Wide 900px column on iPad landscape and desktop, as the last four articles. */
+  @media (min-width: 901px) { .wrap.body:has(.cc-rules) > .prose { grid-column: 1 / -1; max-width: 900px; } }
+
+  /* 1 + 2: the drawing with a download button on its corner. */
+  .body .prose .cc-art { position: relative; margin: 0 0 2.6em; padding: clamp(12px, 3vw, 30px); }
+  .body .prose .cc-art img { display: block; width: 100%; height: auto; background: none; box-shadow: none; border: 0; }
+  .body .prose .cc-art.distressed::after { content: none; }
+  .body .prose .cc-dl { position: absolute; bottom: -20px; right: 18px; display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px 9px 10px; border-radius: 999px; background: var(--issue-accent, #d3302a); color: #fff; font-family: var(--display); font-size: 16px; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; box-shadow: 0 3px 0 #141414, 0 6px 14px rgba(0,0,0,.25); transition: transform .12s; }
+  .body .prose .cc-dl:hover { transform: translateY(-2px); }
+  .body .prose .cc-dl:active { transform: translateY(1px); box-shadow: 0 1px 0 #141414; }
+  .body .prose .cc-dl:focus-visible { outline: 3px solid #141414; outline-offset: 3px; }
+  .body .prose .cc-dl svg { width: 22px; height: 22px; flex: none; }
+  @media (max-width: 640px) { .body .prose .cc-dl { padding: 11px; } .body .prose .cc-dl span { display: none; } }
+
+  /* 3: rules, small, handwritten, on ruled note paper. */
+  .body .prose .cc-rules { margin: 0 0 1.6em; padding: 20px 24px 18px 48px; color: #2a2620; transform: rotate(.6deg); }
+  /* Older, worn note paper: darker yellowed stock, faded rules and margin, stains and a fold. */
+  .body .prose .cc-rules.distressed::before { background-color: #efe2bd; }
+  .body .prose .cc-rules.distressed::after { inset: 6px; right: 6px; bottom: 6px; width: auto; height: auto; border-radius: 0; transform: none; z-index: 0; mix-blend-mode: multiply;
+    background:
+      radial-gradient(ellipse 140px 90px at 82% 18%, rgba(150, 100, 40, .16), transparent 70%),
+      radial-gradient(circle at 12% 88%, transparent 34px, rgba(120, 80, 30, .14) 36px, rgba(120, 80, 30, .05) 44px, transparent 48px),
+      linear-gradient(180deg, transparent 49.6%, rgba(90, 60, 20, .12) 50%, rgba(255, 255, 255, .25) 50.4%, transparent 51%),
+      linear-gradient(90deg, transparent 30px, rgba(190, 60, 50, .28) 30px, rgba(190, 60, 50, .28) 32px, transparent 32px),
+      repeating-linear-gradient(transparent 0 25px, rgba(70, 100, 160, .17) 25px 26px); }
+  .body .prose .cc-rules > * { position: relative; z-index: 1; }
+  @media (max-width: 640px) { .body .prose .cc-rules { padding: 16px 14px 14px 42px; } }
+  .body .prose .cc-rules h3 { margin: 0 0 6px; font-size: clamp(16px, 1.8vw, 19px); line-height: 26px; }
+  .body .prose .cc-rules ol { margin: 0; padding-left: 1.4em; }
+  .body .prose .cc-rules li, .body .prose .cc-rules p { margin: 0; font-size: 15px; line-height: 26px; }
+  .body .prose .cc-rules p { margin-top: 6px; }
+  .body .prose .cc-rules.marker { font-family: "Permanent Marker", cursive; }
+  .body .prose .cc-rules.marker li, .body .prose .cc-rules.marker p { font-size: 13.5px; letter-spacing: .01em; }
+  .body .prose .cc-rules.marker h3 { font-family: "Permanent Marker", cursive; font-weight: 400; }
+  @media (min-width: 901px) { .body .prose .cc-rules ol { columns: 2; column-gap: 34px; } .body .prose .cc-rules li { break-inside: avoid; } }
+`;
+
+const params = new URLSearchParams(location.search);
+const state = {};
+for (const k of Object.keys(OPTS)) state[k] = OPTS[k][params.get(k)] ? params.get(k) : Object.keys(OPTS[k])[0];
+
+function cid(from, el) { for (const at of [...from.attributes]) if (at.name.startsWith('data-astro-cid')) el.setAttribute(at.name, ''); return el; }
+
+function apply(f) {
+  const doc = f.contentDocument, win = f.contentWindow;
+  if (!doc || !win.location.pathname.startsWith(PAGE)) return;
+  const s = doc.createElement('style'); s.textContent = CSS; doc.head.appendChild(s);
+  const prose = doc.querySelector('.prose');
+
+  // Round 3: ads go.
+  prose.querySelectorAll('aside.ad').forEach((a) => a.remove());
+
+  // 1 + 2: new drawing, with a download button.
+  const fig = [...prose.querySelectorAll(':scope > figure')].find((fg) => /chimps/.test(fg.querySelector('img')?.src ?? ''));
+  const alt = fig?.querySelector('img')?.alt ?? '';
+  fig?.insertAdjacentHTML('beforebegin', `<figure class="cc-art mm-sheet distressed"><svg class="filters" aria-hidden="true" focusable="false"><filter id="mm-rough"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter></svg><img src="${HERE}coloring-contest-chimps-tr.webp" width="1064" height="1343" alt="${alt}"><a class="cc-dl" href="${HERE}coloring-contest-chimps-tr.png" download="machinegun-coloring-contest.png" aria-label="Download the drawing to colour (transparent PNG)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg><span>Download to colour</span></a></figure>`);
+  fig?.remove();
+
+  // 3: rules card (heading, list and the mailing address).
+  const h = [...prose.querySelectorAll(':scope > h3')].find((e) => /rules/i.test(e.textContent));
+  if (h) {
+    const card = doc.createElement('section'); card.className = 'cc-rules marker mm-sheet distressed';
+    card.setAttribute('aria-labelledby', h.id); h.before(card);
+    const ol = h.nextElementSibling, addr = ol?.nextElementSibling;
+    card.append(h); if (ol?.tagName === 'OL') card.append(ol); if (addr?.tagName === 'P' && /mailed to/i.test(addr.textContent)) { addr.classList.add('end'); card.append(addr); }
+  }
+  for (const e of prose.querySelectorAll('*')) cid(prose, e);
+}
+
+function place(f) {
+  const doc = f.contentDocument, w = f.contentWindow; if (!doc) return;
+  if (state.look === 'top') return w.scrollTo(0, 0);
+  const el = doc.querySelector('.cc-rules');
+  if (el) w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY - 100);
+}
+const qs = () => Object.entries(state).map(([k, v]) => `${k}=${v}`).join('&');
+
+if (params.get('full')) {
+  document.body.classList.add('full');
+  const f = document.createElement('iframe'); f.id = 'fullframe'; f.src = PAGE; f.title = 'Mockup';
+  f.addEventListener('load', () => { apply(f); if (state.look !== 'top') setTimeout(() => place(f), 600); });
+  document.body.appendChild(f);
+} else {
+  for (const nav of document.querySelectorAll('.tabs')) {
+    const k = nav.dataset.k;
+    for (const [v, [label]] of Object.entries(OPTS[k])) {
+      const b = document.createElement('button'); b.textContent = label; b.dataset.v = v;
+      b.addEventListener('click', () => { state[k] = v; mark(); if (k === 'look') scrollAll(); else show(); });
+      nav.appendChild(b);
+    }
+  }
+  const wrap = document.querySelector('.devices');
+  const frames = DEVICES.map((d) => {
+    const fig = document.createElement('figure'); const box = document.createElement('div'); box.className = 'frame';
+    const f = document.createElement('iframe'); f.title = d.name; f.width = d.w; f.height = d.h; box.appendChild(f);
+    const cap = document.createElement('figcaption'); cap.innerHTML = `<b>${d.name} · ${d.w}×${d.h}</b>`;
+    fig.append(box, cap); wrap.appendChild(fig);
+    f.addEventListener('load', () => { apply(f); if (state.look !== 'top') setTimeout(() => place(f), 600); });
+    return { d, f, box };
+  });
+  const layout = () => {
+    const avail = Math.min(window.innerWidth - 32, 1500); const scale = Math.min(1, Math.max(0.25, (avail - 60) / 2450));
+    for (const { d, f, box } of frames) { const s = d.w < 600 ? Math.max(scale * 1.5, 0.5) : scale; f.style.width = d.w + 'px'; f.style.height = d.h + 'px'; f.style.transform = `scale(${s})`; box.style.width = d.w * s + 12 + 'px'; box.style.height = d.h * s + 12 + 'px'; }
+  };
+  function mark() {
+    history.replaceState(null, '', '?' + qs());
+    document.querySelectorAll('.tabs').forEach((nav) => nav.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === state[nav.dataset.k]))));
+    document.querySelector('.openlink').href = '?' + qs() + '&full=1';
+  }
+  function scrollAll() { for (const { f } of frames) place(f); }
+  function show() { for (const { f } of frames) f.src = PAGE + '?r=' + Date.now(); }
+  window.addEventListener('resize', layout); layout(); mark(); show();
+}
+</script>
+</body>
+</html>

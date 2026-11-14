@@ -75,8 +75,8 @@
 /* Wide text column (900px) on iPad landscape and desktop for sheet pages and banner-strip pages;
    the Note box above the text matches it. */
 @media (min-width: 901px) {
-  .wrap.body:has(.mm-sheet:not(.cs-sheet)) > .prose, .wrap.body:has(.wh-banner) > .prose, .wrap.body:has(.yp-band) > .prose, .wrap.body:has(.ac-recipe) > .prose { grid-column: 1 / -1; max-width: 900px; }
-  .wrap.body:has(.mm-sheet:not(.cs-sheet)) > .note, .wrap.body:has(.wh-banner) > .note, .wrap.body:has(.yp-band) > .note, .wrap.body:has(.ac-recipe) > .note { grid-column: 1 / -1; max-width: 900px; box-sizing: border-box; }
+  .wrap.body:has(.mm-sheet:not(.cs-sheet)) > .prose, .wrap.body:has(.wh-banner) > .prose, .wrap.body:has(.yp-band) > .prose, .wrap.body:has(.ac-recipe) > .prose, .wrap.body:has(.cl-board) > .prose { grid-column: 1 / -1; max-width: 900px; }
+  .wrap.body:has(.mm-sheet:not(.cs-sheet)) > .note, .wrap.body:has(.wh-banner) > .note, .wrap.body:has(.yp-band) > .note, .wrap.body:has(.ac-recipe) > .note, .wrap.body:has(.cl-board) > .note { grid-column: 1 / -1; max-width: 900px; box-sizing: border-box; }
 }
 .body .prose .mm-sheet { position: relative; margin: 8px 0 0; padding: clamp(14px, 3.4vw, 36px); background: #fff; border: 1.5px solid var(--ink); box-shadow: 0 10px 28px rgba(40, 30, 10, .16); color: #1d1c1a; }
 .body .prose .mm-sheet .fig { position: relative; margin: 0 0 clamp(16px, 3vw, 30px); }
@@ -427,3 +427,76 @@
 .body .prose .ac-recipe::after { content: ""; display: block; clear: both; }
 @media (max-width: 640px) { .body .prose .ac-recipe, .body .prose[data-section="Autoclave Cookbook"] > blockquote { padding: 16px 16px 12px; border-radius: 14px; } }
 @media (max-width: 640px) { .body .prose .ac-ing { grid-template-columns: 1fr; } .body .prose .ac-ing figure { order: -1; } }
+
+/* ---------- Coloring Contest (Issue 1) ---------- */
+/* The drawing on aged work paper, with a download button on its bottom edge (saves the transparent PNG). */
+.body .prose .cc-art { position: relative; margin: 0 0 2.6em; padding: clamp(12px, 3vw, 30px); }
+.body .prose .cc-art img { display: block; width: 100%; height: auto; background: none; box-shadow: none; border: 0; }
+.body .prose .cc-art.distressed::after { content: none; }
+.body .prose .cc-dl { position: absolute; bottom: -20px; right: 18px; display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px 9px 10px; border-radius: 999px; background: var(--issue-accent, #d3302a); color: #fff; font-family: var(--display); font-size: 16px; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; box-shadow: 0 3px 0 #141414, 0 6px 14px rgba(0,0,0,.25); transition: transform .12s; }
+.body .prose .cc-dl:hover { transform: translateY(-2px); }
+.body .prose .cc-dl:active { transform: translateY(1px); box-shadow: 0 1px 0 #141414; }
+.body .prose .cc-dl:focus-visible { outline: 3px solid #141414; outline-offset: 3px; }
+.body .prose .cc-dl svg { width: 22px; height: 22px; flex: none; }
+@media (max-width: 640px) { .body .prose .cc-dl { padding: 11px; } .body .prose .cc-dl span { display: none; } }
+
+/* Rules, small, in marker, on worn ruled note paper. */
+.body .prose .cc-rules { margin: 0 0 1.6em; padding: 20px 24px 18px 48px; color: #2a2620; transform: rotate(.6deg); }
+/* Older, worn note paper: darker yellowed stock, faded rules and margin, stains and a fold. */
+.body .prose .cc-rules.distressed::before { background-color: #efe2bd; }
+.body .prose .cc-rules.distressed::after { inset: 6px; right: 6px; bottom: 6px; width: auto; height: auto; border-radius: 0; transform: none; z-index: 0; mix-blend-mode: multiply;
+  background:
+    radial-gradient(ellipse 140px 90px at 82% 18%, rgba(150, 100, 40, .16), transparent 70%),
+    radial-gradient(circle at 12% 88%, transparent 34px, rgba(120, 80, 30, .14) 36px, rgba(120, 80, 30, .05) 44px, transparent 48px),
+    linear-gradient(180deg, transparent 49.6%, rgba(90, 60, 20, .12) 50%, rgba(255, 255, 255, .25) 50.4%, transparent 51%),
+    linear-gradient(90deg, transparent 30px, rgba(190, 60, 50, .28) 30px, rgba(190, 60, 50, .28) 32px, transparent 32px),
+    repeating-linear-gradient(transparent 0 25px, rgba(70, 100, 160, .17) 25px 26px); }
+.body .prose .cc-rules > * { position: relative; z-index: 1; }
+@media (max-width: 640px) { .body .prose .cc-rules { padding: 16px 14px 14px 42px; } }
+.body .prose .cc-rules h3 { margin: 0 0 6px; font-size: clamp(16px, 1.8vw, 19px); line-height: 26px; }
+.body .prose .cc-rules ol { margin: 0; padding-left: 1.4em; }
+.body .prose .cc-rules li, .body .prose .cc-rules p { margin: 0; font-size: 15px; line-height: 26px; }
+.body .prose .cc-rules p { margin-top: 6px; }
+.body .prose .cc-rules.marker { font-family: "Permanent Marker", cursive; }
+.body .prose .cc-rules.marker li, .body .prose .cc-rules.marker p { font-size: 13.5px; letter-spacing: .01em; }
+.body .prose .cc-rules.marker h3 { font-family: "Permanent Marker", cursive; font-weight: 400; }
+@media (min-width: 901px) { .body .prose .cc-rules ol { columns: 2; column-gap: 34px; } .body .prose .cc-rules li { break-inside: avoid; } }
+
+/* ---------- Classifieds (Issue 1): newspaper-row collage ---------- */
+/* Pieces in a row grow by their aspect ratio (--r), so a row shares one height with no cropping. */
+/* "Your shop here", the site's sponsor panel as a collage piece. */
+.body .prose .cl-shop { align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 8px; padding: 22px 20px; box-sizing: border-box; outline: 1.5px solid var(--ink); outline-offset: 3px;
+  background: var(--issue-alt, #aab1e3); background-image: radial-gradient(color-mix(in srgb, var(--issue-ink, #141414) 22%, transparent) 1.4px, transparent 1.6px); background-size: 10px 10px; }
+.body .prose .cl-shop .kicker { margin: 0; font-family: var(--type); font-size: 14px; background: var(--issue-ink, #141414); color: var(--paper); padding: 2px 8px; }
+.body .prose .cl-shop .name { font-family: var(--sfx); font-size: clamp(40px, 6.4vw, 70px); line-height: .92; letter-spacing: .02em; color: var(--issue-accent, #d3302a); -webkit-text-stroke: 2px var(--issue-ink, #141414); text-decoration: none; }
+.body .prose .cl-shop .name:hover, .body .prose .cl-shop .name:focus-visible { text-decoration: underline; text-decoration-thickness: 3px; }
+.body .prose .cl-shop .ghost { margin: 0; font-family: var(--type); font-size: 13px; line-height: 1.35; color: var(--issue-ink, #141414); }
+@media (max-width: 640px) { .body .prose .cl-shop { padding: 28px 18px; } }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.body .prose .cl-board { --gap: 14px; margin: 0 0 1em; }
+.body .prose .cl-row { display: flex; gap: var(--gap); margin-bottom: var(--gap); align-items: flex-start; }
+.body .prose .cl-item { position: relative; margin: 0; min-width: 0; flex: calc(var(--r)) 1 0; }
+.body .prose .cl-item img { display: block; width: 100%; height: auto; margin: 0; border: 0; box-shadow: none; background: #fff; }
+.body .prose .cl-texts { display: flex; flex-direction: column; justify-content: center; gap: 0; padding: 4px 2px; background: transparent; font-size: clamp(14px, 1.5vw, 16px); line-height: 1.4; }
+.body .prose .cl-texts p { margin: 0; padding: 10px 2px; border-top: 1.5px solid var(--ink); }
+.body .prose .cl-texts p + p { border-bottom: 1.5px solid var(--ink); }
+.body .prose .cl-texts em { color: #6d6a63; }
+
+/* Newspaper rows: thin rules round each piece. */
+.body .prose .cl-board .cl-item img { outline: 1.5px solid var(--ink); outline-offset: 3px; }
+.body .prose .cl-board .cl-item.turn img { outline: 0; }
+
+/* Phones: one piece per row. */
+@media (max-width: 640px) {
+  .body .prose .cl-row { flex-direction: column; }
+  .body .prose .cl-item { flex: none; width: 100%; }
+  .body .prose .cl-item.speed { width: 62%; align-self: center; }
+  /* Terminal City and Clear Clipcord stay side by side on phones (each alone would be very tall). */
+  .body .prose .cl-board .cl-row:has(.terminal) { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .body .prose .cl-board .cl-row:has(.terminal) > .terminal, .body .prose .cl-board .cl-row:has(.terminal) > .clipcord { flex: calc(var(--r)) 1 calc(var(--r) * 40%); width: auto; }
+  .body .prose .cl-board .cl-row:has(.terminal) > .speed { flex: 0 0 62%; }
+}
+
+/* The overlay ad keeps the expand button look from ads.css; here only its frame is reset. */
+.body .prose aside.cl-item.ad { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }

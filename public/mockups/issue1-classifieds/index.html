@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classifieds Layout</title>
+<meta name="robots" content="noindex">
+<style>
+  /* Mockup only (Issue 1, Classifieds, print p42 plus the ads from pp41–44). */
+  :root { --ink: #141414; --red: #d3302a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f2ec; color: var(--ink); font: 16px/1.5 -apple-system, "Helvetica Neue", sans-serif; }
+  header, .tabs, .about, .devices { max-width: 1500px; margin: 0 auto; padding-inline: 16px; }
+  header { padding-top: 20px; }
+  h1 { margin: 0 0 4px; font: 400 34px/1 Impact, "Anton", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  header p { margin: 0 0 8px; max-width: 100ch; color: #3d3b37; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+  .tabs .lbl { font-weight: 700; margin-right: 4px; min-width: 150px; }
+  .tabs button { font: inherit; font-weight: 600; padding: 7px 12px; border: 2px solid var(--ink); background: #fff; cursor: pointer; border-radius: 0; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .about { padding-top: 12px; }
+  .about a { color: var(--red); font-weight: 600; }
+  .devices { display: flex; flex-wrap: wrap; gap: 24px 20px; align-items: flex-start; padding-top: 16px; padding-bottom: 60px; }
+  figure { margin: 0; }
+  .frame { position: relative; overflow: hidden; border: 6px solid var(--ink); border-radius: 18px; background: #fff; }
+  .frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+  figcaption { margin-top: 6px; font-size: 13px; }
+  figcaption b { display: block; font-size: 14px; }
+  body.full { overflow: hidden; }
+  body.full > *:not(#fullframe) { display: none; }
+  #fullframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Issue 1: Classifieds</h1>
+  <p><b>Round 3.</b> All twelve pieces are Mike's cleaned scans (trimmed to their printed borders), including the Turn stuff header and the speed-reading ad. The same files also replace the old crops used elsewhere on the site (for example the Coopstuff back cover).</p>
+  <p><b>Round 2.</b> Layout A (newspaper rows) only. The Note box at the top is removed. A "Your shop here" piece joins the collage beside Stigmata, in the site's sponsor-panel style (blue dot screen, "Sponsor this page", red outlined lettering, linking to the advertise page), with the line "In 2001 a classified ran $10 for 20 words."</p>
+  <p><b>Round 1</b> (Mike's four notes). The speed-reading ad opens full page each time a frame loads.</p>
+  <p>1. <b>Page 42 first</b>, with "Turn stuff you have into money … CLASSIFIEDS" as the top piece (cut from your page 42 photo, cleaned up). Its text is still on the page for screen readers.</p>
+  <p>2. <b>The other pages as separate pieces</b>, in this order: Machinegun wants to hear from you and the two reader classifieds (live text), Hiram Maxim, Catfish Noodlin', Little Vinnie's; then page 43: Terminal City, Clear Clipcord, Stigmata; then the colour ads last: T-shirts, Tattoo TV.</p>
+  <p>3. <b>"A Lesson in Speed Reading"</b> opens full page when the page loads (5 seconds, "Got it" to close, as the ads in Issues 3 and 4), then shrinks into its place in the collage, next to Terminal City and Clear Clipcord.</p>
+  <p>4. <b>Three layouts:</b></p>
+  <ul>
+    <li><b>A · Newspaper rows:</b> straight rows, every piece in a row the same height so nothing is cropped or left with gaps; thin black rules, like the print page.</li>
+    <li><b>B · Pinboard:</b> the same rows, but each piece tilted a little and taped up on a kraft-paper board.</li>
+    <li><b>C · Masonry:</b> three columns on desktop, two on iPad, pieces stacked down each column at their own heights.</li>
+  </ul>
+  <p>On phones every layout is one piece per row, full width, except Terminal City and Clear Clipcord, which stay side by side; the tall speed-reading ad is kept narrower. The text column is widened on iPad landscape and desktop. The two old ad boxes and the Preview only box are gone.</p>
+</header>
+<nav class="tabs" data-k="look" aria-label="Scroll frames to"><span class="lbl">Scroll frames to:</span></nav>
+<section class="about"><p><a class="openlink" href="#">Open this full-screen on this device →</a></p></section>
+<section class="devices"></section>
+
+<script>
+const OPTS = {
+  lay: { a: ['A · Newspaper rows'] },
+  look: { top: ['Top'], p43: ['Page 43 ads'], colour: ['Colour ads'] },
+};
+const DEVICES = [
+  { name: 'iPhone portrait', w: 390, h: 760 },
+  { name: 'iPad portrait', w: 820, h: 1180 },
+  { name: 'iPad landscape', w: 1180, h: 820 },
+  { name: 'Desktop', w: 1440, h: 900 },
+];
+const HERE = '/mockups/issue1-classifieds/';
+const PAGE = '/issues/01/classifieds/';
+const ADS = '/issues/01/ads/';
+
+// Rows (desktop and iPad); r = aspect ratio (width / height) so every piece in a row shares one height.
+const ROWS = [
+  [{ id: 'turn', src: HERE + 'turn-stuff.webp', r: 1400 / 621, alt: 'Turn stuff you have into money: a grinning salesman holding a fan of dollar bills beside the classified rules and rates, over the word CLASSIFIEDS' }],
+  [{ id: 'wants', src: ADS + 'machinegun-wants-to-hear.jpg', r: 1400 / 630 }, { id: 'texts', text: true, r: 1.5 }],
+  [{ id: 'hiram', src: ADS + 'hiram-maxim-merch.jpg', r: 1400 / 941 }, { id: 'catfish', src: ADS + 'catfish-noodlin.jpg', r: 1400 / 1073 }],
+  [{ id: 'vinnie', src: ADS + 'little-vinnies-tattoos.jpg', r: 1400 / 586 }],
+  [{ id: 'terminal', src: ADS + 'terminal-city-2002.jpg', r: 1400 / 1830 }, { id: 'clipcord', src: ADS + 'eikon-clear-clipcord.jpg', r: 926 / 1922 }, { id: 'speed', src: ADS + 'eikon-meter-speed-reading.jpg', r: 589 / 1924, overlay: true }],
+  [{ id: 'stigmata', src: ADS + 'stigmata-design.jpg', r: 1400 / 1069 }, { id: 'yours', shop: true, r: .95 }],
+  [{ id: 'tshirts', src: ADS + 'machinegun-tshirts.jpg', r: 1400 / 1243 }, { id: 'tattootv', src: ADS + 'tattoo-tv.jpg', r: 1400 / 917 }],
+];
+const TILT = { yours: 0, turn: -.6, wants: 1.4, texts: -1.1, hiram: -1.8, catfish: 1.6, vinnie: .8, terminal: -1.4, clipcord: 1.9, speed: -1, stigmata: .7, tshirts: -1.5, tattootv: 1.2 };
+
+const CSS = `
+  .todo { display: none; }
+  /* Round 2: the Note box is removed. */
+  .wrap.body > .note { display: none; }
+  /* Round 2: "Your shop here", the site's sponsor panel as a collage piece. */
+  .body .prose .cl-shop { align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 8px; padding: 22px 20px; box-sizing: border-box; outline: 1.5px solid var(--ink); outline-offset: 3px;
+    background: var(--issue-alt, #aab1e3); background-image: radial-gradient(color-mix(in srgb, var(--issue-ink, #141414) 22%, transparent) 1.4px, transparent 1.6px); background-size: 10px 10px; }
+  .body .prose .cl-shop .kicker { margin: 0; font-family: var(--type); font-size: 14px; background: var(--issue-ink, #141414); color: var(--paper); padding: 2px 8px; }
+  .body .prose .cl-shop .name { font-family: var(--sfx); font-size: clamp(40px, 6.4vw, 70px); line-height: .92; letter-spacing: .02em; color: var(--issue-accent, #d3302a); -webkit-text-stroke: 2px var(--issue-ink, #141414); text-decoration: none; }
+  .body .prose .cl-shop .name:hover, .body .prose .cl-shop .name:focus-visible { text-decoration: underline; text-decoration-thickness: 3px; }
+  .body .prose .cl-shop .ghost { margin: 0; font-family: var(--type); font-size: 13px; line-height: 1.35; color: var(--issue-ink, #141414); }
+  @media (max-width: 640px) { .body .prose .cl-shop { padding: 28px 18px; } }
+  @media (min-width: 901px) { .wrap.body:has(.cl-board) > .prose, .wrap.body:has(.cl-board) > .note { grid-column: 1 / -1; max-width: 900px; box-sizing: border-box; } }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .body .prose .cl-board { --gap: 14px; margin: 0 0 1em; }
+  .body .prose .cl-row { display: flex; gap: var(--gap); margin-bottom: var(--gap); align-items: flex-start; }
+  .body .prose .cl-item { position: relative; margin: 0; min-width: 0; flex: var(--r) 1 0; }
+  .body .prose .cl-item img { display: block; width: 100%; height: auto; margin: 0; border: 0; box-shadow: none; background: #fff; }
+  .body .prose .cl-texts { display: flex; flex-direction: column; justify-content: center; gap: 0; padding: 4px 2px; background: transparent; font-size: clamp(14px, 1.5vw, 16px); line-height: 1.4; }
+  .body .prose .cl-texts p { margin: 0; padding: 10px 2px; border-top: 1.5px solid var(--ink); }
+  .body .prose .cl-texts p + p { border-bottom: 1.5px solid var(--ink); }
+  .body .prose .cl-texts em { color: #6d6a63; }
+
+  /* A: newspaper rows, thin rules. */
+  .body .prose .cl-board.a .cl-item img { outline: 1.5px solid var(--ink); outline-offset: 3px; }
+  .body .prose .cl-board.a .cl-item.turn img { outline: 0; }
+
+  /* B: pinboard. */
+  .body .prose .cl-board.b { --gap: 22px; padding: 26px 22px 6px; border-radius: 6px; background-color: #c79f6b;
+    background-image: radial-gradient(rgba(90,55,20,.18) 1px, transparent 1.4px), radial-gradient(rgba(255,240,210,.18) 1px, transparent 1.4px);
+    background-size: 7px 7px, 11px 11px; box-shadow: inset 0 0 0 6px #7a5a33, inset 0 0 30px rgba(60,35,10,.35); }
+  .body .prose .cl-board.b .cl-item { transform: rotate(var(--t)); }
+  .body .prose .cl-board.b .cl-item img, .body .prose .cl-board.b .cl-texts { box-shadow: 0 6px 14px rgba(40,25,5,.35); }
+  .body .prose .cl-board.b .cl-texts { background: #f6efdc; padding: 10px 14px; }
+  .body .prose .cl-board.b .cl-item::before { content: ""; position: absolute; z-index: 2; top: -11px; left: 50%; width: 74px; height: 22px; transform: translateX(-50%) rotate(calc(var(--t) * -2)); background: rgba(245, 235, 200, .72); box-shadow: 0 1px 2px rgba(0,0,0,.18); }
+
+  /* C: masonry columns. */
+  .body .prose .cl-board.c { columns: 3; column-gap: var(--gap); }
+  @media (max-width: 900px) { .body .prose .cl-board.c { columns: 2; } }
+  .body .prose .cl-board.c .cl-row { display: contents; }
+  .body .prose .cl-board.c .cl-item { display: block; break-inside: avoid; margin: 0 0 var(--gap); }
+  .body .prose .cl-board.c .cl-item img { outline: 1.5px solid var(--ink); outline-offset: 3px; }
+  .body .prose .cl-board.c .cl-item.turn img { outline: 0; }
+  .body .prose .cl-board.c .cl-item.turn { column-span: all; margin-bottom: calc(var(--gap) * 1.6); }
+  .body .prose .cl-board.c .cl-texts { outline: 0; }
+
+  /* Phones: one piece per row. */
+  @media (max-width: 640px) {
+    .body .prose .cl-row { flex-direction: column; }
+    .body .prose .cl-item { flex: none; width: 100%; }
+    .body .prose .cl-item.speed { width: 62%; align-self: center; }
+    /* Terminal City and Clear Clipcord stay side by side on phones (each alone would be very tall). */
+    .body .prose .cl-board:not(.c) .cl-row:has(.terminal) { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+    .body .prose .cl-board:not(.c) .cl-row:has(.terminal) > .terminal, .body .prose .cl-board:not(.c) .cl-row:has(.terminal) > .clipcord { flex: var(--r) 1 calc(var(--r) * 40%); width: auto; }
+    .body .prose .cl-board:not(.c) .cl-row:has(.terminal) > .speed { flex: 0 0 62%; }
+    .body .prose .cl-board.c { columns: 1; }
+    .body .prose .cl-board.b { padding: 20px 14px 4px; }
+  }
+
+  /* The overlay ad keeps the expand button look from ads.css; here only its frame is reset. */
+  .body .prose aside.cl-item.ad { padding: 0; border: 0; background: none; box-shadow: none; }
+`;
+
+const params = new URLSearchParams(location.search);
+const state = {};
+for (const k of Object.keys(OPTS)) state[k] = OPTS[k][params.get(k)] ? params.get(k) : Object.keys(OPTS[k])[0];
+
+function cid(from, el) { for (const at of [...from.attributes]) if (at.name.startsWith('data-astro-cid')) el.setAttribute(at.name, ''); return el; }
+
+function apply(f) {
+  const doc = f.contentDocument, win = f.contentWindow;
+  if (!doc || !win.location.pathname.startsWith(PAGE)) return;
+  const s = doc.createElement('style'); s.textContent = CSS; doc.head.appendChild(s);
+  const prose = doc.querySelector('.prose');
+
+  // Keep the alt text of the existing ads, then clear the old page body.
+  const alts = {};
+  prose.querySelectorAll('img').forEach((i) => { alts[i.src.split('/').pop()] = i.alt; });
+  const ps = [...prose.querySelectorAll(':scope > p')];
+  const intro = ps.slice(0, 3).map((p) => p.innerHTML);                      // "Turn stuff", rules, rates
+  const classifieds = ps.filter((p) => /Jonesy|Japanese Hand/.test(p.textContent)).map((p) => p.innerHTML);
+  const altOf = (src) => alts[src.split('/').pop()] ?? '';
+  const extraAlt = { 'little-vinnies-tattoos.jpg': "Little Vinnie's Tattoos ad: a fan of flash sheets and catalogue covers beside the Little Vinnie's Tattoos logo, a phone number and “Call for our new 20 page catalog”", 'terminal-city-2002.jpg': 'Terminal City 2002 tattoo convention poster: a tattooed pin-up girl hugging a giant cherry, April 12 to 14 in downtown Vancouver', 'eikon-clear-clipcord.jpg': 'Eikon ad: “Clear clipcord wire.” Silicone insulated clipcord wire, lightweight, flexible, easily cleaned and can be autoclaved, now available in clear', 'stigmata-design.jpg': 'Stigmata Design ad: “The Church of the Sub Dermis” in a triangle with a crosshair, beside a caduceus and a chart of piercing, tattooing and supplies. “Join the congregation”', 'machinegun-tshirts.jpg': 'Machinegun Magazine t-shirt ad: five black shirts, #1488 Green Monster to #1492 Tony Machinegun, on yellow', 'tattoo-tv.jpg': 'Tattoo TV ad from Tuff City Tattoos: two VHS tapes and “Spanning the globe to bring the best of the tattoo world to your tv,” $19.95 an issue', 'eikon-meter-speed-reading.jpg': 'Eikon Meter ad: “A lesson in speed reading.” Text on reading machine speed, duty cycle and voltage, then “The pros know how fast their machines run... Eikon meters tell them!” over the meter', 'machinegun-wants-to-hear.jpg': 'Machinegun Magazine ad: “Submissions wanted, no experience necessary” stamped over newspaper classifieds, and “Machinegun wants to hear from you. Send us: feedback on issue #1, letters to the editor, mechanical questions”' };
+
+  prose.querySelectorAll(':scope > *').forEach((e) => e.remove());
+
+  const item = (it) => {
+    if (it.shop) return `<aside class="cl-item cl-shop yours" aria-label="Sponsor" style="--r:${it.r}"><p class="kicker">Sponsor this page</p><a class="name" href="/advertise/">Your shop here</a><p class="ghost">In 2001 a classified ran $10 for 20 words.</p></aside>`;
+    if (it.text) return `<div class="cl-item cl-texts texts" style="--r:${it.r};--t:${TILT[it.id]}deg">${classifieds.map((c) => `<p>${c}</p>`).join('')}</div>`;
+    const alt = it.alt ?? (altOf(it.src) || extraAlt[it.src.split('/').pop()] || '');
+    const img = `<img src="${it.src}" alt="${alt.replace(/"/g, '&quot;')}" loading="lazy">`;
+    if (it.overlay) return `<aside class="cl-item ad ${it.id}" data-overlay="5" aria-label="Advertisement: Eikon Meter" style="--r:${it.r};--t:${TILT[it.id]}deg"><p class="slot-title" hidden>Original Issue Ad 2001</p>${img}</aside>`;
+    return `<figure class="cl-item ${it.id}" style="--r:${it.r};--t:${TILT[it.id]}deg">${img}</figure>`;
+  };
+  prose.insertAdjacentHTML('beforeend', `<div class="sr-only"><h2>${intro[0]}</h2><p>${intro[1]}</p><p>${intro[2]}</p></div>
+    <div class="cl-board ${state.lay}">${ROWS.map((row) => `<div class="cl-row">${row.map(item).join('')}</div>`).join('')}</div>`);
+  for (const e of prose.querySelectorAll('*')) cid(prose, e);
+
+  // 3: the speed-reading ad opens full page, then shrinks into its place (same look as the site's ad overlay).
+  const ad = prose.querySelector('aside[data-overlay]'); const img = ad.querySelector('img');
+  img.loading = 'eager';
+  setTimeout(async () => {
+    const ov = doc.createElement('div'); ov.className = 'ad-overlay';
+    ov.innerHTML = '<p class="ad-overlay-title">Original Issue Ad 2001</p><img class="ad-overlay-img" alt=""><div class="ad-overlay-timer"><i></i></div><button type="button" class="ad-overlay-close">Got it <span class="skull" aria-hidden="true"></span></button>';
+    const big = ov.querySelector('.ad-overlay-img'); big.src = img.src; big.alt = img.alt;
+    doc.body.appendChild(ov);
+    try { await big.decode(); } catch {}
+    ov.querySelector('.ad-overlay-timer').style.width = big.getBoundingClientRect().width + 'px';
+    img.style.visibility = 'hidden';
+    ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900 });
+    ov.querySelector('.ad-overlay-timer i').animate([{ width: '0%' }, { width: '100%' }], { duration: 5000, fill: 'forwards' });
+    let done = false;
+    const close = () => {
+      if (done) return; done = true;
+      const from = big.getBoundingClientRect(), to = img.getBoundingClientRect();
+      ov.querySelectorAll('.ad-overlay-title, .ad-overlay-timer, .ad-overlay-close').forEach((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }));
+      ov.animate([{ backgroundColor: getComputedStyle(ov).backgroundColor }, { backgroundColor: 'transparent' }], { duration: 650, fill: 'forwards' });
+      big.animate([{ transform: 'none' }, { transform: `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${to.width / from.width})` }], { duration: 650, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' }).onfinish = () => { img.style.visibility = ''; ov.remove(); };
+    };
+    setTimeout(close, 5000);
+    ov.querySelector('.ad-overlay-close').addEventListener('click', close);
+    ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+  }, 500);
+}
+
+function place(f) {
+  const doc = f.contentDocument, w = f.contentWindow; if (!doc) return;
+  if (state.look === 'top') return w.scrollTo(0, 0);
+  const el = doc.querySelector({ p43: '.cl-item.terminal', colour: '.cl-item.tshirts' }[state.look]);
+  if (el) w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY - 100);
+}
+const qs = () => Object.entries(state).map(([k, v]) => `${k}=${v}`).join('&');
+
+if (params.get('full')) {
+  document.body.classList.add('full');
+  const f = document.createElement('iframe'); f.id = 'fullframe'; f.src = PAGE; f.title = 'Mockup';
+  f.addEventListener('load', () => { apply(f); if (state.look !== 'top') setTimeout(() => place(f), 600); });
+  document.body.appendChild(f);
+} else {
+  for (const nav of document.querySelectorAll('.tabs')) {
+    const k = nav.dataset.k;
+    for (const [v, [label]] of Object.entries(OPTS[k])) {
+      const b = document.createElement('button'); b.textContent = label; b.dataset.v = v;
+      b.addEventListener('click', () => { state[k] = v; mark(); if (k === 'look') scrollAll(); else show(); });
+      nav.appendChild(b);
+    }
+  }
+  const wrap = document.querySelector('.devices');
+  const frames = DEVICES.map((d) => {
+    const fig = document.createElement('figure'); const box = document.createElement('div'); box.className = 'frame';
+    const f = document.createElement('iframe'); f.title = d.name; f.width = d.w; f.height = d.h; box.appendChild(f);
+    const cap = document.createElement('figcaption'); cap.innerHTML = `<b>${d.name} · ${d.w}×${d.h}</b>`;
+    fig.append(box, cap); wrap.appendChild(fig);
+    f.addEventListener('load', () => { apply(f); if (state.look !== 'top') setTimeout(() => place(f), 600); });
+    return { d, f, box };
+  });
+  const layout = () => {
+    const avail = Math.min(window.innerWidth - 32, 1500); const scale = Math.min(1, Math.max(0.25, (avail - 60) / 2450));
+    for (const { d, f, box } of frames) { const s = d.w < 600 ? Math.max(scale * 1.5, 0.5) : scale; f.style.width = d.w + 'px'; f.style.height = d.h + 'px'; f.style.transform = `scale(${s})`; box.style.width = d.w * s + 12 + 'px'; box.style.height = d.h * s + 12 + 'px'; }
+  };
+  function mark() {
+    history.replaceState(null, '', '?' + qs());
+    document.querySelectorAll('.tabs').forEach((nav) => nav.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === state[nav.dataset.k]))));
+    document.querySelector('.openlink').href = '?' + qs() + '&full=1';
+  }
+  function scrollAll() { for (const { f } of frames) place(f); }
+  function show() { for (const { f } of frames) f.src = PAGE + '?r=' + Date.now(); }
+  window.addEventListener('resize', layout); layout(); mark(); show();
+}
+</script>
+</body>
+</html>
