@@ -4,11 +4,9 @@ import Base from '../layouts/Base.astro';
 import CoverStack from '../components/CoverStack.astro';
 import StackIntro from '../components/StackIntro.astro';
 import ComicIntro from '../components/ComicIntro.astro';
-import { showAll } from '../lib/issues';
+import { isOut, monYear } from '../lib/issues';
 
 const issues = (await getCollection('issues')).sort((a, b) => a.data.number - b.data.number);
-// Local preview and the review build show every cover face up; the live site follows `released`.
-const previewAll = showAll;
 ---
 <Base title="Machinegun Magazine" issue={1}>
   {/* First visit: the comic. ?intro replays it; ?intro=stack shows the cover-stack intro. */}
@@ -19,18 +17,19 @@ const previewAll = showAll;
     <p class="tagline">Eight issues about tattoo machines, 2001 to 2007, back in circulation one at a time.</p>
   </header>
   <main class="wrap home-main">
-    <CoverStack issues={issues} previewAll={previewAll} />
+    <CoverStack issues={issues} />
     <section class="index" aria-labelledby="issues-h">
       <h2 id="issues-h">The issues</h2>
       <ol>
         {issues.map((i) => {
           const slug = String(i.data.number).padStart(2, '0');
-          const out = previewAll || i.data.released;
+          const out = isOut(i);
           return (
             <li>
-              {out ? <a href={`/issues/${slug}/`}>No. {i.data.number}</a> : <span>No. {i.data.number}</span>}
+              {/* Coming-soon issues open their coming-soon page. */}
+              <a href={out ? `/issues/${slug}/` : `/coming-soon/${slug}/`}>No. {i.data.number}</a>
               <span class="season">{i.data.season}</span>
-              {!out && <span class="soon">coming soon</span>}
+              {!out && <span class="soon">Coming {monYear.format(i.data.releaseDate)}</span>}
             </li>
           );
         })}
@@ -49,7 +48,7 @@ const previewAll = showAll;
   .index li { display: flex; gap: 10px; align-items: baseline; border-bottom: 1px solid #d8d5cc; padding-block: 6px; }
   .index a, .index li > span:first-child { font-family: var(--display); font-size: 20px; color: var(--ink); text-decoration-color: var(--issue-accent, #d3302a); text-underline-offset: 3px; }
   .season { font-family: var(--type); font-size: 14px; }
-  .soon { margin-left: auto; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #6b6a66; }
+  .soon { margin-left: auto; font-family: var(--sfx); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; color: var(--issue-accent, #d3302a); }
 
   /* Phones: smaller title capped by screen height, roomier masthead, and each issue
      row tappable right to the screen edge for one-handed use. */

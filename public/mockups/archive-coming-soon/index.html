@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coming Soon Archive</title>
+<meta name="robots" content="noindex">
+<style>
+  /* Mockup only (Archive page: Issue 2 shown as coming soon (test before Issues 3–8)). */
+  :root { --ink: #141414; --red: #d3302a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f2ec; color: var(--ink); font: 16px/1.5 -apple-system, "Helvetica Neue", sans-serif; }
+  header, .tabs, .about, .devices { max-width: 1500px; margin: 0 auto; padding-inline: 16px; }
+  header { padding-top: 20px; }
+  h1 { margin: 0 0 4px; font: 400 34px/1 Impact, "Anton", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  header p { margin: 0 0 8px; max-width: 100ch; color: #3d3b37; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+  .tabs .lbl { font-weight: 700; margin-right: 4px; min-width: 150px; }
+  .tabs button { font: inherit; font-weight: 600; padding: 7px 12px; border: 2px solid var(--ink); background: #fff; cursor: pointer; border-radius: 0; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .about { padding-top: 12px; }
+  .about a { color: var(--red); font-weight: 600; }
+  .devices { display: flex; flex-wrap: wrap; gap: 24px 20px; align-items: flex-start; padding-top: 16px; padding-bottom: 60px; }
+  figure { margin: 0; }
+  .frame { position: relative; overflow: hidden; border: 6px solid var(--ink); border-radius: 18px; background: #fff; }
+  .frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+  figcaption { margin-top: 6px; font-size: 13px; }
+  figcaption b { display: block; font-size: 14px; }
+  body.full { overflow: hidden; }
+  body.full > *:not(#fullframe) { display: none; }
+  #fullframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Archive: issues 2–8 coming soon</h1>
+  <p><b>Round 2</b> (Mike's notes). Only Issue 1 is out. Issues 2–8 are shown as coming soon here so the whole archive can be judged; the site change would still go Issue 2 first. Use "Page" to see each kind of page and "Menu" to open it.</p>
+  <ol>
+    <li><b>Band on every coming-soon cover, at every size:</b> a black band across the cover, "COMING" over the month, in the yellow comic lettering of the coming-soon page. The red tab is gone.</li>
+    <li><b>Stacked covers:</b> a band on a cover that sits under another issue is simply hidden, like the rest of that cover. Hover or tap lifts a coming-soon cover so its band shows. On phones the covers sit in a row, so every band shows.</li>
+    <li><b>Archive menu:</b> no "Current issue", only "Past issues", and no Preview or Coming soon link.</li>
+    <li><b>Inside an issue</b> (its home, a story, or its coming-soon page): the menu has Current issue (that issue) and Past issues.</li>
+    <li><b>Published issue</b> (Issue 1): the link reads "Coming soon: Issue No. 1 →" and opens its coming-soon page, so reviewers can see that layout.</li>
+    <li><b>Coming-soon issue</b> (Issue 2, on its coming-soon page or its preview): the link reads "Preview Issue No. 2 →" and opens the real issue.</li>
+  </ol>
+  <p><b>Round 3.</b> The rules now apply to every page you reach inside a frame (tap a cover, a list entry or a menu link and keep going). Before, only the first page was changed, so a coming-soon page reached by tapping still showed the old "Coming soon: Issue No. x" link. Every coming-soon issue now reads "Preview Issue No. x →".</p>
+  <p>Past issues: Issue 1 opens normally; 2–8 read "coming [month year]" and open their coming-soon pages. The issues list on the archive does the same.</p>
+</header>
+<nav class="tabs" data-k="page" aria-label="Page"><span class="lbl">Page:</span></nav>
+<nav class="tabs" data-k="menu" aria-label="Menu"><span class="lbl">Menu:</span></nav>
+<section class="about"><p><a class="openlink" href="#">Open this full-screen on this device →</a></p></section>
+<section class="devices"></section>
+
+<script>
+const OPTS = {
+  page: { home: ['Archive'], i1: ['Issue 1 (published)'], soon2: ['Issue 2 coming-soon page'], prev2: ['Issue 2 preview'] },
+  menu: { closed: ['Closed'], open: ['Open'] },
+};
+const PAGES = { home: '/', i1: '/issues/01/', soon2: '/coming-soon/02/', prev2: '/issues/02/' };
+const DEVICES = [
+  { name: 'iPhone portrait', w: 390, h: 760 },
+  { name: 'iPad portrait', w: 820, h: 1180 },
+  { name: 'iPad landscape', w: 1180, h: 820 },
+  { name: 'Desktop', w: 1440, h: 900 },
+];
+let PAGE = '/';
+const RELEASED = new Set([1]);
+const MONTHS = { 1: 'January 2027', 2: 'February 2027', 3: 'March 2027', 4: 'April 2027', 5: 'May 2027', 6: 'June 2027', 7: 'July 2027', 8: 'August 2027' };
+const short = (n) => MONTHS[n].replace(/^(\w{3})\w*/, '$1');
+const pad = (n) => String(n).padStart(2, '0');
+try { localStorage.setItem('mg-intro-seen', '1'); } catch {}
+
+const CSS = `
+  /* Coming-soon lettering, as on the coming-soon pages (Bangers, yellow, dark outline and drop). */
+  .cs-letter { font-family: var(--sfx); text-transform: uppercase; line-height: .9; letter-spacing: .02em; color: #f2d43a; -webkit-text-stroke: 1.5px #1a1214; paint-order: stroke fill; text-shadow: 3px 3px 0 #1a1214; }
+  .card .soon-b { position: absolute; z-index: 3; left: 0; right: 0; top: 30%; display: grid; justify-items: center; gap: 2px; padding: 9px 6px 7px; background: #141414; transform: rotate(-4deg); pointer-events: none; }
+  .card .soon-b span { font-size: clamp(20px, 2.6vw, 32px); }
+  .card .soon-b span + span { font-size: clamp(14px, 1.9vw, 23px); }
+  .card.soon:hover, .card.soon:focus-within { transform: rotate(var(--rot)) translateY(-28px); z-index: 50; }
+  @media (max-width: 640px) {
+    .card .soon-b { padding: 6px 4px 5px; }
+    .card .soon-b span { font-size: 18px; }
+    .card .soon-b span + span { font-size: 12px; }
+    .card.soon:hover, .card.soon:focus-within { transform: translateY(-8px); }
+    .index ol li span.soon2 { margin-left: 0; }
+  }
+  .index li .soon2 { margin-left: auto; font-family: var(--sfx); font-size: 15px; letter-spacing: .04em; text-transform: uppercase; color: var(--issue-accent, #d3302a); }
+`;
+
+const params = new URLSearchParams(location.search);
+const state = {};
+for (const k of Object.keys(OPTS)) state[k] = OPTS[k][params.get(k)] ? params.get(k) : Object.keys(OPTS[k])[0];
+PAGE = PAGES[state.page];
+
+function cid(from, el) { for (const at of [...from.attributes]) if (at.name.startsWith('data-astro-cid')) el.setAttribute(at.name, ''); return el; }
+
+async function apply(f) {
+  const doc = f.contentDocument, win = f.contentWindow;
+  // Every page reached inside a frame follows the new rules, not just the first one.
+  if (!doc || win.location.pathname.startsWith('/mockups/')) return;
+  const s = doc.createElement('style'); s.textContent = CSS; doc.head.appendChild(s);
+  const path = win.location.pathname;
+
+  if (path === '/') {
+    // Cover stack: every coming-soon issue wears the band and opens its coming-soon page.
+    doc.querySelectorAll('.card').forEach((card) => {
+      const n = Number(card.dataset.issue); if (RELEASED.has(n)) return;
+      card.classList.add('soon');
+      const a = card.querySelector('a'); if (!a) return;
+      a.href = `/coming-soon/${pad(n)}/`; a.setAttribute('aria-label', `Issue ${n}, coming ${MONTHS[n]}`);
+      a.insertAdjacentHTML('beforeend', `<span class="soon-b" aria-hidden="true"><span class="cs-letter">Coming</span><span class="cs-letter">${MONTHS[n]}</span></span>`);
+      a.querySelectorAll('span').forEach((e) => cid(a, e));
+    });
+    // Issues list.
+    doc.querySelectorAll('.index li').forEach((li) => {
+      const n = Number(li.textContent.match(/No\.\s*(\d)/)?.[1]); if (!n || RELEASED.has(n)) return;
+      const l = li.querySelector('a'); if (l) l.href = `/coming-soon/${pad(n)}/`;
+      li.insertAdjacentHTML('beforeend', `<span class="soon2">Coming ${short(n)}</span>`); cid(li, li.lastElementChild);
+    });
+  }
+
+  // Menu.
+  const menu = doc.querySelector('.menu-panel');
+  const groups = menu ? [...menu.querySelectorAll('details.group')] : [];
+  const link = [...(menu?.querySelectorAll('.preview-link') ?? [])].find((pl) => /coming soon/i.test(pl.textContent));
+  const m = path.match(/^\/(?:issues|coming-soon)\/(\d{2})\//); const here = m ? Number(m[1]) : null;
+  if (path === '/') {
+    groups[0]?.remove();            // 3: no "Current issue" on the archive
+    link?.remove();                 // 3: no Preview / Coming soon link
+  } else if (here) {
+    // 4: Current issue is the loaded issue (on a coming-soon page the site falls back to Issue 1; borrow Issue 2's own list).
+    if (path.startsWith('/coming-soon/')) {
+      try {
+        const html = await (await fetch(`/issues/${pad(here)}/`)).text();
+        const other = new DOMParser().parseFromString(html, 'text/html').querySelector('.menu-panel details.group');
+        if (other && groups[0]) groups[0].innerHTML = other.innerHTML;
+      } catch {}
+    }
+    const a = link?.querySelector('a');
+    if (a) {
+      if (RELEASED.has(here)) { a.textContent = `Coming soon: Issue No. ${here} →`; a.href = `/coming-soon/${pad(here)}/`; }   // 5
+      else { a.textContent = `Preview Issue No. ${here} →`; a.href = `/issues/${pad(here)}/`; }                                 // 6
+    }
+  }
+  // Past issues: coming-soon issues open their coming-soon pages.
+  menu?.querySelectorAll('details.group li').forEach((li) => {
+    const a = li.querySelector('a'); const t = li.textContent; const n = Number(t.match(/No\.\s*(\d)/)?.[1]);
+    if (!n || RELEASED.has(n) || !/^No\./.test(t.trim())) return;
+    const season = (li.querySelector('span span, a span')?.textContent ?? '').split('·')[0].trim();
+    if (a && a.getAttribute('href') === `/issues/${pad(n)}/`) { a.href = `/coming-soon/${pad(n)}/`; const sp = a.querySelector('span'); if (sp) sp.textContent = `${season} · coming ${MONTHS[n]}`; }
+  });
+  if (state.menu === 'open') { doc.getElementById('site-menu')?.showPopover?.(); groups.forEach((d) => { if (d.isConnected) d.open = true; }); }
+}
+
+function place(f) { f.contentWindow?.scrollTo(0, 0); }
+const qs = () => Object.entries(state).map(([k, v]) => `${k}=${v}`).join('&');
+
+if (params.get('full')) {
+  document.body.classList.add('full');
+  const f = document.createElement('iframe'); f.id = 'fullframe'; f.src = PAGE; f.title = 'Mockup';
+  f.addEventListener('load', () => { apply(f); setTimeout(() => place(f), 600); });
+  document.body.appendChild(f);
+} else {
+  for (const nav of document.querySelectorAll('.tabs')) {
+    const k = nav.dataset.k;
+    for (const [v, [label]] of Object.entries(OPTS[k])) {
+      const b = document.createElement('button'); b.textContent = label; b.dataset.v = v;
+      b.addEventListener('click', () => { state[k] = v; mark(); show(); });
+      nav.appendChild(b);
+    }
+  }
+  const wrap = document.querySelector('.devices');
+  const frames = DEVICES.map((d) => {
+    const fig = document.createElement('figure'); const box = document.createElement('div'); box.className = 'frame';
+    const f = document.createElement('iframe'); f.title = d.name; f.width = d.w; f.height = d.h; box.appendChild(f);
+    const cap = document.createElement('figcaption'); cap.innerHTML = `<b>${d.name} · ${d.w}×${d.h}</b>`;
+    fig.append(box, cap); wrap.appendChild(fig);
+    f.addEventListener('load', () => { apply(f); setTimeout(() => place(f), 600); });
+    return { d, f, box };
+  });
+  const layout = () => {
+    const avail = Math.min(window.innerWidth - 32, 1500); const scale = Math.min(1, Math.max(0.25, (avail - 60) / 2450));
+    for (const { d, f, box } of frames) { const s = d.w < 600 ? Math.max(scale * 1.5, 0.5) : scale; f.style.width = d.w + 'px'; f.style.height = d.h + 'px'; f.style.transform = `scale(${s})`; box.style.width = d.w * s + 12 + 'px'; box.style.height = d.h * s + 12 + 'px'; }
+  };
+  function mark() {
+    history.replaceState(null, '', '?' + qs());
+    document.querySelectorAll('.tabs').forEach((nav) => nav.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === state[nav.dataset.k]))));
+    document.querySelector('.openlink').href = '?' + qs() + '&full=1';
+  }
+  function scrollAll() { for (const { f } of frames) place(f); }
+  function show() { PAGE = PAGES[state.page]; for (const { f } of frames) f.src = PAGE + '?r=' + Date.now(); }
+  window.addEventListener('resize', layout); layout(); mark(); show();
+}
+</script>
+</body>
+</html>

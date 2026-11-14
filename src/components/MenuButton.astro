@@ -1,33 +1,37 @@
 ---
 import { getCollection } from 'astro:content';
-import { slugFor, isReleased, articlesFor, articleSlug, fullTitle, reviewBuild } from '../lib/issues';
+import { slugFor, isReleased, isOut, monthYear, articlesFor, articleSlug, fullTitle, reviewBuild } from '../lib/issues';
 import { SITE } from '../site';
 
 // Red circle MENU button, bottom-right on every page. Opens a full-screen
 // panel (native popover, no script) with the current issue's articles, the
 // other issues, and the site links. The same circle reads CLOSE when open.
 const issues = (await getCollection('issues')).sort((a, b) => a.data.number - b.data.number);
-const released = issues.filter(isReleased);
-// The issue the reader is in (issue, article and coming-soon pages). Elsewhere there is
-// none, and "Current issue" shows the latest released one.
+const out = issues.filter(isOut);
+// The issue the reader is in (issue, article and coming-soon pages).
 const inIssue = Astro.url.pathname.match(/^\/(?:issues|coming-soon)\/(\d{2})\//);
 const activeNo = inIssue ? Number(inIssue[1]) : undefined;
 const active = issues.find((i) => i.data.number === activeNo);
-// An unreleased issue (its coming-soon page) has no readable stories yet, so
-// "Current issue" falls back to the latest released one.
-const currentNo = (active && isReleased(active) ? activeNo : undefined) ?? released[released.length - 1]?.data.number ?? 1;
+// The archive has no "Current issue", only Past issues (Mike, 14 Nov 2026). Inside an issue,
+// Current issue is that issue, even a coming-soon one (where its pages are built; on the live
+// site an unreleased issue's stories aren't, so it falls back). Other pages show the latest one out.
+const onArchive = Astro.url.pathname === '/';
+const currentNo = (active && isReleased(active) ? activeNo : undefined) ?? out[out.length - 1]?.data.number ?? 1;
 const current = issues.find((i) => i.data.number === currentNo);
 const stories = (await articlesFor(currentNo)).filter((a) => a.data.section !== 'Editorial');
 const base = `/issues/${slugFor(currentNo)}`;
-// Every issue has a coming-soon page; link the one for the issue the reader is in,
-// or elsewhere the next issue due out (by its `released` flag, even in preview).
-const soonNo = activeNo ?? issues.find((i) => !i.data.released)?.data.number ?? currentNo;
+// Inside an issue: one that is out links to its coming-soon page (so reviewers can see that
+// layout); one that is coming soon links to "Preview Issue No. x" (only where its pages are built).
+const issueLink = !active ? null
+  : isOut(active) ? { href: `/coming-soon/${slugFor(active.data.number)}/`, text: `Coming soon: Issue No. ${active.data.number} →` }
+  : isReleased(active) ? { href: `/issues/${slugFor(active.data.number)}/`, text: `Preview Issue No. ${active.data.number} →` }
+  : null;
 ---
 <button type="button" class:list={['menu-dot', { lifted: reviewBuild }]} popovertarget="site-menu" aria-label="Open menu">Menu</button>
 
 <div id="site-menu" popover="manual" class="menu-panel">
   <nav class="menu-body" aria-label="Site menu">
-    <details class="group">
+    {!onArchive && (<details class="group">
       <summary>Current issue <span class="caret" aria-hidden="true">▾</span></summary>
       <div class="reveal">
         <p class="which">No. {currentNo} · {current?.data.season}</p>
@@ -41,7 +45,7 @@ const soonNo = activeNo ?? issues.find((i) => !i.data.released)?.data.number ?? 
           ))}
         </ul>
       </div>
-    </details>
+    </details>)}
     <details class="group">
       <summary>Past issues <span class="caret" aria-hidden="true">▾</span></summary>
       <div class="reveal">
@@ -51,9 +55,9 @@ const soonNo = activeNo ?? issues.find((i) => !i.data.released)?.data.number ?? 
           <li>
             {i.data.number === activeNo
               ? <span class="soon here" aria-current="page">No. {i.data.number} <span>{i.data.season} · you're here</span></span>
-              : isReleased(i)
+              : isOut(i)
                 ? <a href={`/issues/${slugFor(i.data.number)}/`}>No. {i.data.number} <span>{i.data.season}</span></a>
-                : <span class="soon">No. {i.data.number} <span>{i.data.season} · coming soon</span></span>}
+                : <a href={`/coming-soon/${slugFor(i.data.number)}/`}>No. {i.data.number} <span>{i.data.season} · coming {monthYear.format(i.data.releaseDate)}</span></a>}
           </li>
         ))}
       </ul>
@@ -65,7 +69,7 @@ const soonNo = activeNo ?? issues.find((i) => !i.data.released)?.data.number ?? 
       <li><a href="/about/">About</a></li>
       <li><a href="/advertise/">Advertise</a></li>
     </ul>
-    <p class="preview-link"><a href={`/coming-soon/${slugFor(soonNo)}/`}>Coming soon: Issue No. {soonNo} →</a></p>
+    {issueLink && <p class="preview-link"><a href={issueLink.href}>{issueLink.text}</a></p>}
     {/* Replay either homepage intro (ComicIntro, StackIntro). */}
     <p class="preview-link">Intro: <a href="/?intro=comic">Comic</a> · <a href="/?intro=stack">Stack</a></p>
   </nav>

@@ -9,6 +9,11 @@ export const reviewBuild = import.meta.env.PUBLIC_REVIEW === '1';
 // Local preview and the review build show everything; the live site only builds released issues.
 export const showAll = import.meta.env.DEV || reviewBuild;
 export const isReleased = (i: CollectionEntry<'issues'>) => showAll || i.data.released;
+// Shown as out on the archive and in the menu. In preview and the review build an issue marked
+// comingSoon is shown as coming soon (its pages are still built, for MENU › Preview).
+export const isOut = (i: CollectionEntry<'issues'>) => i.data.released || (showAll && !i.data.comingSoon);
+export const monthYear = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+export const monYear = new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 export async function articlesFor(issue: number) {
   return (await getCollection('articles', (a) => a.data.issue === issue)).sort((a, b) => a.data.order - b.data.order);

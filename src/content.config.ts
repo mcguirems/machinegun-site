@@ -12,6 +12,9 @@ const issues = defineCollection({
     season: z.string(),
     releaseDate: z.coerce.date(),
     released: z.boolean().default(false),
+    // Review site: show this unreleased issue as coming soon (band on its cover, archive and
+    // menu open its coming-soon page; MENU › Preview opens the issue). Rolled out Issue 2 first.
+    comingSoon: z.boolean().default(false),
     cover: z.string().optional(),
     tagline: z.string().optional(),
     // The other three covers, shown with the front cover in the carousel at the end of

@@ -1,15 +1,12 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 
+import { isOut, monthYear as fmt } from '../lib/issues';
+
 interface Props {
   issues: CollectionEntry<'issues'>[];
-  // Treat every issue as released (local preview), so all covers show face up.
-  previewAll?: boolean;
 }
-const { issues, previewAll = false } = Astro.props;
-
-const isOut = (i: CollectionEntry<'issues'>) => previewAll || i.data.released;
-const fmt = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const { issues } = Astro.props;
 
 // Back to front: No. 8 at the bottom of the pile, No. 1 on top.
 const ordered = [...issues].sort((a, b) => b.data.number - a.data.number);
@@ -32,15 +29,15 @@ const fan = (num: number) => ({ back: num - 1, rot: (6 - (num - 1) * 4.5).toFixe
             alt={out ? `Machinegun Magazine issue ${issue.data.number} cover, ${issue.data.season}` : ''}
             width="900" height="1385" decoding="async"
           />
-          {!out && <span class="sleeve" aria-hidden="true"><span>Coming {fmt.format(issue.data.releaseDate)}</span></span>}
-          <span class="tag">{label}{!out && ' · coming soon'}</span>
+          {!out && <span class="band" aria-hidden="true"><span>Coming</span><span>{fmt.format(issue.data.releaseDate)}</span></span>}
+          <span class="tag">{label}</span>
         </>
       );
       return (
         <li class:list={['card', { out }]} style={(({ back, rot }) => `--i:${i};--num:${issue.data.number};--back:${back};--rot:${rot}deg`)(fan(issue.data.number))} data-issue={issue.data.number}>
           {out
             ? <a href={`/issues/${String(issue.data.number).padStart(2, '0')}/`} aria-label={`Read issue ${issue.data.number}, ${issue.data.season}`}>{body}</a>
-            : <div aria-label={`Issue ${issue.data.number}, coming ${fmt.format(issue.data.releaseDate)}`}>{body}</div>}
+            : <a href={`/coming-soon/${String(issue.data.number).padStart(2, '0')}/`} aria-label={`Issue ${issue.data.number}, coming ${fmt.format(issue.data.releaseDate)}`}>{body}</a>}
         </li>
       );
     })}
@@ -76,7 +73,7 @@ const fan = (num: number) => ({ back: num - 1, rot: (6 - (num - 1) * 4.5).toFixe
     border-radius: 2px;
     box-shadow: 0 1px 0 rgba(0,0,0,.25), 6px 10px 18px rgba(0,0,0,.28);
   }
-  .card.out:hover, .card.out:focus-within { transform: rotate(var(--rot)) translateY(-28px); z-index: 50; }
+  .card:hover, .card:focus-within { transform: rotate(var(--rot)) translateY(-28px); z-index: 50; }
   .card a:focus-visible { outline: 3px solid var(--issue-accent, #d3302a); outline-offset: 4px; }
   .tag {
     position: absolute; left: 50%; bottom: -34px; translate: -50% 0;
@@ -85,19 +82,18 @@ const fan = (num: number) => ({ back: num - 1, rot: (6 - (num - 1) * 4.5).toFixe
     opacity: 0; transition: opacity .2s;
   }
   .card:hover .tag, .card:focus-within .tag { opacity: 1; }
-  /* Unreleased: art hidden under a printed paper sleeve. */
-  .sleeve {
-    position: absolute; inset: 0; border-radius: 2px;
-    background:
-      repeating-linear-gradient(-45deg, rgba(0,0,0,.05) 0 6px, transparent 6px 12px),
-      #ede9df;
-    display: grid; place-items: end center; padding-bottom: 18%;
-    box-shadow: inset 0 0 0 3px #141414;
+  /* Coming soon: a black band across the cover, "COMING" over the month, in the coming-soon
+     page's lettering. A cover under another issue hides its band with it; hover or tap lifts it. */
+  .band {
+    position: absolute; z-index: 1; left: 0; right: 0; top: 30%; pointer-events: none;
+    display: grid; justify-items: center; gap: 2px; padding: 9px 6px 7px; background: #141414; transform: rotate(-4deg);
   }
-  .sleeve span {
-    font-family: var(--display); text-transform: uppercase; letter-spacing: .04em;
-    font-size: clamp(14px, 1.6vw, 20px); background: #141414; color: #ede9df; padding: 4px 10px;
+  .band span {
+    font-family: var(--sfx); text-transform: uppercase; line-height: .9; letter-spacing: .02em;
+    color: #f2d43a; -webkit-text-stroke: 1.5px #1a1214; paint-order: stroke fill; text-shadow: 3px 3px 0 #1a1214;
+    font-size: clamp(20px, 2.6vw, 32px);
   }
+  .band span + span { font-size: clamp(14px, 1.9vw, 23px); }
 
   /* Phones: a swipeable row in issue order, No. 1 first. */
   @media (max-width: 640px) {
@@ -108,7 +104,10 @@ const fan = (num: number) => ({ back: num - 1, rot: (6 - (num - 1) * 4.5).toFixe
       padding: 8px 16px 48px; margin-inline: -16px;
     }
     .card { position: relative; top: auto; left: auto; flex: 0 0 var(--card); transform: none; scroll-snap-align: center; order: var(--num); }
-    .card.out:hover, .card.out:focus-within { transform: translateY(-8px); }
+    .card:hover, .card:focus-within { transform: translateY(-8px); }
+    .band { padding: 6px 4px 5px; }
+    .band span { font-size: 18px; }
+    .band span + span { font-size: 12px; }
     .tag { opacity: 1; }
     /* Smaller covers so the issue list shows on the first screen; plain labels below the shadow. */
     .stack-wrap { padding-block: 4px 28px; }
