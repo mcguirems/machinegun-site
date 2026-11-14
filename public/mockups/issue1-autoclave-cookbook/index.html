@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autoclave Cookbook Layout</title>
+<meta name="robots" content="noindex">
+<style>
+  /* Mockup only (Issue 1, Autoclave Cookbook, print pp38–39). */
+  :root { --ink: #141414; --red: #d3302a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f2ec; color: var(--ink); font: 16px/1.5 -apple-system, "Helvetica Neue", sans-serif; }
+  header, .tabs, .about, .devices { max-width: 1500px; margin: 0 auto; padding-inline: 16px; }
+  header { padding-top: 20px; }
+  h1 { margin: 0 0 4px; font: 400 34px/1 Impact, "Anton", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  header p { margin: 0 0 8px; max-width: 100ch; color: #3d3b37; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+  .tabs .lbl { font-weight: 700; margin-right: 4px; min-width: 150px; }
+  .tabs button { font: inherit; font-weight: 600; padding: 7px 12px; border: 2px solid var(--ink); background: #fff; cursor: pointer; border-radius: 0; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .about { padding-top: 12px; }
+  .about a { color: var(--red); font-weight: 600; }
+  .devices { display: flex; flex-wrap: wrap; gap: 24px 20px; align-items: flex-start; padding-top: 16px; padding-bottom: 60px; }
+  figure { margin: 0; }
+  .frame { position: relative; overflow: hidden; border: 6px solid var(--ink); border-radius: 18px; background: #fff; }
+  .frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+  figcaption { margin-top: 6px; font-size: 13px; }
+  figcaption b { display: block; font-size: 14px; }
+  body.full { overflow: hidden; }
+  body.full > *:not(#fullframe) { display: none; }
+  #fullframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Issue 1: Autoclave Cookbook</h1>
+  <p><b>Round 5.</b> "Admit it now. You've been wondering." is set like the page title: the same slab type, at the same size.</p>
+  <p><b>Round 4.</b> The franks photo is smaller and floats on the right at the top of the franks frame, so the intro line and the steps wrap round it (about a third of the frame wide on iPad landscape and desktop, a bit wider on iPad portrait, full width on phones). The Note box at the top ("A joke column…") is removed.</p>
+  <p><b>Round 3.</b> The opening hotdog photo is the franks picture, so it moves out of the top of the page and into the franks frame, beside the three steps (as the ribs photo sits beside its ingredients). On phones it sits above the steps.</p>
+  <p><b>Round 2.</b> Both recipe frames are the soft blue (the pink and mint options are gone). The Basics card gets the same kind of outline as the blue frames, a darker shade of its own yellow.</p>
+  <p><b>Round 1</b> (Mike's four notes). </p>
+  <p>1. <b>Ads removed</b> (Eikon Meter, Little Vinnie's). The Preview only box is gone.</p>
+  <p>2. <b>Autoclave Cookery Basics</b>: round corners, a lighter issue yellow, no side rule.</p>
+  <p>3. <b>Both recipes in their own round-cornered frames</b>, in colours that sit opposite the yellow:</p>
+  <ul>
+    <li><b>A · Issue blue + pink:</b> ribs on the issue's soft blue, franks on its soft pink.</li>
+    <li><b>B · Blue + mint:</b> ribs on soft blue, franks on a pale mint green.</li>
+  </ul>
+  <p>The end mark "MM" stays after the last line ("…Pass the peanuts."), now inside the franks frame.</p>
+  <p>As on the last three articles, the text column is widened on iPad landscape and desktop, and the Note box matches it.</p>
+  <p>4. <b>Ribs photo:</b> brightened from the dark phone photo and redone as a warm four-colour halftone (red, orange, cream dots), set beside the ingredient list inside the ribs frame. On phones it sits above the list.</p>
+</header>
+<nav class="tabs" data-k="look" aria-label="Scroll frames to"><span class="lbl">Scroll frames to:</span></nav>
+<section class="about"><p><a class="openlink" href="#">Open this full-screen on this device →</a></p></section>
+<section class="devices"></section>
+
+<script>
+const OPTS = {
+  look: { top: ['Top'], basics: ['Basics'], ribs: ['Ribs'], franks: ['Franks'] },
+};
+const DEVICES = [
+  { name: 'iPhone portrait', w: 390, h: 760 },
+  { name: 'iPad portrait', w: 820, h: 1180 },
+  { name: 'iPad landscape', w: 1180, h: 820 },
+  { name: 'Desktop', w: 1440, h: 900 },
+];
+const HERE = '/mockups/issue1-autoclave-cookbook/';
+const PAGE = '/issues/01/autoclave-cookbook/';
+
+const CSS = `
+  .todo { display: none; }
+  /* Round 5: "Admit it now. You've been wondering." set like the page title (slab, same size). */
+  .body .prose > p.ac-lead { margin: .2em 0 .7em; font-family: var(--slab); font-weight: 400; font-size: clamp(30px, 4.6vw, 58px); line-height: 1; text-wrap: balance; color: var(--ink); }
+  .body .prose > p.ac-lead strong { font-weight: 400; }
+  /* Round 4: the Note box ("A joke column…") is removed. */
+  .wrap.body > .note { display: none; }
+  /* End mark: the last paragraph now sits inside the franks frame, so it is marked p.end
+     (the shared p.end rule is widened to reach inside frames). */
+  .body .prose:has(p.end) > p:last-of-type:not(.end)::after { content: none; }
+  .body .prose p.end::after { content: var(--end-mark, "MM"); display: inline-block; margin-left: .45em; font-family: var(--display); font-size: .78em; line-height: 1; letter-spacing: .04em; color: color-mix(in srgb, var(--ink) 38%, transparent); vertical-align: baseline; }
+  /* Wide 900px column on iPad landscape and desktop (as the last three articles), Note box to match. */
+  @media (min-width: 901px) { .wrap.body:has(.ac-recipe) > .prose, .wrap.body:has(.ac-recipe) > .note { grid-column: 1 / -1; max-width: 900px; box-sizing: border-box; } }
+
+  /* 2: basics card, round corners, lighter issue yellow. */
+  .body .prose blockquote.ac-basics { margin: 1.8em 0; padding: 20px 24px 16px; --ac-bg: color-mix(in srgb, var(--issue-ground, #f2c230) 38%, #fffaf0); border: 2px solid color-mix(in srgb, var(--ac-bg) 55%, var(--ink)); border-radius: 18px; background: var(--ac-bg); font-style: normal; }
+  .body .prose blockquote.ac-basics > :first-child { margin-top: 0; }
+  .body .prose blockquote.ac-basics > :last-child { margin-bottom: 0; }
+
+  /* 3: recipe frames. */
+  .body .prose .ac-recipe { clear: both; margin: 2em 0; padding: 22px 26px 18px; border-radius: 18px; background: var(--ac-bg); border: 2px solid color-mix(in srgb, var(--ac-bg) 55%, var(--ink)); }
+  .body .prose .ac-recipe > :first-child { margin-top: 0; }
+  .body .prose .ac-recipe > :last-child { margin-bottom: 0; }
+  .body .prose .ac-recipe h3 { margin-top: 0; }
+  .body .prose .ac-recipe table { background: transparent; }
+  .body .prose .ac-recipe { --ac-bg: #e2e5f7; }
+
+  /* 4: ribs photo beside the ingredient list. */
+  .body .prose .ac-ing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 22px; align-items: start; margin: 1.2em 0; }
+  .body .prose .ac-ing table, .body .prose .ac-ing ol { margin: 0; width: 100%; }
+  .body .prose .ac-ing figure { margin: 0; }
+  .body .prose .ac-ing img { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: none; border: 0; background: none; }
+  /* Round 4: franks photo floats right, smaller, so the text wraps round it. */
+  .body .prose .ac-float { margin: 0 0 1em; }
+  .body .prose .ac-float img { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: none; border: 0; background: none; }
+  @media (min-width: 641px) { .body .prose .ac-float { float: right; width: 42%; margin: 4px 0 14px 24px; } }
+  @media (min-width: 901px) { .body .prose .ac-float { width: 34%; } }
+  .body .prose .ac-recipe::after { content: ""; display: block; clear: both; }
+  @media (max-width: 640px) { .body .prose .ac-recipe, .body .prose blockquote.ac-basics { padding: 16px 16px 12px; border-radius: 14px; } }
+  @media (max-width: 640px) { .body .prose .ac-ing { grid-template-columns: 1fr; } .body .prose .ac-ing figure { order: -1; } }
+`;
+
+const params = new URLSearchParams(location.search);
+const state = {};
+for (const k of Object.keys(OPTS)) state[k] = OPTS[k][params.get(k)] ? params.get(k) : Object.keys(OPTS[k])[0];
+
+function cid(from, el) { for (const at of [...from.attributes]) if (at.name.startsWith('data-astro-cid')) el.setAttribute(at.name, ''); return el; }
+
+function apply(f) {
+  const doc = f.contentDocument, win = f.contentWindow;
+  if (!doc || !win.location.pathname.startsWith(PAGE)) return;
+  const s = doc.createElement('style'); s.textContent = CSS; doc.head.appendChild(s);
+  const prose = doc.querySelector('.prose');
+
+  // Round 5: the opening line becomes a title.
+  const lead = prose.querySelector(':scope > p');
+  if (lead && /^Admit it now/.test(lead.textContent.trim())) lead.classList.add('ac-lead');
+
+  // 1: ads go.
+  prose.querySelectorAll('aside.ad').forEach((a) => a.remove());
+
+  // 2: basics card.
+  prose.querySelector(':scope > blockquote')?.classList.add('ac-basics');
+
+  // 3: wrap each recipe (from its h3 to the next h3 or the end) in a frame.
+  const hs = [...prose.querySelectorAll(':scope > h3')];
+  hs.forEach((h, i) => {
+    const box = doc.createElement('section');
+    box.className = 'ac-recipe ' + (/ribs/i.test(h.textContent) ? 'ribs' : 'franks');
+    box.setAttribute('aria-labelledby', h.id);
+    h.before(box);
+    let n = h; while (n && n !== hs[i + 1]) { const nx = n.nextElementSibling; box.append(n); n = nx; }
+  });
+
+  // 4: ribs photo beside the ingredients.
+  const ribs = prose.querySelector('.ac-recipe.ribs');
+  const oldFig = ribs?.querySelector('figure');
+  const alt = oldFig?.querySelector('img')?.alt ?? '';
+  oldFig?.remove();
+  const tbl = ribs?.querySelector('table');
+  if (tbl) {
+    const g = doc.createElement('div'); g.className = 'ac-ing'; tbl.before(g); g.append(tbl);
+    g.insertAdjacentHTML('beforeend', `<figure><img src="${HERE}ribs-halftone.webp" width="1000" height="799" alt="${alt}"></figure>`);
+  }
+  // Round 4: the hotdog photo floats right at the top of the franks frame; the text wraps round it.
+  const dogs = [...prose.querySelectorAll(':scope > figure')].find((fg) => /hotdogs/.test(fg.querySelector('img')?.src ?? ''));
+  const fh = prose.querySelector('.ac-recipe.franks > h3');
+  if (dogs && fh) { dogs.className = 'ac-float'; fh.after(dogs); }
+  // End mark on the last line of the franks recipe.
+  prose.querySelector('.ac-recipe.franks > p:last-of-type')?.classList.add('end');
+  for (const e of prose.querySelectorAll('*')) cid(prose, e);
+}
+
+function place(f) {
+  const doc = f.contentDocument, w = f.contentWindow; if (!doc) return;
+  if (state.look === 'top') return w.scrollTo(0, 0);
+  const el = doc.querySelector({ basics: '.ac-basics', ribs: '.ac-recipe.ribs', franks: '.ac-recipe.franks' }[state.look]);
+  if (el) w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY - 100);
+}
+const qs = () => Object.entries(state).map(([k, v]) => `${k}=${v}`).join('&');
+
+if (params.get('full')) {
+  document.body.classList.add('full');
+  const f = document.createElement('iframe'); f.id = 'fullframe'; f.src = PAGE; f.title = 'Mockup';
+  f.addEventListener('load', () => { apply(f); if (state.look !== 'top') setTimeout(() => place(f), 600); });
+  document.body.appendChild(f);
+} else {
+  for (const nav of document.querySelectorAll('.tabs')) {
+    const k = nav.dataset.k;
+    for (const [v, [label]] of Object.entries(OPTS[k])) {
+      const b = document.createElement('button'); b.textContent = label; b.dataset.v = v;
+      b.addEventListener('click', () => { state[k] = v; mark(); if (k === 'look') scrollAll(); else show(); });
+      nav.appendChild(b);
+    }
+  }
+  const wrap = document.querySelector('.devices');
+  const frames = DEVICES.map((d) => {
+    const fig = document.createElement('figure'); const box = document.createElement('div'); box.className = 'frame';
+    const f = document.createElement('iframe'); f.title = d.name; f.width = d.w; f.height = d.h; box.appendChild(f);
+    const cap = document.createElement('figcaption'); cap.innerHTML = `<b>${d.name} · ${d.w}×${d.h}</b>`;
+    fig.append(box, cap); wrap.appendChild(fig);
+    f.addEventListener('load', () => { apply(f); if (state.look !== 'top') setTimeout(() => place(f), 600); });
+    return { d, f, box };
+  });
+  const layout = () => {
+    const avail = Math.min(window.innerWidth - 32, 1500); const scale = Math.min(1, Math.max(0.25, (avail - 60) / 2450));
+    for (const { d, f, box } of frames) { const s = d.w < 600 ? Math.max(scale * 1.5, 0.5) : scale; f.style.width = d.w + 'px'; f.style.height = d.h + 'px'; f.style.transform = `scale(${s})`; box.style.width = d.w * s + 12 + 'px'; box.style.height = d.h * s + 12 + 'px'; }
+  };
+  function mark() {
+    history.replaceState(null, '', '?' + qs());
+    document.querySelectorAll('.tabs').forEach((nav) => nav.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === state[nav.dataset.k]))));
+    document.querySelector('.openlink').href = '?' + qs() + '&full=1';
+  }
+  function scrollAll() { for (const { f } of frames) place(f); }
+  function show() { for (const { f } of frames) f.src = PAGE + '?r=' + Date.now(); }
+  window.addEventListener('resize', layout); layout(); mark(); show();
+}
+</script>
+</body>
+</html>
